@@ -1,0 +1,10 @@
+{
+  "ExpandedNodes": [
+    "\\FinanceControl.Api",
+    "\\FinanceControl.Model",
+    "\\FinanceControl.ModelEF",
+    "\\FinanceControl.Repository",
+    "\\FinanceControl.Service"
+  ],
+  "PreviewInSolutionExplorer": false
+}
