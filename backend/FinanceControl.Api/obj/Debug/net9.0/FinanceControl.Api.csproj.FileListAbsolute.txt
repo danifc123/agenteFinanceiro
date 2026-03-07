@@ -127,3 +127,4 @@ D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\ru\Microsoft.Co
 D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\obj\Debug\net9.0\FinanceControl.Api.sourcelink.json

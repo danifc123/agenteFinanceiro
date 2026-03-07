@@ -15,3 +15,4 @@ D:\Produtos\Produto2\backend\FinanceControl.ModelEF\obj\Debug\net9.0\refint\Fina
 D:\Produtos\Produto2\backend\FinanceControl.ModelEF\obj\Debug\net9.0\FinanceControl.ModelEF.pdb
 D:\Produtos\Produto2\backend\FinanceControl.ModelEF\obj\Debug\net9.0\FinanceControl.ModelEF.genruntimeconfig.cache
 D:\Produtos\Produto2\backend\FinanceControl.ModelEF\obj\Debug\net9.0\ref\FinanceControl.ModelEF.dll
+D:\Produtos\Produto2\backend\FinanceControl.ModelEF\obj\Debug\net9.0\FinanceControl.ModelEF.sourcelink.json

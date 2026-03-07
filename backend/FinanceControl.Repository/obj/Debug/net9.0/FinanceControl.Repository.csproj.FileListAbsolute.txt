@@ -15,3 +15,4 @@ D:\Produtos\Produto2\backend\FinanceControl.Repository\obj\Debug\net9.0\FinanceC
 D:\Produtos\Produto2\backend\FinanceControl.Repository\obj\Debug\net9.0\refint\FinanceControl.Repository.dll
 D:\Produtos\Produto2\backend\FinanceControl.Repository\obj\Debug\net9.0\FinanceControl.Repository.pdb
 D:\Produtos\Produto2\backend\FinanceControl.Repository\obj\Debug\net9.0\ref\FinanceControl.Repository.dll
+D:\Produtos\Produto2\backend\FinanceControl.Repository\obj\Debug\net9.0\FinanceControl.Repository.sourcelink.json

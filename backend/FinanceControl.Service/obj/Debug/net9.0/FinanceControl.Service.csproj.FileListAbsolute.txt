@@ -17,3 +17,4 @@ D:\Produtos\Produto2\backend\FinanceControl.Service\obj\Debug\net9.0\FinanceCont
 D:\Produtos\Produto2\backend\FinanceControl.Service\obj\Debug\net9.0\refint\FinanceControl.Service.dll
 D:\Produtos\Produto2\backend\FinanceControl.Service\obj\Debug\net9.0\FinanceControl.Service.pdb
 D:\Produtos\Produto2\backend\FinanceControl.Service\obj\Debug\net9.0\ref\FinanceControl.Service.dll
+D:\Produtos\Produto2\backend\FinanceControl.Service\obj\Debug\net9.0\FinanceControl.Service.sourcelink.json

@@ -9,3 +9,4 @@ D:\Produtos\Produto2\backend\FinanceControl.Model\obj\Debug\net9.0\FinanceContro
 D:\Produtos\Produto2\backend\FinanceControl.Model\obj\Debug\net9.0\refint\FinanceControl.Model.dll
 D:\Produtos\Produto2\backend\FinanceControl.Model\obj\Debug\net9.0\FinanceControl.Model.pdb
 D:\Produtos\Produto2\backend\FinanceControl.Model\obj\Debug\net9.0\ref\FinanceControl.Model.dll
+D:\Produtos\Produto2\backend\FinanceControl.Model\obj\Debug\net9.0\FinanceControl.Model.sourcelink.json
