@@ -43,7 +43,16 @@
       <div class="bar-group bar-group-animate"
            [style.animation-delay]="(300 + i * 80) + 'ms'">
         <div class="bar-container">
+          @if (hover() && hover()!.ano === item.ano && hover()!.mes === item.mes) {
+          @let h = hover()!;
+          <div class="bar-tooltip">
+            <div class="tooltip-line up">▲ {{ h.totalReceitas | number:'1.0-0' }}</div>
+            <div class="tooltip-line down">▼ {{ h.totalDespesas | number:'1.0-0' }}</div>
+          </div>
+          }
           <div class="bar bar-animate"
+               (mouseenter)="setHover(item)"
+               (mouseleave)="setHover(null)"
                [class.negativo]="item.economizado < 0"
                [style.--bar-height]="alturaBarra(item.economizado, maxVal) + '%'"
                [attr.aria-label]="nomeMes(item.mes) + ' ' + item.ano + ': ' + (item.economizado | number:'1.2-2') + ' reais'"></div>

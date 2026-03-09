@@ -11,7 +11,7 @@ const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'O
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css',
+  styleUrls: ['./home.component.css'],
 })
 export class HomeComponent implements OnInit {
   protected auth = inject(AuthService);
@@ -20,6 +20,7 @@ export class HomeComponent implements OnInit {
   resumo = signal<ResumoMensal[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+  hover = signal<ResumoMensal | null>(null);
 
   ngOnInit(): void {
     this.dashboard.getResumoMensal(12).subscribe({
@@ -58,5 +59,9 @@ export class HomeComponent implements OnInit {
   variacaoVsMesAnterior(lista: ResumoMensal[], index: number): number | null {
     if (index <= 0 || index >= lista.length) return null;
     return lista[index].economizado - lista[index - 1].economizado;
+  }
+
+  setHover(item: ResumoMensal | null): void {
+    this.hover.set(item);
   }
 }

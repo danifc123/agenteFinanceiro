@@ -114,6 +114,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  position: relative;
 }
 
 .bar {
@@ -144,6 +145,47 @@
 }
 
 .bar-value.negativo {
+  color: var(--fc-error);
+}
+
+.bar-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  background: var(--fc-bg-card);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  box-shadow: 0 2px 8px var(--fc-shadow);
+  border: 1px solid var(--fc-border);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.bar-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px 6px 0 6px;
+  border-style: solid;
+  border-color: var(--fc-bg-card) transparent transparent transparent;
+}
+
+.tooltip-line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.tooltip-line.up {
+  color: #27ae60;
+}
+
+.tooltip-line.down {
   color: var(--fc-error);
 }
 
