@@ -11,3 +11,5 @@ public record UsuarioUpdateRequest(string Nome);
 public record LoginRequest(string Email, string Senha);
 
 public record LoginResponse(string Token, UsuarioResponse Usuario);
+
+public record EsqueciSenhaRequest(string Email);

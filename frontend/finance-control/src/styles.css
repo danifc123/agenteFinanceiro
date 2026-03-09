@@ -1,0 +1,56 @@
+/* ===== Theme: Light (pastel orange) & Dark (vibrant orange) ===== */
+:root,
+[data-theme="light"] {
+  --fc-bg: #faf8f5;
+  --fc-bg-card: #ffffff;
+  --fc-text: #1a1a1a;
+  --fc-text-muted: #5c5c5c;
+  --fc-primary: #e8a857;
+  --fc-primary-hover: #df9a45;
+  --fc-primary-soft: rgba(232, 168, 87, 0.15);
+  --fc-border: #e8e4df;
+  --fc-input-bg: #ffffff;
+  --fc-input-border: #d4cfc8;
+  --fc-error: #c0392b;
+  --fc-shadow: rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] {
+  --fc-bg: #161616;
+  --fc-bg-card: #222222;
+  --fc-text: #f0f0f0;
+  --fc-text-muted: #a0a0a0;
+  --fc-primary: #ff8c42;
+  --fc-primary-hover: #ff9f5c;
+  --fc-primary-soft: rgba(255, 140, 66, 0.2);
+  --fc-border: #333333;
+  --fc-input-bg: #2a2a2a;
+  --fc-input-border: #404040;
+  --fc-error: #e74c3c;
+  --fc-shadow: rgba(0, 0, 0, 0.3);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--fc-bg);
+  color: var(--fc-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+input, button, a {
+  font-family: inherit;
+}
