@@ -1,0 +1,66 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="card-header">
+      <h1>Esqueci minha senha</h1>
+      <p>Informe seu e-mail para receber as instruções</p>
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDark ? 'Usar tema claro' : 'Usar tema escuro'"
+      >
+        @if (isDark) {
+          <span class="icon">☀️</span>
+        } @else {
+          <span class="icon">🌙</span>
+        }
+      </button>
+    </div>
+
+    @if (success) {
+      <div class="success-box" role="status">
+        <p>Se existir uma conta com este e-mail, você receberá instruções para redefinir a senha.</p>
+        <p class="success-note">Verifique sua caixa de entrada e o spam.</p>
+        <a routerLink="/login" class="back-link">Voltar ao login</a>
+      </div>
+    } @else {
+      <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        @if (errorMessage) {
+          <div class="error-box" role="alert">{{ errorMessage }}</div>
+        }
+
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="seu@email.com"
+            autocomplete="email"
+          />
+          @if (form.controls.email.touched && form.controls.email.errors) {
+            <span class="field-error">
+              @if (form.controls.email.errors['required']) {
+                E-mail é obrigatório.
+              } @else if (form.controls.email.errors['email']) {
+                Informe um e-mail válido.
+              }
+            </span>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          @if (loading) {
+            Enviando...
+          } @else {
+            Enviar instruções
+          }
+        </button>
+
+        <p class="register-link">
+          <a routerLink="/login">Voltar ao login</a>
+        </p>
+      </form>
+    }
+  </div>
+</div>
