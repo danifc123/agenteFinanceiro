@@ -22,8 +22,6 @@ public class DespesasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
-
         var despesa = await _service.ObterPorIdAsync(id, usuarioId.Value, ct);
         return despesa is null ? NotFound() : Ok(despesa);
     }
@@ -36,8 +34,6 @@ public class DespesasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
-
         var despesas = await _service.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, dataFim, ct);
         return Ok(despesas);
     }
@@ -47,8 +43,6 @@ public class DespesasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
-
         var despesa = await _service.CriarAsync(usuarioId.Value, request, ct);
         return CreatedAtAction(nameof(Get), new { id = despesa.Id }, despesa);
     }
@@ -58,8 +52,6 @@ public class DespesasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
-
         var despesa = await _service.AtualizarAsync(id, usuarioId.Value, request, ct);
         return despesa is null ? NotFound() : Ok(despesa);
     }
@@ -69,8 +61,6 @@ public class DespesasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
-
         var excluido = await _service.ExcluirAsync(id, usuarioId.Value, ct);
         return excluido ? NoContent() : NotFound();
     }

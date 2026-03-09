@@ -30,14 +30,13 @@ public class CategoriasController : ControllerBase
     }
 
     /// <summary>
-    /// Categorias do usuário logado (Root não tem categorias próprias de cliente).
+    /// Categorias do usuário logado.
     /// </summary>
     [HttpGet("minhas")]
     public async Task<ActionResult<IEnumerable<CategoriaResponse>>> ListarMinhas([FromQuery] TipoCategoria? tipo, CancellationToken ct)
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Ok(Array.Empty<CategoriaResponse>()); // Root não tem dados de cliente
 
         var categorias = await _service.ListarPorUsuarioAsync(usuarioId.Value, tipo, ct);
         return Ok(categorias);
@@ -58,7 +57,6 @@ public class CategoriasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid(); // Root não cria categorias de cliente
 
         var cat = await _service.CriarAsync(request with { UsuarioId = usuarioId }, ct);
         return CreatedAtAction(nameof(Get), new { id = cat.Id }, cat);

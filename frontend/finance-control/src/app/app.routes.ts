@@ -7,6 +7,7 @@ import { HomeComponent } from './features/home/home.component';
 import { ReceitasListComponent } from './features/receitas/receitas-list.component';
 import { DespesasListComponent } from './features/despesas/despesas-list.component';
 import { UsuariosListComponent } from './features/usuarios/usuarios-list.component';
+import { ConectarBancoComponent } from './features/conectar-banco/conectar-banco.component';
 
 function authGuard() {
   const auth = inject(AuthService);
@@ -28,6 +29,7 @@ export const routes: Routes = [
       { path: 'receitas', component: ReceitasListComponent },
       { path: 'despesas', component: DespesasListComponent },
       { path: 'usuarios', component: UsuariosListComponent },
+      { path: 'conectar-banco', component: ConectarBancoComponent },
     ],
   },
   { path: '', redirectTo: 'app', pathMatch: 'full' },

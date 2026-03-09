@@ -1,23 +1,52 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { DashboardService, ResumoMensal } from '../../core/services/dashboard.service';
+
+const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  template: `
-    <div class="home">
-      <h1>Olá, {{ auth.usuario()?.nome ?? 'Usuário' }}!</h1>
-      <p>Use o menu abaixo para acessar Receitas e Despesas.</p>
-    </div>
-  `,
-  styles: `
-    .home {
-      padding: 0.5rem 0;
-    }
-    .home h1 { margin: 0 0 0.5rem 0; font-size: 1.5rem; color: var(--fc-text); }
-    .home p { margin: 0; color: var(--fc-text-muted); font-size: 0.95rem; }
-  `,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.css',
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   protected auth = inject(AuthService);
+  private dashboard = inject(DashboardService);
+
+  resumo = signal<ResumoMensal[]>([]);
+  loading = signal(true);
+  error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.dashboard.getResumoMensal(12).subscribe({
+      next: (lista) => {
+        this.resumo.set(lista);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Não foi possível carregar o resumo.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  nomeMes(mes: number): string {
+    return MESES[mes - 1] ?? '';
+  }
+
+  /** Valor máximo de economizado (em módulo) para escalar as barras. */
+  maxAbsEconomizado(lista: ResumoMensal[]): number {
+    if (lista.length === 0) return 1;
+    const max = Math.max(...lista.map((x) => Math.abs(x.economizado)));
+    return max > 0 ? max : 1;
+  }
+
+  alturaBarra(economizado: number, max: number): number {
+    if (max <= 0) return 0;
+    return Math.min(100, (Math.abs(economizado) / max) * 100);
+  }
 }

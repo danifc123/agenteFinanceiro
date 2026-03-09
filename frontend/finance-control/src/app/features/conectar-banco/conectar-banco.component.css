@@ -1,0 +1,112 @@
+.page {
+  max-width: 700px;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--fc-text);
+}
+
+.page-header .subtitle {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--fc-text-muted);
+  line-height: 1.5;
+}
+
+.card {
+  background: var(--fc-bg-card);
+  border: 1px solid var(--fc-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px var(--fc-shadow);
+}
+
+.card h2 {
+  margin: 0 0 1rem 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--fc-text);
+}
+
+.flow-list {
+  margin: 0 0 1rem 0;
+  padding-left: 1.25rem;
+  color: var(--fc-text);
+  line-height: 1.7;
+}
+
+.flow-list li {
+  margin-bottom: 0.5rem;
+}
+
+.muted {
+  margin: 0 0 1rem 0;
+  font-size: 0.9rem;
+  color: var(--fc-text-muted);
+  line-height: 1.5;
+}
+
+.bank-list {
+  list-style: none;
+  margin: 0 0 1rem 0;
+  padding: 0;
+}
+
+.bank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--fc-border);
+  gap: 1rem;
+}
+
+.bank-item:last-child {
+  border-bottom: none;
+}
+
+.bank-name {
+  font-weight: 500;
+  color: var(--fc-text);
+}
+
+.btn-outline {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--fc-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fc-text-muted);
+  cursor: not-allowed;
+  font-family: inherit;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--fc-text-muted);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.back-link {
+  margin: 1.5rem 0 0 0;
+}
+
+.back-link a {
+  color: var(--fc-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.back-link a:hover {
+  text-decoration: underline;
+}

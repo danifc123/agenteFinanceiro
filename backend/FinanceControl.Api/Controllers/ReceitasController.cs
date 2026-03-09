@@ -22,8 +22,6 @@ public class ReceitasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid(); // Root não acessa dados de clientes
-
         var receita = await _service.ObterPorIdAsync(id, usuarioId.Value, ct);
         return receita is null ? NotFound() : Ok(receita);
     }
@@ -36,7 +34,6 @@ public class ReceitasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
 
         var receitas = await _service.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, dataFim, ct);
         return Ok(receitas);
@@ -47,7 +44,6 @@ public class ReceitasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
 
         var receita = await _service.CriarAsync(usuarioId.Value, request, ct);
         return CreatedAtAction(nameof(Get), new { id = receita.Id }, receita);
@@ -58,7 +54,6 @@ public class ReceitasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
 
         var receita = await _service.AtualizarAsync(id, usuarioId.Value, request, ct);
         return receita is null ? NotFound() : Ok(receita);
@@ -69,7 +64,6 @@ public class ReceitasController : ControllerBase
     {
         var usuarioId = UsuarioId;
         if (usuarioId is null) return Unauthorized();
-        if (User.IsRoot()) return Forbid();
 
         var excluido = await _service.ExcluirAsync(id, usuarioId.Value, ct);
         return excluido ? NoContent() : NotFound();

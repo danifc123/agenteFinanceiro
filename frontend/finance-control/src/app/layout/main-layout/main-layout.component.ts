@@ -13,10 +13,6 @@ import { AuthService } from '../../core/services/auth.service';
 export class MainLayoutComponent {
   protected auth = inject(AuthService);
 
-  isRoot(): boolean {
-    return this.auth.usuario()?.tipoUsuario === 1;
-  }
-
   logout(): void {
     this.auth.logout();
   }
