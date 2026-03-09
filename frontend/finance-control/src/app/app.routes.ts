@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
+import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+import { HomeComponent } from './features/home/home.component';
+import { ReceitasListComponent } from './features/receitas/receitas-list.component';
+import { DespesasListComponent } from './features/despesas/despesas-list.component';
+import { UsuariosListComponent } from './features/usuarios/usuarios-list.component';
 
 function authGuard() {
   const auth = inject(AuthService);
@@ -14,6 +19,17 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent) },
   { path: 'registro', loadComponent: () => import('./features/registro/registro.component').then(m => m.RegistroComponent) },
   { path: 'esqueci-senha', loadComponent: () => import('./features/esqueci-senha/esqueci-senha.component').then(m => m.EsqueciSenhaComponent) },
-  { path: '', loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent), canActivate: [authGuard] },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'app',
+    canActivate: [authGuard],
+    component: MainLayoutComponent,
+    children: [
+      { path: '', pathMatch: 'full', component: HomeComponent },
+      { path: 'receitas', component: ReceitasListComponent },
+      { path: 'despesas', component: DespesasListComponent },
+      { path: 'usuarios', component: UsuariosListComponent },
+    ],
+  },
+  { path: '', redirectTo: 'app', pathMatch: 'full' },
+  { path: '**', redirectTo: 'app' },
 ];

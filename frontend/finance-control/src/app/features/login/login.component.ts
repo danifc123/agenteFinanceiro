@@ -46,7 +46,7 @@ export class LoginComponent {
       next: (res) => {
         this.loading = false;
         if (res) {
-          this.router.navigate(['/']);
+          this.router.navigate(['/app']);
         } else {
           this.errorMessage = 'Email ou senha inválidos. Tente novamente.';
         }

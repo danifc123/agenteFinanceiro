@@ -53,7 +53,7 @@ export class RegistroComponent {
           this.loading = false;
           if (res?.token && res?.usuario) {
             this.auth.setSession(res.token, res.usuario);
-            this.router.navigate(['/']);
+            this.router.navigate(['/app']);
           }
         },
         error: (err) => {
