@@ -34,11 +34,13 @@ public class DashboardController : ControllerBase
         if (usuarioId is null) return Unauthorized();
 
         var meses = ultimosMeses ?? 12;
-        var dataFim = DateTime.UtcNow.Date;
-        var dataInicio = dataFim.AddMonths(-meses);
+        var hoje = DateTime.UtcNow.Date;
+        // Considera lançamentos desde (hoje - N meses) até qualquer data futura,
+        // para permitir previsões e planejamentos.
+        var dataInicio = hoje.AddMonths(-meses);
 
-        var receitas = await _receitaService.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, dataFim, ct);
-        var despesas = await _despesaService.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, dataFim, ct);
+        var receitas = await _receitaService.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, null, ct);
+        var despesas = await _despesaService.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, null, ct);
 
         var porMes = new Dictionary<(int Ano, int Mes), (decimal Receitas, decimal Despesas)>();
 
