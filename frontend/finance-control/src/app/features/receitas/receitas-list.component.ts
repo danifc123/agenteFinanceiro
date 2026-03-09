@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReceitaService, Receita, ReceitaForm, Categoria } from './receita.service';
 import { NovaCategoriaDialogComponent } from '../../shared/nova-categoria-dialog/nova-categoria-dialog.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 type FiltroPeriodo = 'este-mes' | 'mes-passado' | 'ultimos-3' | 'todos';
 
 @Component({
   selector: 'app-receitas-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent],
+  imports: [CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent, ConfirmDialogComponent],
   templateUrl: './receitas-list.component.html',
   styleUrl: './receitas-list.component.css',
 })
@@ -40,6 +41,10 @@ export class ReceitasListComponent implements OnInit {
   mostrandoNovaCategoria = signal(false);
   salvandoCategoria = signal(false);
   categoriaError = signal<string | null>(null);
+
+  /** Dialog de confirmação de exclusão */
+  confirmandoExclusao = signal(false);
+  receitaParaExcluir = signal<Receita | null>(null);
 
   totalReceitas = computed(() =>
     this.receitas().reduce((s, r) => s + r.valor, 0)
@@ -215,18 +220,37 @@ export class ReceitasListComponent implements OnInit {
   }
 
   confirmarExcluir(r: Receita): void {
-    if (!confirm(`Excluir a receita "${r.descricao}" de ${this.formatarData(r.data)}?`)) return;
+    this.receitaParaExcluir.set(r);
+    this.confirmandoExclusao.set(true);
+    this.error.set(null);
+  }
+
+  cancelarExclusao(): void {
+    this.confirmandoExclusao.set(false);
+    this.receitaParaExcluir.set(null);
+  }
+
+  confirmarExclusaoDefinitiva(): void {
+    const r = this.receitaParaExcluir();
+    if (!r) return;
     this.excluindoId.set(r.id);
+    this.receitaParaExcluir.set(null);
     this.receitaService.excluir(r.id).subscribe({
       next: () => {
         this.excluindoId.set(null);
+        this.confirmandoExclusao.set(false);
         this.carregar();
       },
       error: () => {
         this.excluindoId.set(null);
+        this.confirmandoExclusao.set(false);
         this.error.set('Erro ao excluir.');
       },
     });
+  }
+
+  mensagemExclusao(r: Receita): string {
+    return `Tem certeza que deseja excluir a receita "${r.descricao}" de ${this.formatarData(r.data)}?`;
   }
 
   formatarData(iso: string): string {

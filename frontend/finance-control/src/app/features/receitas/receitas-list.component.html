@@ -58,6 +58,20 @@
     </div>
   }
 
+  @if (confirmandoExclusao() && receitaParaExcluir()) {
+    @let r = receitaParaExcluir()!;
+    <app-confirm-dialog
+      [titulo]="'Excluir receita'"
+      [mensagem]="mensagemExclusao(r)"
+      [textoCancelar]="'Cancelar'"
+      [textoConfirmar]="'Excluir receita'"
+      [textoConfirmando]="'Excluindo...'"
+      [loading]="excluindoId() === r.id"
+      (cancelar)="cancelarExclusao()"
+      (confirmar)="confirmarExclusaoDefinitiva()"
+    />
+  }
+
   @if (modalAberto()) {
     <div class="modal-overlay" (click)="fecharModal()">
       <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="modal-title" aria-modal="true">
