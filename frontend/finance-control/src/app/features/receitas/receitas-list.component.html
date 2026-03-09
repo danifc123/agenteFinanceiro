@@ -1,0 +1,112 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Receitas</h1>
+    <p class="subtitle">Gerencie suas entradas de dinheiro.</p>
+    <button type="button" class="btn-primary" (click)="abrirNova()">Nova receita</button>
+  </header>
+
+  <section class="filtros">
+    <span class="filtros-label">Período:</span>
+    <div class="filtros-btns">
+      <button type="button" class="btn-filtro" [class.active]="filtroPeriodo() === 'este-mes'" (click)="alterarFiltro('este-mes')">Este mês</button>
+      <button type="button" class="btn-filtro" [class.active]="filtroPeriodo() === 'mes-passado'" (click)="alterarFiltro('mes-passado')">Mês passado</button>
+      <button type="button" class="btn-filtro" [class.active]="filtroPeriodo() === 'ultimos-3'" (click)="alterarFiltro('ultimos-3')">Últimos 3 meses</button>
+      <button type="button" class="btn-filtro" [class.active]="filtroPeriodo() === 'todos'" (click)="alterarFiltro('todos')">Todos</button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <p class="error-msg">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Carregando...</p>
+  } @else {
+    <div class="card table-card">
+      @if (receitas().length === 0) {
+        <p class="muted empty">Nenhuma receita neste período. Clique em "Nova receita" para cadastrar.</p>
+      } @else {
+        <table class="table" role="table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th class="th-valor">Valor</th>
+              <th>Categoria</th>
+              <th class="th-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of receitas(); track r.id) {
+              <tr>
+                <td>{{ formatarData(r.data) }}</td>
+                <td>{{ r.descricao }}</td>
+                <td class="valor">{{ formatarValor(r.valor) }}</td>
+                <td>{{ r.categoriaNome ?? '—' }}</td>
+                <td class="acoes">
+                  <button type="button" class="btn-icon" (click)="abrirEditar(r)" title="Editar">✏️</button>
+                  <button type="button" class="btn-icon" (click)="confirmarExcluir(r)" [disabled]="excluindoId() === r.id" title="Excluir">🗑️</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="total">
+          <strong>Total no período:</strong> {{ formatarValor(totalReceitas()) }}
+        </div>
+      }
+    </div>
+  }
+
+  @if (modalAberto()) {
+    <div class="modal-overlay" (click)="fecharModal()" role="button" tabindex="0" (keydown)="$event.key === 'Escape' && fecharModal()">
+      <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <h2 id="modal-title">{{ editandoId() ? 'Editar receita' : 'Nova receita' }}</h2>
+          <button type="button" class="modal-close" (click)="fecharModal()" aria-label="Fechar">×</button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="modal-form">
+          @if (formError()) {
+            <p class="form-error">{{ formError() }}</p>
+          }
+          <div class="field">
+            <label for="valor">Valor (R$)</label>
+            <input id="valor" type="number" formControlName="valor" step="0.01" min="0" placeholder="0,00" />
+            @if (form.controls.valor.touched && form.controls.valor.errors) {
+              <span class="field-error">Valor obrigatório e maior que zero.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="data">Data</label>
+            <input id="data" type="date" formControlName="data" />
+            @if (form.controls.data.touched && form.controls.data.errors) {
+              <span class="field-error">Data obrigatória.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="descricao">Descrição</label>
+            <input id="descricao" type="text" formControlName="descricao" placeholder="Ex.: Salário, freelance" maxlength="500" />
+            @if (form.controls.descricao.touched && form.controls.descricao.errors) {
+              <span class="field-error">Descrição obrigatória.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="categoriaId">Categoria</label>
+            <select id="categoriaId" formControlName="categoriaId">
+              <option [ngValue]="null">Nenhuma</option>
+              @for (c of categorias(); track c.id) {
+                <option [ngValue]="c.id">{{ c.nome }}</option>
+              }
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" (click)="fecharModal()">Cancelar</button>
+            <button type="submit" class="btn-primary" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : (editandoId() ? 'Salvar' : 'Cadastrar') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

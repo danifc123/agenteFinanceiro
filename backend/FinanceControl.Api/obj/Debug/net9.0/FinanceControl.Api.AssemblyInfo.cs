@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FinanceControl.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b8a1b132a7e25996e07b9cf3aef00b080323c31e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+36da197739e7edfd511fc398857f1bad8deb4f6f")]
 [assembly: System.Reflection.AssemblyProductAttribute("FinanceControl.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FinanceControl.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
