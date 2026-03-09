@@ -28,6 +28,7 @@ public class FinanceControlDbContext : DbContext
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Property(e => e.Nome).HasMaxLength(200);
             entity.Property(e => e.Email).HasMaxLength(256);
+            entity.Property(e => e.TipoUsuario).HasDefaultValue(TipoUsuario.Normal);
         });
 
         modelBuilder.Entity<Categoria>(entity =>

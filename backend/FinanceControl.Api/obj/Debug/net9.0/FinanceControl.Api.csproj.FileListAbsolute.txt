@@ -128,3 +128,11 @@ D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\tr\Microsoft.Co
 D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 D:\Produtos\Produto2\backend\FinanceControl.Api\obj\Debug\net9.0\FinanceControl.Api.sourcelink.json
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.IdentityModel.Abstractions.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.IdentityModel.Logging.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.IdentityModel.Protocols.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\Microsoft.IdentityModel.Tokens.dll
+D:\Produtos\Produto2\backend\FinanceControl.Api\bin\Debug\net9.0\System.IdentityModel.Tokens.Jwt.dll

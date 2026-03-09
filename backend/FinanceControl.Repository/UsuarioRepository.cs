@@ -16,6 +16,9 @@ public class UsuarioRepository : IUsuarioRepository
     public async Task<Usuario?> ObterPorEmailAsync(string email, CancellationToken ct = default) =>
         await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email, ct);
 
+    public async Task<IEnumerable<Usuario>> ListarTodosAsync(CancellationToken ct = default) =>
+        await _context.Usuarios.OrderBy(u => u.Nome).ToListAsync(ct);
+
     public async Task<Usuario> InserirAsync(Usuario usuario, CancellationToken ct = default)
     {
         _context.Usuarios.Add(usuario);

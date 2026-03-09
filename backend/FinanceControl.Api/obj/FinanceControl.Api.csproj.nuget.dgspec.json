@@ -35,6 +35,9 @@
               "D:\\Produtos\\Produto2\\backend\\FinanceControl.ModelEF\\FinanceControl.ModelEF.csproj": {
                 "projectPath": "D:\\Produtos\\Produto2\\backend\\FinanceControl.ModelEF\\FinanceControl.ModelEF.csproj"
               },
+              "D:\\Produtos\\Produto2\\backend\\FinanceControl.Model\\FinanceControl.Model.csproj": {
+                "projectPath": "D:\\Produtos\\Produto2\\backend\\FinanceControl.Model\\FinanceControl.Model.csproj"
+              },
               "D:\\Produtos\\Produto2\\backend\\FinanceControl.Repository\\FinanceControl.Repository.csproj": {
                 "projectPath": "D:\\Produtos\\Produto2\\backend\\FinanceControl.Repository\\FinanceControl.Repository.csproj"
               },
@@ -60,6 +63,10 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[9.0.10, )"
@@ -144,6 +151,10 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "BCrypt.Net-Next": {
+              "target": "Package",
+              "version": "[4.0.3, )"
+            },
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
               "version": "[9.0.0, )"

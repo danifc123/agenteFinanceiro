@@ -195,6 +195,7 @@
       },
       "FinanceControl.ModelEF/1.0.0": {
         "dependencies": {
+          "BCrypt.Net-Next": "4.0.3",
           "FinanceControl.Model": "1.0.0",
           "Microsoft.EntityFrameworkCore": "9.0.0",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.2"

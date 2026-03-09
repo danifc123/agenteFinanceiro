@@ -1,53 +1,77 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using FinanceControl.Api.Extensions;
 using FinanceControl.Service;
 using FinanceControl.Service.DTOs;
 
 namespace FinanceControl.Api.Controllers;
 
 [ApiController]
-[Route("api/usuarios/{usuarioId:guid}/[controller]")]
+[Route("api/[controller]")]
+[Authorize]
 public class DespesasController : ControllerBase
 {
     private readonly IDespesaService _service;
 
     public DespesasController(IDespesaService service) => _service = service;
 
+    private Guid? UsuarioId => User.GetUsuarioId();
+
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<DespesaResponse>> Get(Guid usuarioId, Guid id, CancellationToken ct)
+    public async Task<ActionResult<DespesaResponse>> Get(Guid id, CancellationToken ct)
     {
-        var despesa = await _service.ObterPorIdAsync(id, usuarioId, ct);
+        var usuarioId = UsuarioId;
+        if (usuarioId is null) return Unauthorized();
+        if (User.IsRoot()) return Forbid();
+
+        var despesa = await _service.ObterPorIdAsync(id, usuarioId.Value, ct);
         return despesa is null ? NotFound() : Ok(despesa);
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<DespesaResponse>>> Listar(
-        Guid usuarioId,
         [FromQuery] DateTime? dataInicio,
         [FromQuery] DateTime? dataFim,
         CancellationToken ct)
     {
-        var despesas = await _service.ListarPorUsuarioAsync(usuarioId, dataInicio, dataFim, ct);
+        var usuarioId = UsuarioId;
+        if (usuarioId is null) return Unauthorized();
+        if (User.IsRoot()) return Forbid();
+
+        var despesas = await _service.ListarPorUsuarioAsync(usuarioId.Value, dataInicio, dataFim, ct);
         return Ok(despesas);
     }
 
     [HttpPost]
-    public async Task<ActionResult<DespesaResponse>> Post(Guid usuarioId, [FromBody] DespesaCreateRequest request, CancellationToken ct)
+    public async Task<ActionResult<DespesaResponse>> Post([FromBody] DespesaCreateRequest request, CancellationToken ct)
     {
-        var despesa = await _service.CriarAsync(usuarioId, request, ct);
-        return CreatedAtAction(nameof(Get), new { usuarioId, id = despesa.Id }, despesa);
+        var usuarioId = UsuarioId;
+        if (usuarioId is null) return Unauthorized();
+        if (User.IsRoot()) return Forbid();
+
+        var despesa = await _service.CriarAsync(usuarioId.Value, request, ct);
+        return CreatedAtAction(nameof(Get), new { id = despesa.Id }, despesa);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<DespesaResponse>> Put(Guid usuarioId, Guid id, [FromBody] DespesaUpdateRequest request, CancellationToken ct)
+    public async Task<ActionResult<DespesaResponse>> Put(Guid id, [FromBody] DespesaUpdateRequest request, CancellationToken ct)
     {
-        var despesa = await _service.AtualizarAsync(id, usuarioId, request, ct);
+        var usuarioId = UsuarioId;
+        if (usuarioId is null) return Unauthorized();
+        if (User.IsRoot()) return Forbid();
+
+        var despesa = await _service.AtualizarAsync(id, usuarioId.Value, request, ct);
         return despesa is null ? NotFound() : Ok(despesa);
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<ActionResult> Delete(Guid usuarioId, Guid id, CancellationToken ct)
+    public async Task<ActionResult> Delete(Guid id, CancellationToken ct)
     {
-        var excluido = await _service.ExcluirAsync(id, usuarioId, ct);
+        var usuarioId = UsuarioId;
+        if (usuarioId is null) return Unauthorized();
+        if (User.IsRoot()) return Forbid();
+
+        var excluido = await _service.ExcluirAsync(id, usuarioId.Value, ct);
         return excluido ? NoContent() : NotFound();
     }
 }

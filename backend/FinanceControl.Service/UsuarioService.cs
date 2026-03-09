@@ -33,7 +33,8 @@ public class UsuarioService : IUsuarioService
             Id = Guid.NewGuid(),
             Nome = request.Nome,
             Email = request.Email,
-            SenhaHash = BCrypt.Net.BCrypt.HashPassword(request.Senha)
+            SenhaHash = BCrypt.Net.BCrypt.HashPassword(request.Senha),
+            TipoUsuario = TipoUsuario.Normal
         };
         await _repository.InserirAsync(usuario, ct);
         return MapToResponse(usuario);
@@ -49,6 +50,20 @@ public class UsuarioService : IUsuarioService
         return MapToResponse(usuario);
     }
 
+    public async Task<IEnumerable<UsuarioResponse>> ListarTodosAsync(CancellationToken ct = default)
+    {
+        var usuarios = await _repository.ListarTodosAsync(ct);
+        return usuarios.Select(MapToResponse);
+    }
+
+    public async Task<UsuarioResponse?> LoginAsync(string email, string senha, CancellationToken ct = default)
+    {
+        var usuario = await _repository.ObterPorEmailAsync(email, ct);
+        if (usuario is null || !BCrypt.Net.BCrypt.Verify(senha, usuario.SenhaHash))
+            return null;
+        return MapToResponse(usuario);
+    }
+
     private static UsuarioResponse MapToResponse(Usuario u) =>
-        new(u.Id, u.Nome, u.Email, u.DataCriacao);
+        new(u.Id, u.Nome, u.Email, u.TipoUsuario, u.DataCriacao);
 }

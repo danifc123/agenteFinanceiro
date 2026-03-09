@@ -197,6 +197,11 @@ namespace FinanceControl.ModelEF.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("TipoUsuario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
