@@ -10,6 +10,17 @@ public class ReceitaService : IReceitaService
 
     public ReceitaService(IReceitaRepository repository) => _repository = repository;
 
+    private static DateTime ToUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc),
+        };
+
+    private static DateTime? ToUtc(DateTime? value) =>
+        value.HasValue ? ToUtc(value.Value) : null;
+
     public async Task<ReceitaResponse?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken ct = default)
     {
         var receita = await _repository.ObterPorIdAsync(id, ct);
@@ -18,7 +29,9 @@ public class ReceitaService : IReceitaService
 
     public async Task<IEnumerable<ReceitaResponse>> ListarPorUsuarioAsync(Guid usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null, CancellationToken ct = default)
     {
-        var receitas = await _repository.ListarPorUsuarioAsync(usuarioId, dataInicio, dataFim, ct);
+        var inicioUtc = ToUtc(dataInicio);
+        var fimUtc = ToUtc(dataFim);
+        var receitas = await _repository.ListarPorUsuarioAsync(usuarioId, inicioUtc, fimUtc, ct);
         return receitas.Select(MapToResponse);
     }
 
@@ -29,7 +42,7 @@ public class ReceitaService : IReceitaService
             Id = Guid.NewGuid(),
             UsuarioId = usuarioId,
             Valor = request.Valor,
-            Data = request.Data,
+            Data = ToUtc(request.Data),
             Descricao = request.Descricao,
             CategoriaId = request.CategoriaId
         };
@@ -43,7 +56,7 @@ public class ReceitaService : IReceitaService
         if (receita is null || receita.UsuarioId != usuarioId) return null;
 
         receita.Valor = request.Valor;
-        receita.Data = request.Data;
+        receita.Data = ToUtc(request.Data);
         receita.Descricao = request.Descricao;
         receita.CategoriaId = request.CategoriaId;
         await _repository.AtualizarAsync(receita, ct);

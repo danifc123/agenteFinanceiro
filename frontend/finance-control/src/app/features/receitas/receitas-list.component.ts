@@ -29,11 +29,17 @@ export class ReceitasListComponent implements OnInit {
   filtroPeriodo = signal<FiltroPeriodo>('este-mes');
 
   form = this.fb.group({
-    valor: [0, [Validators.required, Validators.min(0.01)]],
+    valor: ['', [Validators.required]],
     data: ['', Validators.required],
     descricao: ['', [Validators.required, Validators.maxLength(500)]],
     categoriaId: [null as string | null],
   });
+
+  /** Dialog de nova categoria */
+  mostrandoNovaCategoria = signal(false);
+  novaCategoriaNome = signal('');
+  salvandoCategoria = signal(false);
+  categoriaError = signal<string | null>(null);
 
   totalReceitas = computed(() =>
     this.receitas().reduce((s, r) => s + r.valor, 0)
@@ -96,9 +102,11 @@ export class ReceitasListComponent implements OnInit {
 
   abrirNova(): void {
     this.editandoId.set(null);
+    this.mostrandoNovaCategoria.set(false);
+    this.novaCategoriaNome.set('');
     const hoje = new Date().toISOString().slice(0, 10);
     this.form.reset({
-      valor: 0,
+      valor: '',
       data: hoje,
       descricao: '',
       categoriaId: null,
@@ -109,14 +117,67 @@ export class ReceitasListComponent implements OnInit {
 
   abrirEditar(r: Receita): void {
     this.editandoId.set(r.id);
+    this.mostrandoNovaCategoria.set(false);
     this.form.patchValue({
-      valor: r.valor,
+      valor: this.formatarValorParaInput(r.valor),
       data: r.data.slice(0, 10),
       descricao: r.descricao,
       categoriaId: r.categoriaId ?? null,
     });
     this.formError.set(null);
     this.modalAberto.set(true);
+  }
+
+  /** Converte valor numérico para string no formato brasileiro (ex: 1234.56 -> "1.234,56") */
+  formatarValorParaInput(v: number): string {
+    if (v == null || isNaN(v)) return '';
+    return new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(v);
+  }
+
+  /** Converte string do input (ex: "1.234,56" ou "1234,56") para número */
+  private parseValor(s: string): number {
+    if (!s || typeof s !== 'string') return 0;
+    const cleaned = s.trim().replace(/\./g, '').replace(',', '.');
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : n;
+  }
+
+  abrirNovaCategoria(): void {
+    this.mostrandoNovaCategoria.set(true);
+    this.novaCategoriaNome.set('');
+    this.categoriaError.set(null);
+  }
+
+  cancelarNovaCategoria(): void {
+    this.mostrandoNovaCategoria.set(false);
+    this.novaCategoriaNome.set('');
+    this.categoriaError.set(null);
+  }
+
+  onNovaCategoriaInput(e: Event): void {
+    this.novaCategoriaNome.set((e.target as HTMLInputElement).value);
+  }
+
+  salvarNovaCategoria(): void {
+    const nome = this.novaCategoriaNome().trim();
+    if (!nome) return;
+    this.salvandoCategoria.set(true);
+    this.receitaService.criarCategoriaReceita(nome).subscribe({
+      next: (cat) => {
+        this.categorias.update((list) => [...list, cat].sort((a, b) => a.nome.localeCompare(b.nome)));
+        this.form.patchValue({ categoriaId: cat.id });
+        this.mostrandoNovaCategoria.set(false);
+        this.novaCategoriaNome.set('');
+        this.salvandoCategoria.set(false);
+      },
+      error: (err) => {
+        this.categoriaError.set(err?.error?.message ?? 'Erro ao criar categoria.');
+        this.salvandoCategoria.set(false);
+      },
+    });
   }
 
   fecharModal(): void {
@@ -126,15 +187,21 @@ export class ReceitasListComponent implements OnInit {
   }
 
   salvar(): void {
-    if (this.form.invalid) {
+    const raw = this.form.getRawValue();
+    const valorNum = this.parseValor(String(raw.valor ?? ''));
+    if (valorNum < 0.01) {
+      this.form.controls.valor.setErrors({ min: true });
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (this.form.controls.data.invalid || this.form.controls.descricao.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const id = this.editandoId();
-    const raw = this.form.getRawValue();
     const payload: ReceitaForm = {
-      valor: Number(raw.valor),
-      data: String(raw.data),
+      valor: valorNum,
+      data: String(raw.data ?? ''),
       descricao: String(raw.descricao ?? '').trim(),
       categoriaId: raw.categoriaId ?? null,
     };

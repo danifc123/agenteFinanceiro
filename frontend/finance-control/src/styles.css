@@ -30,6 +30,22 @@
   --fc-shadow: rgba(0, 0, 0, 0.3);
 }
 
+/* Ícone do calendário (input date): modo escuro = branco, modo claro = escuro */
+[data-theme="dark"] input[type="date"] {
+  color-scheme: dark;
+}
+
+/* Inverte o ícone do calendário no modo escuro para ficar branco/visível */
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.9;
+}
+
+[data-theme="light"] input[type="date"],
+:root input[type="date"] {
+  color-scheme: light;
+}
+
 *,
 *::before,
 *::after {

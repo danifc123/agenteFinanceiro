@@ -65,6 +65,13 @@ export class ReceitaService {
     return this.http.delete(`${apiConfig.apiUrl}/receitas/${id}`);
   }
 
+  criarCategoriaReceita(nome: string) {
+    return this.http.post<Categoria>(`${apiConfig.apiUrl}/categorias`, {
+      nome: nome.trim(),
+      tipo: 0,
+    });
+  }
+
   /** Categorias do tipo Receita (sistema + do usuário), sem duplicatas. */
   listarCategoriasReceita(): Observable<Categoria[]> {
     return forkJoin({

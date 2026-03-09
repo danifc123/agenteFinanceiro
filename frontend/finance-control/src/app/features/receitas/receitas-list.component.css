@@ -202,6 +202,11 @@
   animation: fadeIn 0.2s ease-out;
 }
 
+/* Evita que o overlay roube foco: não é focável e cliques no fundo fecham */
+.modal-overlay:focus {
+  outline: none;
+}
+
 .modal {
   background: var(--fc-bg-card);
   border-radius: 12px;
@@ -292,6 +297,96 @@
   color: var(--fc-text);
   font-size: 1rem;
   font-family: inherit;
+}
+
+.categoria-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.categoria-row select {
+  flex: 1;
+}
+
+.btn-nova-cat {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--fc-primary);
+  border-radius: 8px;
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-nova-cat:hover:not(:disabled) {
+  background: var(--fc-primary);
+  color: #fff;
+}
+
+.btn-nova-cat:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dialog Nova Categoria (sobrepõe o modal de receita) */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.dialog {
+  background: var(--fc-bg-card);
+  border-radius: 12px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 8px 32px var(--fc-shadow);
+  border: 1px solid var(--fc-border);
+  animation: slideUp 0.25s ease-out;
+}
+
+.dialog-categoria .dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--fc-border);
+}
+
+.dialog-categoria .dialog-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--fc-text);
+}
+
+.dialog-categoria .dialog-body {
+  padding: 1.5rem;
+}
+
+.dialog-categoria .dialog-body .form-error {
+  margin-bottom: 1rem;
+}
+
+.dialog-categoria .dialog-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--fc-border);
+  background: var(--fc-bg);
+  border-radius: 0 0 12px 12px;
 }
 
 .field input:focus,

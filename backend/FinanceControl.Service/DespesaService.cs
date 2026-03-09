@@ -10,6 +10,17 @@ public class DespesaService : IDespesaService
 
     public DespesaService(IDespesaRepository repository) => _repository = repository;
 
+    private static DateTime ToUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc),
+        };
+
+    private static DateTime? ToUtc(DateTime? value) =>
+        value.HasValue ? ToUtc(value.Value) : null;
+
     public async Task<DespesaResponse?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken ct = default)
     {
         var despesa = await _repository.ObterPorIdAsync(id, ct);
@@ -18,7 +29,9 @@ public class DespesaService : IDespesaService
 
     public async Task<IEnumerable<DespesaResponse>> ListarPorUsuarioAsync(Guid usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null, CancellationToken ct = default)
     {
-        var despesas = await _repository.ListarPorUsuarioAsync(usuarioId, dataInicio, dataFim, ct);
+        var inicioUtc = ToUtc(dataInicio);
+        var fimUtc = ToUtc(dataFim);
+        var despesas = await _repository.ListarPorUsuarioAsync(usuarioId, inicioUtc, fimUtc, ct);
         return despesas.Select(MapToResponse);
     }
 
@@ -29,7 +42,7 @@ public class DespesaService : IDespesaService
             Id = Guid.NewGuid(),
             UsuarioId = usuarioId,
             Valor = request.Valor,
-            Data = request.Data,
+            Data = ToUtc(request.Data),
             Descricao = request.Descricao,
             CategoriaId = request.CategoriaId
         };
@@ -43,7 +56,7 @@ public class DespesaService : IDespesaService
         if (despesa is null || despesa.UsuarioId != usuarioId) return null;
 
         despesa.Valor = request.Valor;
-        despesa.Data = request.Data;
+        despesa.Data = ToUtc(request.Data);
         despesa.Descricao = request.Descricao;
         despesa.CategoriaId = request.CategoriaId;
         await _repository.AtualizarAsync(despesa, ct);
