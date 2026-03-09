@@ -2,13 +2,14 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReceitaService, Receita, ReceitaForm, Categoria } from './receita.service';
+import { NovaCategoriaDialogComponent } from '../../shared/nova-categoria-dialog/nova-categoria-dialog.component';
 
 type FiltroPeriodo = 'este-mes' | 'mes-passado' | 'ultimos-3' | 'todos';
 
 @Component({
   selector: 'app-receitas-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent],
   templateUrl: './receitas-list.component.html',
   styleUrl: './receitas-list.component.css',
 })
@@ -37,7 +38,6 @@ export class ReceitasListComponent implements OnInit {
 
   /** Dialog de nova categoria */
   mostrandoNovaCategoria = signal(false);
-  novaCategoriaNome = signal('');
   salvandoCategoria = signal(false);
   categoriaError = signal<string | null>(null);
 
@@ -103,7 +103,6 @@ export class ReceitasListComponent implements OnInit {
   abrirNova(): void {
     this.editandoId.set(null);
     this.mostrandoNovaCategoria.set(false);
-    this.novaCategoriaNome.set('');
     const hoje = new Date().toISOString().slice(0, 10);
     this.form.reset({
       valor: '',
@@ -147,22 +146,15 @@ export class ReceitasListComponent implements OnInit {
 
   abrirNovaCategoria(): void {
     this.mostrandoNovaCategoria.set(true);
-    this.novaCategoriaNome.set('');
     this.categoriaError.set(null);
   }
 
   cancelarNovaCategoria(): void {
     this.mostrandoNovaCategoria.set(false);
-    this.novaCategoriaNome.set('');
     this.categoriaError.set(null);
   }
 
-  onNovaCategoriaInput(e: Event): void {
-    this.novaCategoriaNome.set((e.target as HTMLInputElement).value);
-  }
-
-  salvarNovaCategoria(): void {
-    const nome = this.novaCategoriaNome().trim();
+  salvarNovaCategoria(nome: string): void {
     if (!nome) return;
     this.salvandoCategoria.set(true);
     this.receitaService.criarCategoriaReceita(nome).subscribe({
@@ -170,7 +162,6 @@ export class ReceitasListComponent implements OnInit {
         this.categorias.update((list) => [...list, cat].sort((a, b) => a.nome.localeCompare(b.nome)));
         this.form.patchValue({ categoriaId: cat.id });
         this.mostrandoNovaCategoria.set(false);
-        this.novaCategoriaNome.set('');
         this.salvandoCategoria.set(false);
       },
       error: (err) => {

@@ -114,28 +114,14 @@
   }
 
   @if (mostrandoNovaCategoria()) {
-    <div class="dialog-overlay" (click)="cancelarNovaCategoria()">
-      <div class="dialog dialog-categoria" (click)="$event.stopPropagation()" (keydown)="$event.key === 'Escape' && cancelarNovaCategoria()" role="dialog" aria-labelledby="dialog-cat-title" aria-modal="true">
-        <div class="dialog-header">
-          <h2 id="dialog-cat-title">Nova categoria</h2>
-          <button type="button" class="modal-close" (click)="cancelarNovaCategoria()" aria-label="Fechar">×</button>
-        </div>
-        <div class="dialog-body">
-          @if (categoriaError()) {
-            <p class="form-error">{{ categoriaError() }}</p>
-          }
-          <div class="field">
-            <label for="novaCategoriaNome">Nome da categoria</label>
-            <input id="novaCategoriaNome" type="text" [value]="novaCategoriaNome()" (input)="onNovaCategoriaInput($event)" placeholder="Ex.: Salário, Freelance" maxlength="100" autocomplete="off" autofocus />
-          </div>
-        </div>
-        <div class="dialog-actions">
-          <button type="button" class="btn-outline" (click)="cancelarNovaCategoria()">Cancelar</button>
-          <button type="button" class="btn-primary" (click)="salvarNovaCategoria()" [disabled]="!novaCategoriaNome().trim() || salvandoCategoria()">
-            {{ salvandoCategoria() ? 'Salvando...' : 'Cadastrar' }}
-          </button>
-        </div>
-      </div>
-    </div>
+    <app-nova-categoria-dialog
+      [titulo]="'Nova categoria'"
+      [label]="'Nome da categoria'"
+      [placeholder]="'Ex.: Salário, Freelance'"
+      [mensagemErro]="categoriaError()"
+      [salvando]="salvandoCategoria()"
+      (cancelar)="cancelarNovaCategoria()"
+      (salvar)="salvarNovaCategoria($event)"
+    />
   }
 </div>
