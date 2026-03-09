@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DespesaService, Despesa, DespesaForm, CategoriaDespesa } from './despesa.service';
 import { NovaCategoriaDialogComponent } from '../../shared/nova-categoria-dialog/nova-categoria-dialog.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 type FiltroPeriodo = 'este-mes' | 'mes-passado' | 'ultimos-3' | 'todos';
 
 @Component({
   selector: 'app-despesas-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent],
+  imports: [CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent, ConfirmDialogComponent],
   templateUrl: './despesas-list.component.html',
   styleUrls: ['./despesas-list.component.css'],
 })
@@ -40,6 +41,10 @@ export class DespesasListComponent implements OnInit {
   mostrandoNovaCategoria = signal(false);
   salvandoCategoria = signal(false);
   categoriaError = signal<string | null>(null);
+
+  /** Dialog de confirmação de exclusão */
+  confirmandoExclusao = signal(false);
+  despesaParaExcluir = signal<Despesa | null>(null);
 
   totalDespesas = computed(() =>
     this.despesas().reduce((s, d) => s + d.valor, 0)
@@ -215,18 +220,37 @@ export class DespesasListComponent implements OnInit {
   }
 
   confirmarExcluir(d: Despesa): void {
-    if (!confirm(`Excluir a despesa "${d.descricao}" de ${this.formatarData(d.data)}?`)) return;
+    this.despesaParaExcluir.set(d);
+    this.confirmandoExclusao.set(true);
+    this.error.set(null);
+  }
+
+  cancelarExclusao(): void {
+    this.confirmandoExclusao.set(false);
+    this.despesaParaExcluir.set(null);
+  }
+
+  confirmarExclusaoDefinitiva(): void {
+    const d = this.despesaParaExcluir();
+    if (!d) return;
     this.excluindoId.set(d.id);
+    this.despesaParaExcluir.set(null);
     this.despesaService.excluir(d.id).subscribe({
       next: () => {
         this.excluindoId.set(null);
+        this.confirmandoExclusao.set(false);
         this.carregar();
       },
       error: () => {
         this.excluindoId.set(null);
+        this.confirmandoExclusao.set(false);
         this.error.set('Erro ao excluir.');
       },
     });
+  }
+
+  mensagemExclusao(d: Despesa): string {
+    return `Tem certeza que deseja excluir a despesa "${d.descricao}" de ${this.formatarData(d.data)}?`;
   }
 
   formatarData(iso: string): string {
