@@ -1,0 +1,57 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="card-header">
+      <h1>Criar conta</h1>
+      <p>FinanceControl</p>
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDark ? 'Usar tema claro' : 'Usar tema escuro'"
+      >
+        @if (isDark) { <span class="icon">☀️</span> } @else { <span class="icon">🌙</span> }
+      </button>
+    </div>
+
+    <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      @if (errorMessage) {
+        <div class="error-box" role="alert">{{ errorMessage }}</div>
+      }
+
+      <div class="field">
+        <label for="nome">Nome</label>
+        <input id="nome" type="text" formControlName="nome" placeholder="Seu nome" />
+        @if (form.controls.nome.touched && form.controls.nome.errors) {
+          <span class="field-error">Nome é obrigatório (mín. 2 caracteres).</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" formControlName="email" placeholder="seu@email.com" />
+        @if (form.controls.email.touched && form.controls.email.errors) {
+          <span class="field-error">
+            @if (form.controls.email.errors['required']) { E-mail é obrigatório. }
+            @else if (form.controls.email.errors['email']) { E-mail inválido. }
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" formControlName="senha" placeholder="••••••••" />
+        @if (form.controls.senha.touched && form.controls.senha.errors) {
+          <span class="field-error">Senha obrigatória (mín. 4 caracteres).</span>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        @if (loading) { Criando... } @else { Criar conta }
+      </button>
+
+      <p class="register-link">
+        Já tem conta? <a routerLink="/login">Entrar</a>
+      </p>
+    </form>
+  </div>
+</div>
