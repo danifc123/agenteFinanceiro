@@ -49,4 +49,14 @@ export class HomeComponent implements OnInit {
     if (max <= 0) return 0;
     return Math.min(100, (Math.abs(economizado) / max) * 100);
   }
+
+  isRoot(): boolean {
+    return this.auth.usuario()?.tipoUsuario === 1;
+  }
+
+  /** Variação do economizado em relação ao mês anterior (lista ordenada do mais antigo ao mais recente). */
+  variacaoVsMesAnterior(lista: ResumoMensal[], index: number): number | null {
+    if (index <= 0 || index >= lista.length) return null;
+    return lista[index].economizado - lista[index - 1].economizado;
+  }
 }

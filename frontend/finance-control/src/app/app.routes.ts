@@ -16,6 +16,13 @@ function authGuard() {
   return router.createUrlTree(['/login']);
 }
 
+function rootGuard() {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.usuario()?.tipoUsuario === 1) return true;
+  return router.createUrlTree(['/app']);
+}
+
 export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent) },
   { path: 'registro', loadComponent: () => import('./features/registro/registro.component').then(m => m.RegistroComponent) },
@@ -29,7 +36,7 @@ export const routes: Routes = [
       { path: 'receitas', component: ReceitasListComponent },
       { path: 'despesas', component: DespesasListComponent },
       { path: 'usuarios', component: UsuariosListComponent },
-      { path: 'conectar-banco', component: ConectarBancoComponent },
+      { path: 'conectar-banco', component: ConectarBancoComponent, canActivate: [rootGuard] },
     ],
   },
   { path: '', redirectTo: 'app', pathMatch: 'full' },

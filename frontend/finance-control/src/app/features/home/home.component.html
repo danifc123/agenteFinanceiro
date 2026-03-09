@@ -1,21 +1,29 @@
 <div class="home">
-  <header class="home-header">
+  <header class="home-header animate-fade-in">
     <h1>Olá, {{ auth.usuario()?.nome ?? 'Usuário' }}!</h1>
-    <p class="subtitle">Acompanhe sua economia e conecte seu banco para comparar com meses anteriores.</p>
+    <p class="subtitle">
+      @if (isRoot()) {
+        Acompanhe sua economia e conecte seu banco para comparar com meses anteriores.
+      } @else {
+        Acompanhe sua economia e compare com o mês anterior.
+      }
+    </p>
   </header>
 
-  <section class="card conectarbanco-card" aria-labelledby="conectar-banco-title">
-    <h2 id="conectar-banco-title">Conectar banco (Open Finance)</h2>
-    <p>
-      Conecte sua conta para ver saldo, histórico de transações e gastos por categoria no app.
-      Você autoriza o compartilhamento apenas dos dados que escolher.
-    </p>
-    <a routerLink="/app/conectar-banco" class="btn-primary">Conectar banco</a>
-  </section>
+  @if (isRoot()) {
+    <section class="card conectarbanco-card animate-fade-in" aria-labelledby="conectar-banco-title" style="animation-delay: 0.1s">
+      <h2 id="conectar-banco-title">Conectar banco (Open Finance)</h2>
+      <p>
+        Conecte sua conta para ver saldo, histórico de transações e gastos por categoria no app.
+        Você autoriza o compartilhamento apenas dos dados que escolher.
+      </p>
+      <a routerLink="/app/conectar-banco" class="btn-primary">Conectar banco</a>
+    </section>
+  }
 
-  <section class="card chart-card" aria-labelledby="economia-mensal-title">
+  <section class="card chart-card animate-fade-in" aria-labelledby="economia-mensal-title" [style.animation-delay]="isRoot() ? '0.2s' : '0.1s'">
     <h2 id="economia-mensal-title">Economia por mês</h2>
-    <p class="chart-desc">Valor economizado (receitas − despesas) nos meses em que você anotou movimentações.</p>
+    <p class="chart-desc">Valor economizado ou prejuízo (receitas − despesas), comparando com o mês anterior.</p>
 
     @if (loading()) {
       <p class="muted">Carregando...</p>
@@ -26,13 +34,13 @@
     } @else {
       <div class="chart-wrap">
         @let maxVal = maxAbsEconomizado(resumo());
-        @for (item of resumo(); track item.ano + '-' + item.mes) {
-          <div class="bar-group">
+        @for (item of resumo(); track item.ano + '-' + item.mes; let i = $index) {
+          <div class="bar-group bar-group-animate" [style.animation-delay]="(300 + i * 80) + 'ms'">
             <div class="bar-container">
               <div
-                class="bar"
+                class="bar bar-animate"
                 [class.negativo]="item.economizado < 0"
-                [style.height.%]="alturaBarra(item.economizado, maxVal)"
+                [style.--bar-height]="alturaBarra(item.economizado, maxVal) + '%'"
                 [attr.aria-label]="nomeMes(item.mes) + ' ' + item.ano + ': ' + (item.economizado | number:'1.2-2') + ' reais'"
               ></div>
             </div>
@@ -40,6 +48,12 @@
             <span class="bar-value" [class.negativo]="item.economizado < 0">
               {{ item.economizado | number:'1.0-0' }}
             </span>
+            @let diff = variacaoVsMesAnterior(resumo(), i);
+            @if (diff !== null) {
+              <span class="bar-vs" [class.positivo]="diff > 0" [class.negativo]="diff < 0" [class.zero]="diff === 0">
+                {{ diff > 0 ? '+' : '' }}{{ diff | number:'1.0-0' }} vs ant.
+              </span>
+            }
           </div>
         }
       </div>
