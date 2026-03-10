@@ -8,6 +8,7 @@ import { ReceitasListComponent } from './features/receitas/receitas-list.compone
 import { DespesasListComponent } from './features/despesas/despesas-list.component';
 import { UsuariosListComponent } from './features/usuarios/usuarios-list.component';
 import { ConectarBancoComponent } from './features/conectar-banco/conectar-banco.component';
+import { InvestimentosComponent } from './features/investimentos/investimentos.component';
 
 function authGuard() {
   const auth = inject(AuthService);
@@ -35,6 +36,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: HomeComponent },
       { path: 'receitas', component: ReceitasListComponent },
       { path: 'despesas', component: DespesasListComponent },
+      { path: 'investimentos', component: InvestimentosComponent },
       { path: 'usuarios', component: UsuariosListComponent },
       { path: 'conectar-banco', component: ConectarBancoComponent, canActivate: [rootGuard] },
     ],

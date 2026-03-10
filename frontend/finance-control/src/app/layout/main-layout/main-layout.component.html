@@ -29,6 +29,15 @@
         </span>
         <span class="nav-label">Despesas</span>
       </a>
+      <a routerLink="/app/investimentos" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 17 9 11 13 15 21 7" />
+            <polyline points="14 7 21 7 21 14" />
+          </svg>
+        </span>
+        <span class="nav-label">Investimentos</span>
+      </a>
     </nav>
     <div class="sidebar-footer">
       <button type="button" class="nav-item nav-item-btn" (click)="toggleTheme()" [attr.aria-label]="theme.isDark() ? 'Usar modo claro' : 'Usar modo escuro'" title="{{ theme.isDark() ? 'Modo claro' : 'Modo escuro' }}">

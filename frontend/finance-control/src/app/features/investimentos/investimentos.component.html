@@ -1,0 +1,150 @@
+<div class="page investimentos-page">
+  <header class="page-header">
+    <h1>Investimentos</h1>
+    <p class="subtitle">
+      Simule quanto seu dinheiro pode crescer no futuro com juros compostos.
+    </p>
+  </header>
+
+  <section class="card form-card">
+    <form [formGroup]="form" (ngSubmit)="simular()" class="simulador-form">
+      <div class="form-grid">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="valorInicial">Valor inicial (R$)</label>
+            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
+              ?
+              <span class="hint-balloon">
+                Quanto você já tem guardado hoje para começar a investir. Pode ser zero se está começando do zero.
+              </span>
+            </span>
+          </div>
+          <input
+            id="valorInicial"
+            type="number"
+            formControlName="valorInicial"
+            min="0"
+            step="100"
+          />
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="aporteMensal">Aporte mensal (R$)</label>
+            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
+              ?
+              <span class="hint-balloon">
+                Quanto você pretende colocar todo mês no investimento. Quanto maior e mais constante, mais seu dinheiro cresce com o tempo.
+              </span>
+            </span>
+          </div>
+          <input
+            id="aporteMensal"
+            type="number"
+            formControlName="aporteMensal"
+            min="0"
+            step="50"
+          />
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="taxaAnual">Taxa de rendimento (% ao ano)</label>
+            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
+              ?
+              <span class="hint-balloon">
+                Quanto o investimento rende por ano, em média (em %). Ex.: poupança em torno de 6% ao ano, CDI em torno de 12%. É só uma estimativa para simular.
+              </span>
+            </span>
+          </div>
+          <input
+            id="taxaAnual"
+            type="number"
+            formControlName="taxaAnual"
+            min="0"
+            step="0.1"
+          />
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="anos">Prazo (anos)</label>
+            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
+              ?
+              <span class="hint-balloon">
+                Por quantos anos você pretende deixar o dinheiro aplicado. Quanto mais tempo, mais os juros compostos fazem diferença no resultado final.
+              </span>
+            </span>
+          </div>
+          <input
+            id="anos"
+            type="number"
+            formControlName="anos"
+            min="1"
+            step="1"
+          />
+        </div>
+      </div>
+
+      @if (erro()) {
+        <p class="form-error">{{ erro() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">
+          Simular
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (projecao().length) {
+    <section class="grid">
+      <div class="card resumo-card">
+        <h2>Resumo da projeção</h2>
+        <div class="resumo-grid">
+          <div class="resumo-item">
+            <span class="label">Total aportado</span>
+            <span class="value">{{ formatarValor(totalAportado()) }}</span>
+          </div>
+          <div class="resumo-item">
+            <span class="label">Total em juros</span>
+            <span class="value destaque">{{ formatarValor(totalJuros()) }}</span>
+          </div>
+          <div class="resumo-item">
+            <span class="label">Saldo final estimado</span>
+            <span class="value">{{ formatarValor(saldoFinal()) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <h2>Evolução ao longo do tempo</h2>
+        <p class="chart-desc">
+          Veja como o saldo estimado cresce mês a mês ao longo do período simulado.
+        </p>
+
+        <div class="timeline">
+          @for (p of projecao(); track p.mesIndex) {
+            <div class="timeline-row">
+              <span class="timeline-label">
+                {{ nomeMes(p.mes) }}/{{ p.ano }}
+              </span>
+              <span class="timeline-value">
+                {{ formatarValor(p.saldo) }}
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  } @else {
+    <section class="card empty-card">
+      <p class="muted">
+        Ajuste os valores acima e clique em <strong>Simular</strong> para ver a
+        projeção dos seus investimentos.
+      </p>
+    </section>
+  }
+</div>
+
