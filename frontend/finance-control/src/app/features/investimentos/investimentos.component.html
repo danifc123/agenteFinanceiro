@@ -102,6 +102,17 @@
     <section class="grid">
       <div class="card resumo-card">
         <h2>Resumo da projeção</h2>
+
+        <div class="resumo-header">
+          <span class="resumo-label">Saldo final estimado</span>
+          <span class="resumo-valor-maior">
+            {{ formatarValor(saldoFinal()) }}
+          </span>
+          <p class="resumo-subtitle">
+            Considerando o valor inicial, os aportes mensais e a taxa de rendimento informados acima.
+          </p>
+        </div>
+
         <div class="resumo-grid">
           <div class="resumo-item">
             <span class="label">Total aportado</span>
@@ -112,8 +123,10 @@
             <span class="value destaque">{{ formatarValor(totalJuros()) }}</span>
           </div>
           <div class="resumo-item">
-            <span class="label">Saldo final estimado</span>
-            <span class="value">{{ formatarValor(saldoFinal()) }}</span>
+            <span class="label">Duração da simulação</span>
+            <span class="value">
+              {{ (projecao().length / 12) | number: '1.0-1' }} anos
+            </span>
           </div>
         </div>
       </div>
@@ -125,16 +138,23 @@
         </p>
 
         <div class="timeline">
-          @for (p of projecao(); track p.mesIndex) {
-            <div class="timeline-row">
-              <span class="timeline-label">
-                {{ nomeMes(p.mes) }}/{{ p.ano }}
-              </span>
-              <span class="timeline-value">
-                {{ formatarValor(p.saldo) }}
-              </span>
-            </div>
-          }
+          <div class="timeline-header">
+            <span>Mês</span>
+            <span>Saldo acumulado</span>
+          </div>
+
+          <div class="timeline-body">
+            @for (p of projecao(); track p.mesIndex) {
+              <div class="timeline-row">
+                <span class="timeline-label">
+                  {{ nomeMes(p.mes) }}/{{ p.ano }}
+                </span>
+                <span class="timeline-value">
+                  {{ formatarValor(p.saldo) }}
+                </span>
+              </div>
+            }
+          </div>
         </div>
       </div>
     </section>

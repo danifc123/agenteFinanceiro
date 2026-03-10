@@ -196,6 +196,32 @@
   font-size: 1.1rem;
 }
 
+.resumo-header {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.resumo-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fc-text-muted);
+}
+
+.resumo-valor-maior {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--fc-primary);
+}
+
+.resumo-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--fc-text-muted);
+}
+
 .resumo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -280,7 +306,22 @@
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--fc-text-muted);
+  padding: 0 0.1rem 0.2rem;
+  border-bottom: 1px dashed var(--fc-border);
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   max-height: 260px;
   overflow-y: auto;
   padding-right: 0.25rem;
