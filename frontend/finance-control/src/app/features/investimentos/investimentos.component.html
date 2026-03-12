@@ -1,6 +1,6 @@
 <div class="page investimentos-page">
   <header class="page-header">
-    <h1>Investimentos</h1>
+    <h1>Projeções de investimento</h1>
     <p class="subtitle">
       Simule quanto seu dinheiro pode crescer no futuro com juros compostos.
     </p>
@@ -86,13 +86,58 @@
         </div>
       </div>
 
+      <div class="form-grid">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="perfilRisco">Perfil de risco</label>
+            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
+              ?
+              <span class="hint-balloon">
+                Escolha o quanto de oscilação você tolera nos investimentos. 
+                Conservador prioriza segurança, moderado busca equilíbrio e agressivo foca mais em crescimento no longo prazo.
+              </span>
+            </span>
+          </div>
+          <select id="perfilRisco" formControlName="perfilRisco">
+            @for (p of perfisRisco; track p.valor) {
+              <option [value]="p.valor">{{ p.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="objetivo">Objetivo do investimento</label>
+            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
+              ?
+              <span class="hint-balloon">
+                Qual o principal objetivo deste dinheiro? Reserva de emergência, um projeto de médio prazo ou aposentadoria / longo prazo.
+              </span>
+            </span>
+          </div>
+          <select id="objetivo" formControlName="objetivo">
+            @for (o of objetivosInvestimento; track o.valor) {
+              <option [value]="o.valor">{{ o.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
       @if (erro()) {
         <p class="form-error">{{ erro() }}</p>
       }
 
       <div class="actions">
-        <button type="submit" class="btn-primary">
-          Simular
+        <button type="submit" class="btn-primary btn-primary-secondary">
+          Simular projeção
+        </button>
+        <button
+          type="button"
+          class="btn-primary btn-primary-secondary"
+          (click)="salvarPlano()"
+          [disabled]="salvandoPlano()"
+        >
+          {{ salvandoPlano() ? 'Salvando plano...' : 'Salvar como plano de investimento' }}
         </button>
       </div>
     </form>

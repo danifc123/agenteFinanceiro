@@ -1,6 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  InvestimentoService,
+  ObjetivoInvestimento,
+  PerfilRisco,
+  PlanoInvestimentoCreateRequest,
+} from './investimento.service';
 
 interface ProjecaoMes {
   mesIndex: number;
@@ -20,16 +26,20 @@ interface ProjecaoMes {
 })
 export class InvestimentosComponent {
   private fb = inject(FormBuilder);
+  private investimentoService = inject(InvestimentoService);
 
   form = this.fb.group({
     valorInicial: [0, [Validators.min(0)]],
     aporteMensal: [500, [Validators.required, Validators.min(0)]],
     taxaAnual: [8, [Validators.required, Validators.min(0)]],
     anos: [5, [Validators.required, Validators.min(1)]],
+    perfilRisco: [PerfilRisco.Moderado, [Validators.required]],
+    objetivo: [ObjetivoInvestimento.MedioPrazo, [Validators.required]],
   });
 
   projecao = signal<ProjecaoMes[]>([]);
   erro = signal<string | null>(null);
+  salvandoPlano = signal(false);
 
   totalAportado = computed(() =>
     this.projecao().reduce((s, p) => s + p.aporte, 0)
@@ -104,6 +114,54 @@ export class InvestimentosComponent {
     );
   }
 
+  salvarPlano(): void {
+    this.form.updateValueAndValidity();
+    const raw = this.form.getRawValue();
+    const valorInicial = this.parseNum(raw.valorInicial, 0);
+    const aporteMensal = this.parseNum(raw.aporteMensal, 500);
+    const taxaAnual = this.parseNum(raw.taxaAnual, 8);
+    const anos = Math.max(1, this.parseNum(raw.anos, 5));
+
+    if (aporteMensal <= 0 && valorInicial <= 0) {
+      this.erro.set('Informe um valor inicial ou um aporte mensal maior que zero para salvar o plano.');
+      return;
+    }
+
+    const perfilRisco = raw.perfilRisco ?? PerfilRisco.Moderado;
+    const objetivo = raw.objetivo ?? ObjetivoInvestimento.MedioPrazo;
+
+    const nome =
+      `Plano ${anos} ano${anos > 1 ? 's' : ''} - ` +
+      (objetivo === ObjetivoInvestimento.ReservaEmergencia
+        ? 'Reserva de emergência'
+        : objetivo === ObjetivoInvestimento.MedioPrazo
+        ? 'Médio prazo'
+        : 'Aposentadoria / longo prazo');
+
+    const body: PlanoInvestimentoCreateRequest = {
+      nome,
+      valorInicial,
+      aporteMensal,
+      taxaAnual,
+      prazoAnos: anos,
+      perfilRisco,
+      objetivo,
+    };
+
+    this.salvandoPlano.set(true);
+    this.investimentoService.criarPlano(body).subscribe({
+      next: () => {
+        this.salvandoPlano.set(false);
+        // Feedback simples por enquanto; você pode trocar por um toast/snackbar depois.
+        alert('Plano de investimento salvo com sucesso! Você pode visualizá-lo na tela de Planos de investimento.');
+      },
+      error: () => {
+        this.salvandoPlano.set(false);
+        alert('Erro ao salvar o plano de investimento.');
+      },
+    });
+  }
+
   private parseNum(val: unknown, fallback: number): number {
     if (val === null || val === undefined || val === '') return fallback;
     const n = Number(val);
@@ -135,6 +193,22 @@ export class InvestimentosComponent {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(v);
+  }
+
+  get perfisRisco() {
+    return [
+      { valor: PerfilRisco.Conservador, label: 'Conservador' },
+      { valor: PerfilRisco.Moderado, label: 'Moderado' },
+      { valor: PerfilRisco.Agressivo, label: 'Agressivo' },
+    ];
+  }
+
+  get objetivosInvestimento() {
+    return [
+      { valor: ObjetivoInvestimento.ReservaEmergencia, label: 'Reserva de emergência' },
+      { valor: ObjetivoInvestimento.MedioPrazo, label: 'Objetivo de médio prazo' },
+      { valor: ObjetivoInvestimento.AposentadoriaLongoPrazo, label: 'Aposentadoria / longo prazo' },
+    ];
   }
 }
 
