@@ -16,68 +16,82 @@
   @if (loading()) {
     <p class="muted">Carregando...</p>
   } @else {
-    <section class="grid">
-      <div class="card table-card">
-        <h2>Seus planos</h2>
+    <div class="card table-card">
+      <h2>Seus planos</h2>
 
-        @if (planos().length === 0) {
-          <p class="muted empty">
-            Você ainda não salvou nenhum plano de investimento.
-            Vá até <strong>Projeções de investimento</strong>, faça uma simulação e clique em
-            <strong>Salvar como plano de investimento</strong>.
-          </p>
-        } @else {
-          <table class="table" role="table">
-            <thead>
+      @if (planos().length === 0) {
+        <p class="muted empty">
+          Você ainda não salvou nenhum plano de investimento.
+          Vá até <strong>Projeções de investimento</strong>, faça uma simulação e clique em
+          <strong>Salvar como plano de investimento</strong>.
+        </p>
+      } @else {
+        <table class="table" role="table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Objetivo</th>
+              <th>Prazo</th>
+              <th>Aporte mensal</th>
+              <th>Criado em</th>
+              <th class="th-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of planos(); track p.id) {
               <tr>
-                <th>Nome</th>
-                <th>Objetivo</th>
-                <th>Prazo</th>
-                <th>Aporte mensal</th>
-                <th>Criado em</th>
-                <th class="th-acoes">Ações</th>
+                <td>{{ p.nome }}</td>
+                <td>
+                  @switch (p.objetivo) {
+                    @case (0) { Reserva de emergência }
+                    @case (1) { Médio prazo }
+                    @case (2) { Aposentadoria / longo prazo }
+                  }
+                </td>
+                <td>{{ p.prazoAnos }} ano{{ p.prazoAnos > 1 ? 's' : '' }}</td>
+                <td>{{ p.aporteMensal | currency : 'BRL' : 'symbol' : '1.0-0' }}</td>
+                <td>{{ formatarData(p.criadoEm) }}</td>
+                <td class="acoes">
+                  <button
+                    type="button"
+                    class="btn-outline btn-small"
+                    (click)="selecionarPlano(p)"
+                  >
+                    Ver detalhes
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              @for (p of planos(); track p.id) {
-                <tr>
-                  <td>{{ p.nome }}</td>
-                  <td>
-                    @switch (p.objetivo) {
-                      @case (0) { Reserva de emergência }
-                      @case (1) { Médio prazo }
-                      @case (2) { Aposentadoria / longo prazo }
-                    }
-                  </td>
-                  <td>{{ p.prazoAnos }} ano{{ p.prazoAnos > 1 ? 's' : '' }}</td>
-                  <td>{{ p.aporteMensal | currency : 'BRL' : 'symbol' : '1.0-0' }}</td>
-                  <td>{{ formatarData(p.criadoEm) }}</td>
-                  <td class="acoes">
-                    <button
-                      type="button"
-                      class="btn-outline btn-small"
-                      (click)="selecionarPlano(p)"
-                    >
-                      Ver detalhes
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
-      </div>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
 
-      <div class="card detalhes-card">
-        <h2>Detalhes do plano e sugestão de carteira</h2>
+  @if (modalAberto() && planoSelecionado()) {
+    @let p = planoSelecionado()!;
+    <div class="modal-overlay" (click)="fecharModal()">
+      <div
+        class="modal"
+        (click)="$event.stopPropagation()"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="plano-modal-title"
+      >
+        <div class="modal-header">
+          <h2 id="plano-modal-title">Plano de investimento</h2>
+          <button
+            type="button"
+            class="modal-close"
+            (click)="fecharModal()"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+        </div>
 
-        @if (!planoSelecionado()) {
-          <p class="muted">
-            Selecione um plano na lista ao lado para ver os detalhes e a sugestão de carteira.
-          </p>
-        } @else {
-          <div class="detalhes-plano">
-            @let p = planoSelecionado()!;
+        <div class="modal-body">
+          <div class="modal-section">
             <h3>{{ p.nome }}</h3>
             <p class="muted">
               Objetivo:
@@ -86,21 +100,27 @@
                 @case (1) { Objetivo de médio prazo }
                 @case (2) { Aposentadoria / longo prazo }
               }
-              · Prazo: {{ p.prazoAnos }} ano{{ p.prazoAnos > 1 ? 's' : '' }}
+            </p>
+            <p class="muted">
+              Prazo: <strong>{{ p.prazoAnos }} ano{{ p.prazoAnos > 1 ? 's' : '' }}</strong> ·
+              Aporte mensal:
+              <strong>{{ p.aporteMensal | currency : 'BRL' : 'symbol' : '1.0-0' }}</strong>
+            </p>
+            <p class="muted">
+              Criado em: {{ formatarData(p.criadoEm) }}
             </p>
           </div>
 
-          @if (carregandoRecomendacao()) {
-            <p class="muted">Calculando sugestão de carteira para este plano...</p>
-          } @else if (recomendacao()) {
-            @let rec = recomendacao()!;
-            <div class="resumo-card-inner">
-              <div class="resumo-header">
-                <span class="resumo-label">Sugestão de carteira</span>
-                <p class="resumo-subtitle">
-                  {{ rec.carteiraNome }} — {{ rec.carteiraDescricao }}
-                </p>
-              </div>
+          <div class="modal-section">
+            <h3>Sugestão de carteira</h3>
+
+            @if (carregandoRecomendacao()) {
+              <p class="muted">Calculando sugestão de carteira para este plano...</p>
+            } @else if (recomendacao()) {
+              @let rec = recomendacao()!;
+              <p class="muted">
+                {{ rec.carteiraNome }} — {{ rec.carteiraDescricao }}
+              </p>
 
               <div class="resumo-grid">
                 @for (a of rec.alocacoes; track a.classeAtivo) {
@@ -122,16 +142,22 @@
                 Esta é uma sugestão educativa de alocação com base nas informações do plano.
                 Não substitui uma análise individualizada ou recomendação profissional.
               </p>
-            </div>
-          } @else {
-            <p class="muted">
-              Não foi possível gerar uma sugestão de carteira para este plano com as carteiras
-              modelo atuais.
-            </p>
-          }
-        }
+            } @else {
+              <p class="muted">
+                Não foi possível gerar uma sugestão de carteira para este plano com as carteiras
+                modelo atuais.
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" (click)="fecharModal()">
+            Fechar
+          </button>
+        </div>
       </div>
-    </section>
+    </div>
   }
 </div>
 

@@ -24,6 +24,7 @@ export class PlanosInvestimentoComponent implements OnInit {
   planoSelecionado = signal<PlanoInvestimento | null>(null);
   recomendacao = signal<RecomendacaoInvestimentoResponse | null>(null);
   carregandoRecomendacao = signal(false);
+  modalAberto = signal(false);
 
   ngOnInit(): void {
     this.carregar();
@@ -48,6 +49,7 @@ export class PlanosInvestimentoComponent implements OnInit {
     this.planoSelecionado.set(plano);
     this.recomendacao.set(null);
     this.carregandoRecomendacao.set(true);
+    this.modalAberto.set(true);
 
     this.investimentoService.obterRecomendacaoPlano(plano.id).subscribe({
       next: (rec) => {
@@ -59,6 +61,13 @@ export class PlanosInvestimentoComponent implements OnInit {
         this.carregandoRecomendacao.set(false);
       },
     });
+  }
+
+  fecharModal(): void {
+    this.modalAberto.set(false);
+    this.planoSelecionado.set(null);
+    this.recomendacao.set(null);
+    this.carregandoRecomendacao.set(false);
   }
 
   formatarData(iso: string): string {
