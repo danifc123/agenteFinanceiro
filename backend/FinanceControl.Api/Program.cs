@@ -34,6 +34,8 @@ builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IReceitaService, ReceitaService>();
 builder.Services.AddScoped<IDespesaService, DespesaService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IInvestimentoService, InvestimentoService>();
+builder.Services.AddScoped<IPlanoInvestimentoService, PlanoInvestimentoService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key não configurada.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

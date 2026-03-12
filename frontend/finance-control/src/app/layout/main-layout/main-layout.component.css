@@ -83,7 +83,9 @@
 }
 
 .nav-label {
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .content {

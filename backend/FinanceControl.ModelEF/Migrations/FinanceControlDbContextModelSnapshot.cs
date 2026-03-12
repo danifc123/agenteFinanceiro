@@ -22,6 +22,186 @@ namespace FinanceControl.ModelEF.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FinanceControl.Model.CarteiraModelo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Objetivo")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PerfilRisco")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PrazoMaxAnos")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PrazoMinAnos")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CarteirasModelo");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222201"),
+                            Descricao = "Carteira focada em liquidez e segurança para reserva de emergência em até 2 anos.",
+                            Nome = "Reserva de emergência conservadora",
+                            Objetivo = 0,
+                            PerfilRisco = 0,
+                            PrazoMaxAnos = 2,
+                            PrazoMinAnos = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222202"),
+                            Descricao = "Carteira equilibrada para objetivos em 3 a 7 anos, combinando renda fixa e um pouco de renda variável.",
+                            Nome = "Objetivo de médio prazo moderado",
+                            Objetivo = 1,
+                            PerfilRisco = 1,
+                            PrazoMaxAnos = 7,
+                            PrazoMinAnos = 3
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222203"),
+                            Descricao = "Carteira voltada para crescimento de patrimônio no longo prazo (8+ anos), com maior exposição à renda variável.",
+                            Nome = "Aposentadoria de longo prazo agressiva",
+                            Objetivo = 2,
+                            PerfilRisco = 2,
+                            PrazoMinAnos = 8
+                        });
+                });
+
+            modelBuilder.Entity("FinanceControl.Model.CarteiraModeloClasse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CarteiraModeloId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ClasseAtivo")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Percentual")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarteiraModeloId");
+
+                    b.ToTable("CarteirasModeloClasses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333301"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222201"),
+                            ClasseAtivo = 2,
+                            Percentual = 70m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333302"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222201"),
+                            ClasseAtivo = 1,
+                            Percentual = 20m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333303"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222201"),
+                            ClasseAtivo = 0,
+                            Percentual = 10m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333304"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222202"),
+                            ClasseAtivo = 1,
+                            Percentual = 40m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333305"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222202"),
+                            ClasseAtivo = 3,
+                            Percentual = 30m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333306"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222202"),
+                            ClasseAtivo = 4,
+                            Percentual = 10m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333307"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222202"),
+                            ClasseAtivo = 5,
+                            Percentual = 15m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333308"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222202"),
+                            ClasseAtivo = 7,
+                            Percentual = 5m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333309"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222203"),
+                            ClasseAtivo = 5,
+                            Percentual = 40m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333310"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222203"),
+                            ClasseAtivo = 6,
+                            Percentual = 25m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333311"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222203"),
+                            ClasseAtivo = 7,
+                            Percentual = 15m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333312"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222203"),
+                            ClasseAtivo = 3,
+                            Percentual = 15m
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333313"),
+                            CarteiraModeloId = new Guid("22222222-2222-2222-2222-222222222203"),
+                            ClasseAtivo = 1,
+                            Percentual = 5m
+                        });
+                });
+
             modelBuilder.Entity("FinanceControl.Model.Categoria", b =>
                 {
                     b.Property<Guid>("Id")
@@ -138,6 +318,49 @@ namespace FinanceControl.ModelEF.Migrations
                     b.ToTable("Despesas");
                 });
 
+            modelBuilder.Entity("FinanceControl.Model.PlanoInvestimento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AporteMensal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Objetivo")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PerfilRisco")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PrazoAnos")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TaxaAnual")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ValorInicial")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PlanosInvestimento");
+                });
+
             modelBuilder.Entity("FinanceControl.Model.Receita", b =>
                 {
                     b.Property<Guid>("Id")
@@ -210,6 +433,17 @@ namespace FinanceControl.ModelEF.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("FinanceControl.Model.CarteiraModeloClasse", b =>
+                {
+                    b.HasOne("FinanceControl.Model.CarteiraModelo", "CarteiraModelo")
+                        .WithMany("Classes")
+                        .HasForeignKey("CarteiraModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CarteiraModelo");
+                });
+
             modelBuilder.Entity("FinanceControl.Model.Categoria", b =>
                 {
                     b.HasOne("FinanceControl.Model.Usuario", "Usuario")
@@ -254,6 +488,11 @@ namespace FinanceControl.ModelEF.Migrations
                     b.Navigation("Categoria");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("FinanceControl.Model.CarteiraModelo", b =>
+                {
+                    b.Navigation("Classes");
                 });
 
             modelBuilder.Entity("FinanceControl.Model.Categoria", b =>
