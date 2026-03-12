@@ -30,8 +30,8 @@ export class InvestimentosComponent {
 
   form = this.fb.group({
     valorInicial: [0, [Validators.min(0)]],
-    aporteMensal: [500, [Validators.required, Validators.min(0)]],
-    taxaAnual: [8, [Validators.required, Validators.min(0)]],
+    aporteMensal: [null as number | null, [Validators.required, Validators.min(0)]],
+    taxaAnual: [null as number | null, [Validators.required, Validators.min(0)]],
     anos: [5, [Validators.required, Validators.min(1)]],
     perfilRisco: [PerfilRisco.Moderado, [Validators.required]],
     objetivo: [ObjetivoInvestimento.MedioPrazo, [Validators.required]],
@@ -99,8 +99,8 @@ export class InvestimentosComponent {
     this.form.updateValueAndValidity();
     const raw = this.form.getRawValue();
     const valorInicial = this.parseNum(raw.valorInicial, 0);
-    const aporteMensal = this.parseNum(raw.aporteMensal, 500);
-    const taxaAnual = this.parseNum(raw.taxaAnual, 8);
+    const aporteMensal = this.parseNum(raw.aporteMensal, 0);
+    const taxaAnual = this.parseNum(raw.taxaAnual, 0);
     const anos = Math.max(1, this.parseNum(raw.anos, 5));
 
     if (aporteMensal <= 0 && valorInicial <= 0) {
@@ -118,8 +118,8 @@ export class InvestimentosComponent {
     this.form.updateValueAndValidity();
     const raw = this.form.getRawValue();
     const valorInicial = this.parseNum(raw.valorInicial, 0);
-    const aporteMensal = this.parseNum(raw.aporteMensal, 500);
-    const taxaAnual = this.parseNum(raw.taxaAnual, 8);
+    const aporteMensal = this.parseNum(raw.aporteMensal, 0);
+    const taxaAnual = this.parseNum(raw.taxaAnual, 0);
     const anos = Math.max(1, this.parseNum(raw.anos, 5));
 
     if (aporteMensal <= 0 && valorInicial <= 0) {

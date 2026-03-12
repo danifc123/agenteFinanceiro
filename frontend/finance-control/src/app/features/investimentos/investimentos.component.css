@@ -147,6 +147,17 @@
   font-family: inherit;
 }
 
+/* Remove setas dos inputs numéricos neste módulo */
+.investimentos-page input[type="number"]::-webkit-outer-spin-button,
+.investimentos-page input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.investimentos-page input[type="number"] {
+  appearance: textfield;
+}
+
 .field input:focus,
 .field select:focus {
   outline: none;
