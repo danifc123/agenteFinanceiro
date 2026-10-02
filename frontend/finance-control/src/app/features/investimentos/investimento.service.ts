@@ -69,33 +69,33 @@ export class InvestimentoService {
 
   gerarRecomendacao(body: RecomendacaoInvestimentoRequest) {
     return this.http.post<RecomendacaoInvestimentoResponse>(
-      `${apiConfig.apiUrl}/Investimentos/recomendacao`,
+      `${apiConfig.apiUrl}/investimentos/recomendacao`,
       body
     );
   }
 
   listarPlanos() {
     return this.http.get<PlanoInvestimento[]>(
-      `${apiConfig.apiUrl}/PlanosInvestimento`
+      `${apiConfig.apiUrl}/planos-investimento`
     );
   }
 
   criarPlano(body: PlanoInvestimentoCreateRequest) {
     return this.http.post<PlanoInvestimentoDetail>(
-      `${apiConfig.apiUrl}/PlanosInvestimento`,
+      `${apiConfig.apiUrl}/planos-investimento`,
       body
     );
   }
 
   obterPlano(id: string) {
     return this.http.get<PlanoInvestimentoDetail>(
-      `${apiConfig.apiUrl}/PlanosInvestimento/${id}`
+      `${apiConfig.apiUrl}/planos-investimento/${id}`
     );
   }
 
   obterRecomendacaoPlano(id: string) {
     return this.http.get<RecomendacaoInvestimentoResponse>(
-      `${apiConfig.apiUrl}/PlanosInvestimento/${id}/recomendacao`
+      `${apiConfig.apiUrl}/planos-investimento/${id}/recomendacao`
     );
   }
 }
