@@ -1,0 +1,24 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: finance-control-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: finance
+      POSTGRES_DB: FinanceControl
+    ports:
+      # 5434 no host: 5432 é o PostgreSQL nativo desta máquina (serviço "postgresql-x64-17") e
+      # 5433 já é usado pelo container "agente-oracle-postgres" de outro projeto.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - finance-control-db-data:/var/lib/postgresql/data
+      - ./docker/init-pgvector.sql:/docker-entrypoint-initdb.d/init-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d FinanceControl"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  finance-control-db-data:
