@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from app.exceptions import ErroNegocio, NaoEncontrado
 from app.models import Despesa, Receita
+from app.models.enums import TipoLancamento
 from app.models.lancamento import Lancamento
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.financeiro import LancamentoRepository
@@ -35,6 +36,10 @@ class DashboardService:
         desde = datetime.combine(inicio, time.min, tzinfo=UTC)
         receitas = await self._receitas.somar_por_mes(usuario_id, desde)
         despesas = await self._despesas.somar_por_mes(usuario_id, desde)
+        despesas_fixas = await self._despesas.somar_por_mes(usuario_id, desde, TipoLancamento.Fixo)
+        despesas_variaveis = await self._despesas.somar_por_mes(
+            usuario_id, desde, TipoLancamento.Variavel
+        )
 
         return [
             ResumoMensalResponse(
@@ -42,6 +47,8 @@ class DashboardService:
                 mes=mes,
                 total_receitas=receitas.get((ano, mes), Decimal(0)),
                 total_despesas=despesas.get((ano, mes), Decimal(0)),
+                total_despesas_fixas=despesas_fixas.get((ano, mes), Decimal(0)),
+                total_despesas_variaveis=despesas_variaveis.get((ano, mes), Decimal(0)),
                 economizado=receitas.get((ano, mes), Decimal(0))
                 - despesas.get((ano, mes), Decimal(0)),
             )
@@ -66,6 +73,7 @@ class LancamentoService[T: Lancamento]:
         lancamento.categoria_id = request.categoria_id
         lancamento.data = request.data
         lancamento.descricao = request.descricao
+        lancamento.tipo = request.tipo
         lancamento.valor = request.valor
         await self._repo.atualizar(lancamento)
         return lancamento
@@ -78,6 +86,7 @@ class LancamentoService[T: Lancamento]:
             categoria_id=request.categoria_id,
             data=request.data,
             descricao=request.descricao,
+            tipo=request.tipo,
             usuario_id=usuario_id,
             valor=request.valor,
         )

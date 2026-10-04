@@ -69,6 +69,8 @@ async def test_deveria_percorrer_a_jornada_completa_do_cadastro_ao_plano_de_inve
             "mes": 3,
             "totalReceitas": 5000.0,
             "totalDespesas": 1200.75,
+            "totalDespesasFixas": 0.0,
+            "totalDespesasVariaveis": 1200.75,
             "economizado": 3799.25,
         }
     ]

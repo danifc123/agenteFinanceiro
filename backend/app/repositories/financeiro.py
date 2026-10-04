@@ -8,6 +8,7 @@ from decimal import Decimal
 from sqlalchemy import extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.enums import TipoLancamento
 from app.models.lancamento import Lancamento
 
 
@@ -59,9 +60,13 @@ class LancamentoRepository[T: Lancamento]:
         return await self._session.get(self._modelo, id)
 
     async def somar_por_mes(
-        self, usuario_id: uuid.UUID, desde: datetime
+        self, usuario_id: uuid.UUID, desde: datetime, tipo: TipoLancamento | None = None
     ) -> dict[tuple[int, int], Decimal]:
-        """Soma os valores por (ano, mês) a partir de `desde`, agregando no banco."""
+        """Soma os valores por (ano, mês) a partir de `desde`, agregando no banco.
+
+        `tipo=None` soma tudo. Filtrando por `Variavel`, lançamentos antigos sem classificação
+        (tipo nulo) contam como variável, que é o caso mais comum.
+        """
         ano = extract("year", self._modelo.data)
         mes = extract("month", self._modelo.data)
         consulta = (
@@ -69,5 +74,11 @@ class LancamentoRepository[T: Lancamento]:
             .where(self._modelo.usuario_id == usuario_id, self._modelo.data >= desde)
             .group_by(ano, mes)
         )
+        if tipo is TipoLancamento.Variavel:
+            consulta = consulta.where(
+                (self._modelo.tipo == tipo) | (self._modelo.tipo.is_(None))
+            )
+        elif tipo is not None:
+            consulta = consulta.where(self._modelo.tipo == tipo)
         resultado = await self._session.execute(consulta)
         return {(int(a), int(m)): Decimal(total) for a, m, total in resultado.all()}

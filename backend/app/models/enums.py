@@ -39,6 +39,13 @@ class TipoCategoria(IntEnum):
     Receita = 0
 
 
+class TipoLancamento(IntEnum):
+    """Natureza do lançamento (receita ou despesa) quanto à recorrência."""
+
+    Fixo = 0
+    Variavel = 1
+
+
 class TipoUsuario(IntEnum):
     """Normal (cliente) ou Root (administrador, sem acesso aos dados financeiros dos clientes)."""
 

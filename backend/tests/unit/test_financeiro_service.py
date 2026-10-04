@@ -7,7 +7,7 @@ import pytest
 
 from app.exceptions import ErroNegocio, NaoEncontrado
 from app.models import Categoria, Despesa, Receita
-from app.models.enums import TipoCategoria
+from app.models.enums import TipoCategoria, TipoLancamento
 from app.repositories.categoria import CategoriaRepository
 from app.repositories.financeiro import LancamentoRepository
 from app.schemas.financeiro import LancamentoRequest
@@ -254,7 +254,34 @@ async def test_deveria_buscar_lancamentos_a_partir_de_n_meses_antes_de_hoje(
     # Assert
     esperado = datetime(2025, 9, 15, tzinfo=UTC)
     receitas.somar_por_mes.assert_awaited_once_with(USUARIO_ID, esperado)
-    despesas.somar_por_mes.assert_awaited_once_with(USUARIO_ID, esperado)
+    despesas.somar_por_mes.assert_any_await(USUARIO_ID, esperado)
+    despesas.somar_por_mes.assert_any_await(USUARIO_ID, esperado, TipoLancamento.Fixo)
+    despesas.somar_por_mes.assert_any_await(USUARIO_ID, esperado, TipoLancamento.Variavel)
+
+
+async def test_deveria_separar_despesas_fixas_e_variaveis_no_resumo_mensal(
+    receitas: AsyncMock, despesas: AsyncMock
+):
+    # Arrange
+    receitas.somar_por_mes.return_value = {}
+
+    def _por_tipo(_usuario_id: uuid.UUID, _desde: datetime, tipo: TipoLancamento | None = None):
+        if tipo is TipoLancamento.Fixo:
+            return {(2026, 3): Decimal("150.00")}
+        if tipo is TipoLancamento.Variavel:
+            return {(2026, 3): Decimal("50.00")}
+        return {(2026, 3): Decimal("200.00")}
+
+    despesas.somar_por_mes.side_effect = _por_tipo
+    service = DashboardService(receitas, despesas)
+
+    # Act
+    resumo = await service.resumo_mensal(USUARIO_ID, 1, hoje=date(2026, 3, 15))
+
+    # Assert
+    assert resumo[0].total_despesas == Decimal("200.00")
+    assert resumo[0].total_despesas_fixas == Decimal("150.00")
+    assert resumo[0].total_despesas_variaveis == Decimal("50.00")
 
 
 async def test_deveria_retornar_lista_vazia_quando_nao_houver_lancamentos(

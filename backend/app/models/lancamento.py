@@ -7,8 +7,9 @@ from decimal import Decimal
 from sqlalchemy import ForeignKey, Numeric, String, Uuid
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
 
-from app.models.base import Base, DataHoraColumn, agora_utc
+from app.models.base import Base, DataHoraColumn, IntEnumColumn, agora_utc
 from app.models.categoria import Categoria
+from app.models.enums import TipoLancamento
 
 
 class Lancamento(Base):
@@ -23,6 +24,10 @@ class Lancamento(Base):
     data_criacao: Mapped[datetime] = mapped_column("DataCriacao", DataHoraColumn, default=agora_utc)
     descricao: Mapped[str] = mapped_column("Descricao", String(500))
     id: Mapped[uuid.UUID] = mapped_column("Id", Uuid, primary_key=True, default=uuid.uuid4)
+    # Nulo = lançamento antigo, anterior a este campo (tratado como Variável na camada de serviço).
+    tipo: Mapped[TipoLancamento | None] = mapped_column(
+        "Tipo", IntEnumColumn(TipoLancamento), nullable=True, default=None
+    )
     usuario_id: Mapped[uuid.UUID] = mapped_column(
         "UsuarioId", Uuid, ForeignKey("Usuarios.Id", ondelete="CASCADE"), index=True
     )

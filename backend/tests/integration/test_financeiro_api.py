@@ -30,6 +30,28 @@ async def test_deveria_criar_lancamento_com_201_e_valor_numerico_quando_dados_fo
 
 
 @pytest.mark.parametrize("rota", ROTAS)
+async def test_deveria_devolver_tipo_fixo_quando_lancamento_for_criado_como_fixo(
+    client: httpx.AsyncClient, ana: dict, rota: str
+):
+    # Arrange / Act
+    resposta = await client.post(rota, json=_lancamento(tipo=0), headers=ana["headers"])
+
+    # Assert
+    assert resposta.json()["tipo"] == 0
+
+
+@pytest.mark.parametrize("rota", ROTAS)
+async def test_deveria_devolver_tipo_nulo_quando_lancamento_nao_informar_tipo(
+    client: httpx.AsyncClient, ana: dict, rota: str
+):
+    # Arrange / Act
+    resposta = await client.post(rota, json=_lancamento(), headers=ana["headers"])
+
+    # Assert
+    assert resposta.json()["tipo"] is None
+
+
+@pytest.mark.parametrize("rota", ROTAS)
 async def test_deveria_devolver_nome_da_categoria_quando_lancamento_usar_categoria_do_sistema(
     client: httpx.AsyncClient, ana: dict, rota: str
 ):
@@ -224,10 +246,49 @@ async def test_deveria_resumir_receitas_despesas_e_economia_por_mes_quando_consu
             "mes": 1,
             "totalReceitas": 1000.0,
             "totalDespesas": 300.0,
+            "totalDespesasFixas": 0.0,
+            "totalDespesasVariaveis": 300.0,
             "economizado": 700.0,
         },
-        {"ano": 2099, "mes": 2, "totalReceitas": 500.0, "totalDespesas": 0.0, "economizado": 500.0},
+        {
+            "ano": 2099,
+            "mes": 2,
+            "totalReceitas": 500.0,
+            "totalDespesas": 0.0,
+            "totalDespesasFixas": 0.0,
+            "totalDespesasVariaveis": 0.0,
+            "economizado": 500.0,
+        },
     ]
+
+
+async def test_deveria_separar_despesas_fixas_e_variaveis_no_resumo_mensal(
+    client: httpx.AsyncClient, ana: dict
+):
+    # Arrange: uma despesa fixa, uma variável e uma sem classificação (tratada como variável)
+    h = ana["headers"]
+    await client.post(
+        "/api/despesas",
+        json=_lancamento(valor=200, data="2099-05-05T00:00:00Z", tipo=0),
+        headers=h,
+    )
+    await client.post(
+        "/api/despesas",
+        json=_lancamento(valor=50, data="2099-05-06T00:00:00Z", tipo=1),
+        headers=h,
+    )
+    await client.post(
+        "/api/despesas", json=_lancamento(valor=30, data="2099-05-07T00:00:00Z"), headers=h
+    )
+
+    # Act
+    resposta = await client.get("/api/dashboard/resumo-mensal", headers=h)
+
+    # Assert
+    mes = next(r for r in resposta.json() if r["mes"] == 5)
+    assert mes["totalDespesas"] == 280.0
+    assert mes["totalDespesasFixas"] == 200.0
+    assert mes["totalDespesasVariaveis"] == 80.0
 
 
 async def test_deveria_ignorar_lancamentos_anteriores_ao_periodo_quando_informar_ultimos_meses(
