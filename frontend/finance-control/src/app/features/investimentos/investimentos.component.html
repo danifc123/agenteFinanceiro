@@ -10,51 +10,29 @@
     <form [formGroup]="form" (ngSubmit)="simular()" class="simulador-form">
       <div class="form-grid">
         <div class="field">
-          <div class="field-label-row">
-            <label for="valorInicial">Valor inicial (R$)</label>
-            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
-              ?
-              <span class="hint-balloon">
-                Quanto você já tem guardado hoje para começar a investir. Pode ser zero se está começando do zero.
-              </span>
-            </span>
-          </div>
+          <label for="valorInicial">Valor inicial (R$)</label>
           <input
             id="valorInicial"
             type="number"
             formControlName="valorInicial"
             min="0"
           />
+          <span class="field-hint">Quanto você já tem guardado hoje. Pode ser zero.</span>
         </div>
 
         <div class="field">
-          <div class="field-label-row">
-            <label for="aporteMensal">Aporte mensal (R$)</label>
-            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
-              ?
-              <span class="hint-balloon">
-                Quanto você pretende colocar todo mês no investimento. Quanto maior e mais constante, mais seu dinheiro cresce com o tempo.
-              </span>
-            </span>
-          </div>
+          <label for="aporteMensal">Aporte mensal (R$)</label>
           <input
             id="aporteMensal"
             type="number"
             formControlName="aporteMensal"
             min="0"
           />
+          <span class="field-hint">Quanto pretende guardar todo mês.</span>
         </div>
 
         <div class="field">
-          <div class="field-label-row">
-            <label for="taxaAnual">Taxa de rendimento (% ao ano)</label>
-            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
-              ?
-              <span class="hint-balloon">
-                Quanto o investimento rende por ano, em média (em %). Ex.: poupança em torno de 6% ao ano, CDI em torno de 12%. É só uma estimativa para simular.
-              </span>
-            </span>
-          </div>
+          <label for="taxaAnual">Rendimento (% ao ano)</label>
           <input
             id="taxaAnual"
             type="number"
@@ -62,18 +40,11 @@
             min="0"
             step="0.1"
           />
+          <span class="field-hint">Ex.: poupança ~6%, CDI ~12%. É uma estimativa.</span>
         </div>
 
         <div class="field">
-          <div class="field-label-row">
-            <label for="anos">Prazo (anos)</label>
-            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
-              ?
-              <span class="hint-balloon">
-                Por quantos anos você pretende deixar o dinheiro aplicado. Quanto mais tempo, mais os juros compostos fazem diferença no resultado final.
-              </span>
-            </span>
-          </div>
+          <label for="anos">Prazo (anos)</label>
           <input
             id="anos"
             type="number"
@@ -81,43 +52,31 @@
             min="1"
             step="1"
           />
+          <span class="field-hint">Por quanto tempo o dinheiro fica aplicado.</span>
         </div>
       </div>
 
-      <div class="form-grid">
-        <div class="field">
-          <div class="field-label-row">
-            <label for="perfilRisco">Perfil de risco</label>
-            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
-              ?
-              <span class="hint-balloon">
-                Escolha o quanto de oscilação você tolera nos investimentos. 
-                Conservador prioriza segurança, moderado busca equilíbrio e agressivo foca mais em crescimento no longo prazo.
-              </span>
-            </span>
-          </div>
-          <select id="perfilRisco" formControlName="perfilRisco">
-            @for (p of perfisRisco; track p.valor) {
-              <option [value]="p.valor">{{ p.label }}</option>
-            }
-          </select>
+      <div class="segmented-group">
+        <span class="field-label">Perfil de risco</span>
+        <div class="segmented">
+          @for (p of perfisRisco; track p.valor) {
+            <label [class.active]="form.controls.perfilRisco.value === p.valor">
+              <input type="radio" formControlName="perfilRisco" [value]="p.valor" />
+              {{ p.label }}
+            </label>
+          }
         </div>
+      </div>
 
-        <div class="field">
-          <div class="field-label-row">
-            <label for="objetivo">Objetivo do investimento</label>
-            <span class="hint" tabindex="0" role="img" aria-label="Explicação">
-              ?
-              <span class="hint-balloon">
-                Qual o principal objetivo deste dinheiro? Reserva de emergência, um projeto de médio prazo ou aposentadoria / longo prazo.
-              </span>
-            </span>
-          </div>
-          <select id="objetivo" formControlName="objetivo">
-            @for (o of objetivosInvestimento; track o.valor) {
-              <option [value]="o.valor">{{ o.label }}</option>
-            }
-          </select>
+      <div class="segmented-group">
+        <span class="field-label">Objetivo</span>
+        <div class="segmented segmented-wrap">
+          @for (o of objetivosInvestimento; track o.valor) {
+            <label [class.active]="form.controls.objetivo.value === o.valor">
+              <input type="radio" formControlName="objetivo" [value]="o.valor" />
+              {{ o.label }}
+            </label>
+          }
         </div>
       </div>
 
@@ -126,88 +85,79 @@
       }
 
       <div class="actions">
-        <button type="submit" class="btn-primary btn-primary-secondary">
+        <button type="submit" class="btn-outline">
           Simular projeção
         </button>
         <button
           type="button"
-          class="btn-primary btn-primary-secondary"
+          class="btn-primary"
           (click)="salvarPlano()"
           [disabled]="salvandoPlano()"
         >
-          {{ salvandoPlano() ? 'Salvando plano...' : 'Salvar como plano de investimento' }}
+          {{ salvandoPlano() ? 'Salvando...' : 'Salvar como plano' }}
         </button>
       </div>
     </form>
   </section>
 
   @if (projecao().length) {
-    <section class="grid">
-      <div class="card resumo-card">
-        <h2>Resumo da projeção</h2>
+    <section class="card resumo-card">
+      <span class="hero-label">Saldo final estimado</span>
+      <span class="hero-value">{{ formatarValor(saldoFinal()) }}</span>
+      <p class="resumo-subtitle">
+        Considerando o valor inicial, os aportes mensais e o rendimento informados acima.
+      </p>
 
-        <div class="resumo-header">
-          <span class="resumo-label">Saldo final estimado</span>
-          <span class="resumo-valor-maior">
-            {{ formatarValor(saldoFinal()) }}
-          </span>
-          <p class="resumo-subtitle">
-            Considerando o valor inicial, os aportes mensais e a taxa de rendimento informados acima.
-          </p>
+      <div class="indicadores-grid">
+        <div class="indicador-card">
+          <span class="indicador-label">Total aportado</span>
+          <span class="indicador-valor">{{ formatarValor(totalAportado()) }}</span>
         </div>
+        <div class="indicador-card indicador-primary">
+          <span class="indicador-label">Total em juros</span>
+          <span class="indicador-valor">{{ formatarValor(totalJuros()) }}</span>
+        </div>
+        <div class="indicador-card">
+          <span class="indicador-label">Duração</span>
+          <span class="indicador-valor">{{ (projecao().length / 12) | number: '1.0-1' }} anos</span>
+        </div>
+      </div>
+    </section>
 
-        <div class="resumo-grid">
-          <div class="resumo-item">
-            <span class="label">Total aportado</span>
-            <span class="value">{{ formatarValor(totalAportado()) }}</span>
-          </div>
-          <div class="resumo-item">
-            <span class="label">Total em juros</span>
-            <span class="value destaque">{{ formatarValor(totalJuros()) }}</span>
-          </div>
-          <div class="resumo-item">
-            <span class="label">Duração da simulação</span>
-            <span class="value">
-              {{ (projecao().length / 12) | number: '1.0-1' }} anos
-            </span>
-          </div>
+    <section class="card chart-card">
+      <h2>Evolução ao longo do tempo</h2>
+      <p class="chart-desc">
+        Saldo estimado mês a mês ao longo do período simulado.
+      </p>
+
+      <div class="chart-wrap">
+        @let maxSaldo = projecao()[projecao().length - 1].saldo || 1;
+        <div class="chart-bars">
+          @for (p of projecao(); track p.mesIndex) {
+            <div class="bar-group" [title]="nomeMes(p.mes) + '/' + p.ano + ': ' + formatarValor(p.saldo)">
+              <div class="bar" [style.--bar-height]="(p.saldo / maxSaldo) * 100"></div>
+            </div>
+          }
         </div>
       </div>
 
-      <div class="card chart-card">
-        <h2>Evolução ao longo do tempo</h2>
-        <p class="chart-desc">
-          Veja como o saldo estimado cresce mês a mês ao longo do período simulado.
-        </p>
-
-        <div class="timeline">
-          <div class="timeline-header">
-            <span>Mês</span>
-            <span>Saldo acumulado</span>
-          </div>
-
-          <div class="timeline-body">
-            @for (p of projecao(); track p.mesIndex) {
-              <div class="timeline-row">
-                <span class="timeline-label">
-                  {{ nomeMes(p.mes) }}/{{ p.ano }}
-                </span>
-                <span class="timeline-value">
-                  {{ formatarValor(p.saldo) }}
-                </span>
-              </div>
-            }
-          </div>
-        </div>
+      <div class="timeline">
+        @for (p of projecao(); track p.mesIndex) {
+          @if (p.mesIndex % 6 === 0 || p.mesIndex === projecao().length - 1) {
+            <div class="timeline-row">
+              <span class="timeline-label">{{ nomeMes(p.mes) }}/{{ p.ano }}</span>
+              <span class="timeline-value">{{ formatarValor(p.saldo) }}</span>
+            </div>
+          }
+        }
       </div>
     </section>
   } @else {
     <section class="card empty-card">
       <p class="muted">
-        Ajuste os valores acima e clique em <strong>Simular</strong> para ver a
+        Ajuste os valores acima e toque em <strong>Simular</strong> para ver a
         projeção dos seus investimentos.
       </p>
     </section>
   }
 </div>
-
