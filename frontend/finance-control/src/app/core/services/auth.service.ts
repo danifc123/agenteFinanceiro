@@ -61,12 +61,12 @@ export class AuthService {
       );
   }
 
-  logout(): void {
+  logout(motivo?: 'expirada'): void {
     this.tokenSignal.set(null);
     this.userSignal.set(null);
     localStorage.removeItem('finance-control-token');
     localStorage.removeItem('finance-control-user');
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], motivo ? { queryParams: { motivo } } : undefined);
   }
 
   getToken(): string | null {

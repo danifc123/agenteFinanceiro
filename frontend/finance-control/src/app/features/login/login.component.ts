@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ThemeService } from '../../core/services/theme.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -17,9 +17,12 @@ export class LoginComponent {
   private auth = inject(AuthService);
   private theme = inject(ThemeService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   loading = false;
-  errorMessage = '';
+  errorMessage = this.route.snapshot.queryParamMap.get('motivo') === 'expirada'
+    ? 'Sua sessão expirou. Faça login novamente.'
+    : '';
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
