@@ -1,11 +1,12 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ReceitaService, Receita, ReceitaForm, Categoria } from './receita.service';
+import { ReceitaService, Receita, ReceitaForm, Categoria, TipoLancamento } from './receita.service';
 import { NovaCategoriaDialogComponent } from '../../shared/nova-categoria-dialog/nova-categoria-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 type FiltroPeriodo = 'este-mes' | 'mes-passado' | 'ultimos-3' | 'todos';
+type FiltroTipo = 'todas' | 'fixas' | 'variaveis';
 
 @Component({
   selector: 'app-receitas-list',
@@ -29,12 +30,14 @@ export class ReceitasListComponent implements OnInit {
   excluindoId = signal<string | null>(null);
 
   filtroPeriodo = signal<FiltroPeriodo>('este-mes');
+  filtroTipo = signal<FiltroTipo>('todas');
 
   form = this.fb.group({
     valor: ['', [Validators.required]],
     data: ['', Validators.required],
     descricao: ['', [Validators.required, Validators.maxLength(500)]],
     categoriaId: [null as string | null],
+    tipo: ['variavel' as 'fixo' | 'variavel'],
   });
 
   /** Dialog de nova categoria */
@@ -49,6 +52,25 @@ export class ReceitasListComponent implements OnInit {
   totalReceitas = computed(() =>
     this.receitas().reduce((s, r) => s + r.valor, 0)
   );
+
+  totalFixas = computed(() =>
+    this.receitas().filter((r) => this.ehFixa(r)).reduce((s, r) => s + r.valor, 0)
+  );
+
+  totalVariaveis = computed(() =>
+    this.receitas().filter((r) => !this.ehFixa(r)).reduce((s, r) => s + r.valor, 0)
+  );
+
+  receitasFiltradas = computed(() => {
+    const filtro = this.filtroTipo();
+    if (filtro === 'todas') return this.receitas();
+    return this.receitas().filter((r) => (filtro === 'fixas' ? this.ehFixa(r) : !this.ehFixa(r)));
+  });
+
+  /** Lançamento sem classificação (tipo nulo) é tratado como variável, igual ao backend. */
+  ehFixa(r: Receita): boolean {
+    return r.tipo === TipoLancamento.Fixo;
+  }
 
   private static getDataInicioFim(filtro: FiltroPeriodo): { dataInicio?: string; dataFim?: string } {
     const now = new Date();
@@ -105,6 +127,10 @@ export class ReceitasListComponent implements OnInit {
     this.carregar();
   }
 
+  alterarFiltroTipo(filtro: FiltroTipo): void {
+    this.filtroTipo.set(filtro);
+  }
+
   abrirNova(): void {
     this.editandoId.set(null);
     this.mostrandoNovaCategoria.set(false);
@@ -114,6 +140,7 @@ export class ReceitasListComponent implements OnInit {
       data: hoje,
       descricao: '',
       categoriaId: null,
+      tipo: 'variavel',
     });
     this.formError.set(null);
     this.modalAberto.set(true);
@@ -127,6 +154,7 @@ export class ReceitasListComponent implements OnInit {
       data: r.data.slice(0, 10),
       descricao: r.descricao,
       categoriaId: r.categoriaId ?? null,
+      tipo: this.ehFixa(r) ? 'fixo' : 'variavel',
     });
     this.formError.set(null);
     this.modalAberto.set(true);
@@ -200,6 +228,7 @@ export class ReceitasListComponent implements OnInit {
       data: String(raw.data ?? ''),
       descricao: String(raw.descricao ?? '').trim(),
       categoriaId: raw.categoriaId ?? null,
+      tipo: raw.tipo === 'fixo' ? TipoLancamento.Fixo : TipoLancamento.Variavel,
     };
     this.salvando.set(true);
     this.formError.set(null);
@@ -253,9 +282,12 @@ export class ReceitasListComponent implements OnInit {
     return `Tem certeza que deseja excluir a receita "${r.descricao}" de ${this.formatarData(r.data)}?`;
   }
 
+  /** Formata a parte da data (AAAA-MM-DD) do ISO diretamente, sem passar por Date/fuso horário
+   * (criar `new Date('2026-10-03')` e usar toLocaleDateString despacha para o fuso do navegador e
+   * pode exibir o dia anterior quando o horário local está atrás de UTC). */
   formatarData(iso: string): string {
-    const d = new Date(iso);
-    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const [ano, mes, dia] = iso.slice(0, 10).split('-');
+    return `${dia}/${mes}/${ano}`;
   }
 
   formatarValor(v: number): string {
