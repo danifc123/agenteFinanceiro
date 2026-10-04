@@ -1,33 +1,57 @@
-/* ===== Theme: Light (pastel orange) & Dark (vibrant orange) ===== */
+/* ===== Theme: Light & Dark (ambos na mesma paleta pastel/semântica, recalibrados por fundo) ===== */
 :root,
 [data-theme="light"] {
-  --fc-bg: #faf8f5;
+  --fc-bg: #faf7f2;
   --fc-bg-card: #ffffff;
-  --fc-text: #1a1a1a;
-  --fc-text-muted: #5c5c5c;
-  --fc-primary: #e8a857;
-  --fc-primary-hover: #df9a45;
-  --fc-primary-soft: rgba(232, 168, 87, 0.15);
-  --fc-border: #e8e4df;
+  --fc-bg-card-alt: #f3eee6;
+  --fc-text: #2b2a27;
+  --fc-text-muted: #716c62;
+  --fc-text-faint: #a39c8d;
+  --fc-primary: #3f7a54;
+  --fc-primary-hover: #356a48;
+  --fc-primary-soft: rgba(63, 122, 84, 0.12);
+  --fc-expense: #b6633a;
+  --fc-expense-soft: rgba(182, 99, 58, 0.12);
+  --fc-savings: #a67c1e;
+  --fc-savings-soft: rgba(166, 124, 30, 0.12);
+  --fc-info: #6e5fa0;
+  --fc-info-soft: rgba(110, 95, 160, 0.12);
+  --fc-housing: #3e7a94;
+  --fc-housing-soft: rgba(62, 122, 148, 0.12);
+  --fc-health: #3e8f84;
+  --fc-health-soft: rgba(62, 143, 132, 0.12);
+  --fc-border: #e2dacb;
   --fc-input-bg: #ffffff;
-  --fc-input-border: #d4cfc8;
+  --fc-input-border: #d8d0c0;
   --fc-error: #c0392b;
-  --fc-shadow: rgba(0, 0, 0, 0.06);
+  --fc-shadow: rgba(43, 42, 39, 0.06);
 }
 
 [data-theme="dark"] {
-  --fc-bg: #161616;
-  --fc-bg-card: #222222;
-  --fc-text: #f0f0f0;
-  --fc-text-muted: #a0a0a0;
-  --fc-primary: #ff8c42;
-  --fc-primary-hover: #ff9f5c;
-  --fc-primary-soft: rgba(255, 140, 66, 0.2);
-  --fc-border: #333333;
-  --fc-input-bg: #2a2a2a;
-  --fc-input-border: #404040;
-  --fc-error: #e74c3c;
-  --fc-shadow: rgba(0, 0, 0, 0.3);
+  --fc-bg: #13171d;
+  --fc-bg-card: #1c212a;
+  --fc-bg-card-alt: #242b36;
+  --fc-text: #f2efe9;
+  --fc-text-muted: #a39d92;
+  --fc-text-faint: #6f6a60;
+  --fc-primary: #3f9968;
+  --fc-primary-hover: #4fae7c;
+  --fc-primary-soft: rgba(79, 174, 124, 0.18);
+  --fc-expense: #e08a5c;
+  --fc-expense-soft: rgba(224, 138, 92, 0.18);
+  --fc-savings: #d6a847;
+  --fc-savings-soft: rgba(214, 168, 71, 0.18);
+  --fc-info: #9a8cd6;
+  --fc-info-soft: rgba(154, 140, 214, 0.18);
+  --fc-housing: #5fabc9;
+  --fc-housing-soft: rgba(95, 171, 201, 0.18);
+  --fc-health: #52b7a6;
+  --fc-health-soft: rgba(82, 183, 166, 0.18);
+  --fc-border: #2d3440;
+  --fc-input-bg: #1c212a;
+  --fc-input-border: #3a4250;
+  --fc-error: #e2685d;
+  --fc-shadow: rgba(0, 0, 0, 0.4);
 }
 
 /* Ícone do calendário (input date): modo escuro = branco, modo claro = escuro */
@@ -61,12 +85,48 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--fc-bg);
   color: var(--fc-text);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Space Grotesk", "Manrope", sans-serif;
+}
+
 input, button, a {
   font-family: inherit;
+}
+
+/* ===== Scrollbar (todo o app, qualquer elemento com overflow) ===== */
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fc-text-faint) transparent;
+}
+
+/* Chrome / Edge / Safari */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--fc-text-faint);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--fc-text-muted);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
