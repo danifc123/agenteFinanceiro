@@ -2,10 +2,10 @@
   <header class="page-header">
     <h1>Planos de investimento</h1>
     <p class="subtitle">
-      Veja os planos de investimento que você salvou a partir das projeções e confira a sugestão de carteira para cada um.
+      Planos salvos a partir das projeções, com sugestão de carteira para cada um.
     </p>
     <a routerLink="/app/projecoes-investimento" class="btn-outline-link">
-      Criar novo plano a partir de uma projeção
+      + Criar novo plano
     </a>
   </header>
 
@@ -15,55 +15,33 @@
 
   @if (loading()) {
     <p class="muted">Carregando...</p>
+  } @else if (planos().length === 0) {
+    <div class="card empty-card">
+      <p class="muted empty">
+        Você ainda não salvou nenhum plano de investimento.
+        Vá até <strong>Projeções de investimento</strong>, faça uma simulação e toque em
+        <strong>Salvar como plano</strong>.
+      </p>
+    </div>
   } @else {
-    <div class="card table-card">
-      <h2>Seus planos</h2>
-
-      @if (planos().length === 0) {
-        <p class="muted empty">
-          Você ainda não salvou nenhum plano de investimento.
-          Vá até <strong>Projeções de investimento</strong>, faça uma simulação e clique em
-          <strong>Salvar como plano de investimento</strong>.
-        </p>
-      } @else {
-        <table class="table" role="table">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Objetivo</th>
-              <th>Prazo</th>
-              <th>Aporte mensal</th>
-              <th>Criado em</th>
-              <th class="th-acoes">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (p of planos(); track p.id) {
-              <tr>
-                <td>{{ p.nome }}</td>
-                <td>
-                  @switch (p.objetivo) {
-                    @case (0) { Reserva de emergência }
-                    @case (1) { Médio prazo }
-                    @case (2) { Aposentadoria / longo prazo }
-                  }
-                </td>
-                <td>{{ p.prazoAnos }} ano{{ p.prazoAnos > 1 ? 's' : '' }}</td>
-                <td>{{ p.aporteMensal | currency : 'BRL' : 'symbol' : '1.0-0' }}</td>
-                <td>{{ formatarData(p.criadoEm) }}</td>
-                <td class="acoes">
-                  <button
-                    type="button"
-                    class="btn-outline btn-small"
-                    (click)="selecionarPlano(p)"
-                  >
-                    Ver detalhes
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+    <div class="card list-card">
+      @for (p of planos(); track p.id) {
+        <button type="button" class="plano-row" (click)="selecionarPlano(p)">
+          <div class="plano-info">
+            <span class="plano-nome">{{ p.nome }}</span>
+            <span class="plano-meta">
+              @switch (p.objetivo) {
+                @case (0) { Reserva de emergência }
+                @case (1) { Médio prazo }
+                @case (2) { Aposentadoria / longo prazo }
+              }
+              · {{ p.prazoAnos }} ano{{ p.prazoAnos > 1 ? 's' : '' }}
+              · {{ formatarData(p.criadoEm) }}
+            </span>
+          </div>
+          <span class="plano-valor">{{ p.aporteMensal | currency : 'BRL' : 'symbol' : '1.0-0' }}/mês</span>
+          <svg class="plano-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
       }
     </div>
   }
@@ -94,7 +72,6 @@
           <div class="modal-section">
             <h3>{{ p.nome }}</h3>
             <p class="muted">
-              Objetivo:
               @switch (p.objetivo) {
                 @case (0) { Reserva de emergência }
                 @case (1) { Objetivo de médio prazo }
@@ -122,15 +99,16 @@
                 {{ rec.carteiraNome }} — {{ rec.carteiraDescricao }}
               </p>
 
-              <div class="resumo-grid">
+              <div class="alocacoes">
                 @for (a of rec.alocacoes; track a.classeAtivo) {
-                  <div class="resumo-item">
-                    <span class="label">
-                      {{ a.classeAtivo }} ({{ a.percentual | number : '1.0-1' }}%)
-                    </span>
-                    <span class="value">
-                      {{ a.descricaoClasse }}
-                    </span>
+                  <div class="alocacao-row">
+                    <div class="alocacao-info">
+                      <span class="alocacao-nome">{{ a.descricaoClasse }}</span>
+                      <span class="alocacao-pct">{{ a.percentual | number : '1.0-1' }}%</span>
+                    </div>
+                    <div class="alocacao-barra">
+                      <div class="alocacao-preenchimento" [style.width.%]="a.percentual"></div>
+                    </div>
                   </div>
                 }
               </div>
@@ -160,4 +138,3 @@
     </div>
   }
 </div>
-

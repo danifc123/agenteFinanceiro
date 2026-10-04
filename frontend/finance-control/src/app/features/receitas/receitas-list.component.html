@@ -2,7 +2,6 @@
   <header class="page-header">
     <h1>Receitas</h1>
     <p class="subtitle">Gerencie suas entradas de dinheiro.</p>
-    <button type="button" class="btn-primary" (click)="abrirNova()">Nova receita</button>
   </header>
 
   <section class="filtros">
@@ -22,41 +21,68 @@
   @if (loading()) {
     <p class="muted">Carregando...</p>
   } @else {
-    <div class="card table-card">
-      @if (receitas().length === 0) {
-        <p class="muted empty">Nenhuma receita neste período. Clique em "Nova receita" para cadastrar.</p>
-      } @else {
-        <table class="table" role="table">
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Descrição</th>
-              <th class="th-valor">Valor</th>
-              <th>Categoria</th>
-              <th class="th-acoes">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of receitas(); track r.id) {
-              <tr>
-                <td>{{ formatarData(r.data) }}</td>
-                <td>{{ r.descricao }}</td>
-                <td class="valor">{{ formatarValor(r.valor) }}</td>
-                <td>{{ r.categoriaNome ?? '—' }}</td>
-                <td class="acoes">
-                  <button type="button" class="btn-icon" (click)="abrirEditar(r)" title="Editar">✏️</button>
-                  <button type="button" class="btn-icon" (click)="confirmarExcluir(r)" [disabled]="excluindoId() === r.id" title="Excluir">🗑️</button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <div class="total">
-          <strong>Total no período:</strong> {{ formatarValor(totalReceitas()) }}
+    <div class="card resumo-card">
+      <div class="resumo-barra">
+        @let total = totalReceitas() || 1;
+        <span class="resumo-segmento resumo-fixos" [style.width.%]="(totalFixas() / total) * 100"></span>
+        <span class="resumo-segmento resumo-variaveis" [style.width.%]="(totalVariaveis() / total) * 100"></span>
+      </div>
+      <div class="resumo-legenda">
+        <div class="resumo-item">
+          <span class="dot dot-fixos"></span>
+          <span>Fixas</span>
+          <strong>{{ formatarValor(totalFixas()) }}</strong>
         </div>
+        <div class="resumo-item">
+          <span class="dot dot-variaveis"></span>
+          <span>Variáveis</span>
+          <strong>{{ formatarValor(totalVariaveis()) }}</strong>
+        </div>
+        <div class="resumo-item resumo-total">
+          <span>Total</span>
+          <strong>{{ formatarValor(totalReceitas()) }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="segmented">
+      <button type="button" [class.active]="filtroTipo() === 'todas'" (click)="alterarFiltroTipo('todas')">Todas</button>
+      <button type="button" [class.active]="filtroTipo() === 'fixas'" (click)="alterarFiltroTipo('fixas')">Fixas</button>
+      <button type="button" [class.active]="filtroTipo() === 'variaveis'" (click)="alterarFiltroTipo('variaveis')">Variáveis</button>
+    </div>
+
+    <div class="card list-card">
+      @if (receitasFiltradas().length === 0) {
+        <p class="muted empty">Nenhuma receita neste filtro. Toque em "+" para cadastrar.</p>
+      } @else {
+        @for (r of receitasFiltradas(); track r.id) {
+          <div class="receita-row">
+            <div class="receita-info">
+              <span class="receita-descricao">{{ r.descricao }}</span>
+              <span class="receita-meta">
+                {{ r.categoriaNome ?? 'Sem categoria' }}
+                @if (ehFixa(r)) {
+                  <span class="badge-fixa">Fixa</span>
+                }
+                · {{ formatarData(r.data) }}
+              </span>
+            </div>
+            <span class="receita-valor">{{ formatarValor(r.valor) }}</span>
+            <div class="receita-acoes">
+              <button type="button" class="btn-icon" (click)="abrirEditar(r)" aria-label="Editar">✏️</button>
+              <button type="button" class="btn-icon" (click)="confirmarExcluir(r)" [disabled]="excluindoId() === r.id" aria-label="Excluir">🗑️</button>
+            </div>
+          </div>
+        }
       }
     </div>
   }
+
+  <button type="button" class="fab" (click)="abrirNova()" aria-label="Nova receita">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
 
   @if (confirmandoExclusao() && receitaParaExcluir()) {
     @let r = receitaParaExcluir()!;
@@ -83,6 +109,19 @@
           @if (formError()) {
             <p class="form-error">{{ formError() }}</p>
           }
+          <div class="field">
+            <span class="field-label">Tipo</span>
+            <div class="segmented segmented-form">
+              <label [class.active]="form.controls.tipo.value === 'variavel'">
+                <input type="radio" formControlName="tipo" value="variavel" />
+                Variável
+              </label>
+              <label [class.active]="form.controls.tipo.value === 'fixo'">
+                <input type="radio" formControlName="tipo" value="fixo" />
+                Fixa
+              </label>
+            </div>
+          </div>
           <div class="field">
             <label for="valor">Valor (R$)</label>
             <input id="valor" type="text" formControlName="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" autofocus />

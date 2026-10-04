@@ -5,6 +5,7 @@
 }
 
 .animate-fade-in {
+  opacity: 0;
   animation: fadeIn 0.5s ease-out forwards;
 }
 
@@ -27,38 +28,39 @@
 .home {
   padding: 0;
   max-width: 800px;
+  margin: 0 auto;
 }
 
 .home-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.home-header .greeting {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--fc-text-muted);
 }
 
 .home-header h1 {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.75rem;
+  margin: 0.1rem 0 0;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--fc-text);
-}
-
-.home-header .subtitle {
-  margin: 0;
-  font-size: 1rem;
-  color: var(--fc-text-muted);
 }
 
 .card {
   background: var(--fc-bg-card);
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 1.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   box-shadow: 0 2px 8px var(--fc-shadow);
 }
 
 .card h2 {
   margin: 0 0 0.75rem 0;
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--fc-text);
 }
 
@@ -69,23 +71,212 @@
   line-height: 1.5;
 }
 
-.conectarbanco-card .btn-primary {
-  display: inline-block;
-  padding: 0.65rem 1.25rem;
-  background: var(--fc-primary);
-  color: #fff;
-  border-radius: 10px;
+/* ===== Hero: sobra do mês ===== */
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: linear-gradient(160deg, var(--fc-bg-card-alt), var(--fc-bg-card));
+}
+
+.hero-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fc-text-muted);
+}
+
+.hero-value {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fc-primary);
+}
+
+.hero-value.negativo {
+  color: var(--fc-expense);
+}
+
+.hero-trend {
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--fc-primary);
+}
+
+.hero-trend.negativo {
+  color: var(--fc-expense);
+}
+
+/* ===== Indicadores personalizáveis ===== */
+.indicadores-section {
+  margin-bottom: 1.25rem;
+}
+
+.indicadores-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.indicadores-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--fc-text);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--fc-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.link-btn:hover {
+  color: var(--fc-text);
+}
+
+.indicadores-grid {
+  display: grid;
+  /* auto-fit: quando algum indicador é ocultado (fora do modo de edição ele some da lista),
+     os que restam se redistribuem pra preencher o espaço, em vez de deixar buracos. */
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.indicador-card {
+  position: relative;
+  background: var(--fc-bg-card);
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: opacity 0.15s, box-shadow 0.15s;
+}
+
+.indicador-card.indicador-oculto {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.indicador-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.15rem;
+}
+
+.indicador-handle {
+  font-size: 0.9rem;
+  color: var(--fc-text-faint);
+  cursor: grab;
+  line-height: 1;
+}
+
+.indicador-card.cdk-drag-preview {
+  box-shadow: 0 12px 28px var(--fc-shadow);
+  border-radius: 16px;
+}
+
+.indicador-card.cdk-drag-placeholder {
+  opacity: 0.25;
+}
+
+.indicadores-grid.cdk-drop-list-dragging .indicador-card:not(.cdk-drag-placeholder) {
+  transition: transform 0.2s ease;
+}
+
+.indicador-label {
+  font-size: 0.75rem;
+  color: var(--fc-text-muted);
+}
+
+.indicador-valor {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--fc-text);
+}
+
+.indicador-expense .indicador-valor { color: var(--fc-expense); }
+.indicador-primary .indicador-valor { color: var(--fc-primary); }
+.indicador-housing .indicador-valor { color: var(--fc-housing); }
+
+.indicador-toggle {
+  background: var(--fc-bg);
+  border: 1px solid var(--fc-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--fc-text-muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ===== Banner conectar banco ===== */
+.banco-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
   text-decoration: none;
-  font-size: 0.95rem;
-  transition: background 0.2s, transform 0.1s;
+  background: var(--fc-housing-soft);
 }
 
-.conectarbanco-card .btn-primary:hover {
-  background: var(--fc-primary-hover);
-  transform: translateY(-1px);
+.banco-banner-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--fc-bg-card);
+  color: var(--fc-housing);
+  flex-shrink: 0;
 }
 
+.banco-banner-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.banco-banner-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.banco-banner-text strong {
+  font-size: 0.9rem;
+  color: var(--fc-text);
+}
+
+.banco-banner-text span {
+  font-size: 0.8rem;
+  color: var(--fc-text-muted);
+}
+
+.banco-banner-arrow {
+  color: var(--fc-text-faint);
+  flex-shrink: 0;
+}
+
+.banco-banner-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ===== Gráfico mensal ===== */
 .chart-desc {
   margin-bottom: 1.25rem;
 }
@@ -95,7 +286,11 @@
   align-items: flex-end;
   gap: 12px;
   min-height: 200px;
-  padding-top: 1rem;
+  /* Espaço suficiente pro tooltip (2 linhas + seta) não ser cortado: overflow-x:auto força
+     overflow-y a virar "auto" também (regra do CSS quando só um eixo é "visible"), então o
+     tooltip absoluto só fica inteiro visível se couber dentro do padding-box. */
+  padding-top: 3.5rem;
+  overflow-x: auto;
 }
 
 .bar-group {
@@ -104,7 +299,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  min-width: 0;
+  min-width: 36px;
 }
 
 .bar-container {
@@ -117,6 +312,12 @@
   position: relative;
 }
 
+/* Sem isso, o próximo bar-container (DOM depois) pinta por cima do tooltip ao passar o mouse,
+   já que os dois são position:relative com z-index "auto" no mesmo nível de empilhamento. */
+.bar-container.ativo {
+  z-index: 20;
+}
+
 .bar {
   width: 100%;
   height: var(--bar-height, 4px);
@@ -126,7 +327,7 @@
 }
 
 .bar.negativo {
-  background: var(--fc-error);
+  background: var(--fc-expense);
 }
 
 .bar-label {
@@ -145,7 +346,7 @@
 }
 
 .bar-value.negativo {
-  color: var(--fc-error);
+  color: var(--fc-expense);
 }
 
 .bar-tooltip {
@@ -182,11 +383,11 @@
 }
 
 .tooltip-line.up {
-  color: #27ae60;
+  color: var(--fc-primary);
 }
 
 .tooltip-line.down {
-  color: var(--fc-error);
+  color: var(--fc-expense);
 }
 
 .bar-vs {
@@ -195,11 +396,11 @@
 }
 
 .bar-vs.positivo {
-  color: #27ae60;
+  color: var(--fc-primary);
 }
 
 .bar-vs.negativo {
-  color: var(--fc-error);
+  color: var(--fc-expense);
 }
 
 .bar-vs.zero {
@@ -217,3 +418,4 @@
   color: var(--fc-error);
   font-size: 0.95rem;
 }
+

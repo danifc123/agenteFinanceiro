@@ -19,29 +19,6 @@
   color: var(--fc-text-muted);
 }
 
-.btn-primary {
-  padding: 0.6rem 1.25rem;
-  background: var(--fc-primary);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background 0.2s, transform 0.1s;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--fc-primary-hover);
-  transform: translateY(-1px);
-}
-
-.btn-primary:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
 .filtros {
   display: flex;
   align-items: center;
@@ -96,60 +73,192 @@
   font-size: 0.95rem;
 }
 
-.card.table-card {
-  background: var(--fc-bg-card);
-  border: 1px solid var(--fc-border);
-  border-radius: 12px;
-  padding: 1.25rem;
-  box-shadow: 0 2px 8px var(--fc-shadow);
-  overflow-x: auto;
-}
-
 .empty {
   padding: 1.5rem 0;
   text-align: center;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
+/* ===== Resumo fixas/variáveis ===== */
+.resumo-card {
+  background: var(--fc-bg-card);
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem;
+  box-shadow: 0 2px 8px var(--fc-shadow);
+  margin-bottom: 1rem;
 }
 
-.table th,
-.table td {
-  padding: 0.75rem 0.5rem;
-  text-align: left;
-  border-bottom: 1px solid var(--fc-border);
+.resumo-barra {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--fc-border);
+  margin-bottom: 0.9rem;
 }
 
-.table th {
-  font-weight: 600;
+.resumo-segmento {
+  height: 100%;
+}
+
+.resumo-fixos { background: var(--fc-housing); }
+.resumo-variaveis { background: var(--fc-info); }
+
+.resumo-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.resumo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--fc-text-muted);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
-.table tbody tr:hover {
-  background: var(--fc-primary-soft);
-}
-
-.th-valor,
-.valor {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.valor {
-  font-weight: 600;
+.resumo-item strong {
   color: var(--fc-text);
 }
 
-.th-acoes,
-.acoes {
-  text-align: right;
-  width: 100px;
+.resumo-total {
+  margin-left: auto;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.dot-fixos { background: var(--fc-housing); }
+.dot-variaveis { background: var(--fc-info); }
+
+/* ===== Segmentado (filtro de tipo) ===== */
+.segmented {
+  display: flex;
+  gap: 0.35rem;
+  background: var(--fc-bg-card-alt, var(--fc-bg));
+  border-radius: 12px;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  width: fit-content;
+}
+
+.segmented button,
+.segmented label {
+  padding: 0.45rem 0.9rem;
+  border-radius: 9px;
+  border: none;
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fc-text-muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.segmented button.active,
+.segmented label.active {
+  background: var(--fc-bg-card);
+  color: var(--fc-text);
+  box-shadow: 0 1px 3px var(--fc-shadow);
+}
+
+.segmented-form {
+  width: 100%;
+}
+
+.segmented-form label {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.segmented-form input[type="radio"] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--fc-primary);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--fc-text);
+}
+
+/* ===== Lista de receitas ===== */
+.list-card {
+  background: var(--fc-bg-card);
+  border: 1px solid var(--fc-border);
+  border-radius: 16px;
+  padding: 0.25rem 1.1rem;
+  box-shadow: 0 2px 8px var(--fc-shadow);
+}
+
+.receita-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--fc-border);
+}
+
+.receita-row:last-child {
+  border-bottom: none;
+}
+
+.receita-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.receita-descricao {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--fc-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.receita-meta {
+  font-size: 0.8rem;
+  color: var(--fc-text-faint);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.badge-fixa {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--fc-housing);
+  background: var(--fc-housing-soft);
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+}
+
+.receita-valor {
+  font-weight: 700;
+  color: var(--fc-primary);
+  white-space: nowrap;
+}
+
+.receita-acoes {
+  display: flex;
+  flex-shrink: 0;
 }
 
 .btn-icon {
@@ -172,22 +281,51 @@
   cursor: not-allowed;
 }
 
-.total {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--fc-border);
-  font-size: 1rem;
-  color: var(--fc-text);
+/* ===== Botão flutuante (nova receita) ===== */
+.fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--fc-text);
+  color: var(--fc-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px var(--fc-shadow);
+  cursor: pointer;
+  z-index: 20;
 }
 
-.total strong {
-  margin-right: 0.5rem;
+.fab svg {
+  width: 22px;
+  height: 22px;
 }
 
-/* Modal */
+@media (min-width: 900px) {
+  .fab {
+    bottom: 2rem;
+  }
+}
+
+/* ===== Modal ===== */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .modal-overlay {
@@ -202,31 +340,19 @@
   animation: fadeIn 0.2s ease-out;
 }
 
-/* Evita que o overlay roube foco: não é focável e cliques no fundo fecham */
 .modal-overlay:focus {
   outline: none;
 }
 
 .modal {
   background: var(--fc-bg-card);
-  border-radius: 12px;
+  border-radius: 16px;
   max-width: 420px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 8px 32px var(--fc-shadow);
   animation: slideUp 0.25s ease-out;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .modal-header {
@@ -240,7 +366,7 @@
 .modal-header h2 {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--fc-text);
 }
 
@@ -299,6 +425,20 @@
   font-family: inherit;
 }
 
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--fc-primary);
+  box-shadow: 0 0 0 2px var(--fc-primary-soft);
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--fc-error);
+}
+
 .categoria-row {
   display: flex;
   gap: 0.5rem;
@@ -333,76 +473,6 @@
   cursor: not-allowed;
 }
 
-/* Dialog Nova Categoria (sobrepõe o modal de receita) */
-.dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1100;
-  padding: 1rem;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.dialog {
-  background: var(--fc-bg-card);
-  border-radius: 12px;
-  max-width: 380px;
-  width: 100%;
-  box-shadow: 0 8px 32px var(--fc-shadow);
-  border: 1px solid var(--fc-border);
-  animation: slideUp 0.25s ease-out;
-}
-
-.dialog-categoria .dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--fc-border);
-}
-
-.dialog-categoria .dialog-header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--fc-text);
-}
-
-.dialog-categoria .dialog-body {
-  padding: 1.5rem;
-}
-
-.dialog-categoria .dialog-body .form-error {
-  margin-bottom: 1rem;
-}
-
-.dialog-categoria .dialog-actions {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid var(--fc-border);
-  background: var(--fc-bg);
-  border-radius: 0 0 12px 12px;
-}
-
-.field input:focus,
-.field select:focus {
-  outline: none;
-  border-color: var(--fc-primary);
-  box-shadow: 0 0 0 2px var(--fc-primary-soft);
-}
-
-.field-error {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--fc-error);
-}
-
 .modal-actions {
   display: flex;
   gap: 0.75rem;
@@ -428,4 +498,27 @@
 .btn-outline:hover {
   border-color: var(--fc-primary);
   background: var(--fc-primary-soft);
+}
+
+.btn-primary {
+  padding: 0.6rem 1.25rem;
+  background: var(--fc-primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--fc-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }

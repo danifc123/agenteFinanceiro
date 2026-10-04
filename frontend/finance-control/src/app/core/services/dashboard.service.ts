@@ -7,6 +7,8 @@ export interface ResumoMensal {
   mes: number;
   totalReceitas: number;
   totalDespesas: number;
+  totalDespesasFixas: number;
+  totalDespesasVariaveis: number;
   economizado: number;
 }
 

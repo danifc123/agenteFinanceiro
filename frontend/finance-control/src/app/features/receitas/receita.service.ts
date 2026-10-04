@@ -3,6 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, map } from 'rxjs';
 import { apiConfig } from '../../core/config/api.config';
 
+/** Espelha TipoLancamento do backend (Fixo = 0, Variavel = 1). */
+export enum TipoLancamento {
+  Fixo = 0,
+  Variavel = 1,
+}
+
 export interface Receita {
   id: string;
   usuarioId: string;
@@ -11,6 +17,7 @@ export interface Receita {
   descricao: string;
   categoriaId: string | null;
   categoriaNome: string | null;
+  tipo: TipoLancamento | null;
   dataCriacao: string;
 }
 
@@ -19,6 +26,7 @@ export interface ReceitaForm {
   data: string;
   descricao: string;
   categoriaId?: string | null;
+  tipo?: TipoLancamento | null;
 }
 
 export interface Categoria {
@@ -49,6 +57,7 @@ export class ReceitaService {
       data: payload.data,
       descricao: payload.descricao?.trim() ?? '',
       categoriaId: payload.categoriaId ?? null,
+      tipo: payload.tipo ?? null,
     });
   }
 
@@ -58,6 +67,7 @@ export class ReceitaService {
       data: payload.data,
       descricao: payload.descricao?.trim() ?? '',
       categoriaId: payload.categoriaId ?? null,
+      tipo: payload.tipo ?? null,
     });
   }
 

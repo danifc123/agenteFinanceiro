@@ -100,17 +100,15 @@
 }
 
 .btn-danger {
-  background: #e74c3c;
-  border: 1px solid #e74c3c;
+  background: var(--fc-error);
+  border: 1px solid var(--fc-error);
   color: #fff;
-  box-shadow: 0 10px 24px rgba(231, 76, 60, 0.4);
+  box-shadow: 0 10px 24px var(--fc-shadow);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #c0392b;
-  border-color: #c0392b;
+  filter: brightness(0.9);
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px rgba(192, 57, 43, 0.45);
 }
 
 .btn-outline:disabled,

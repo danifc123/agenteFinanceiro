@@ -1,25 +1,66 @@
-/* Layout desktop-first: sidebar + área de conteúdo ampla */
+/* Mobile-first: topbar + conteúdo + barra inferior; vira sidebar fixa a partir de 900px.
+   Altura FIXA (não min-height): o layout inteiro nunca ultrapassa a viewport, então só o
+   `.content` rola por dentro — topbar/sidebar/barra inferior ficam parados no lugar. */
 .layout {
-  min-height: 100vh;
-  display: flex;
-  background-color: var(--fc-bg);
-}
-
-.sidebar {
-  width: 240px;
-  min-width: 240px;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  background-color: var(--fc-bg);
+  overflow: hidden;
+}
+
+/* ===== Topbar (mobile) ===== */
+.topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem;
   background: var(--fc-bg-card);
-  border-right: 1px solid var(--fc-border);
-  box-shadow: 2px 0 12px var(--fc-shadow);
+  border-bottom: 1px solid var(--fc-border);
+}
+
+.topbar-brand {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--fc-text);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--fc-border);
+  background: var(--fc-bg);
+  color: var(--fc-text-muted);
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ===== Sidebar (desktop) ===== */
+.sidebar {
+  display: none;
 }
 
 .sidebar-brand {
   padding: 1.25rem 1.5rem;
+  font-family: "Space Grotesk", sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--fc-primary);
+  color: var(--fc-text);
   letter-spacing: -0.02em;
   border-bottom: 1px solid var(--fc-border);
 }
@@ -88,11 +129,78 @@
   overflow-wrap: anywhere;
 }
 
+/* ===== Conteúdo ===== */
 .content {
   flex: 1;
   overflow: auto;
-  padding: 2rem 2.5rem;
-  max-width: 1100px;
-  margin: 0 auto;
+  padding: 1.25rem 1rem 5.5rem;
   width: 100%;
+}
+
+/* ===== Barra inferior (mobile) ===== */
+.bottom-nav {
+  flex-shrink: 0;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  background: var(--fc-bg-card);
+  border-top: 1px solid var(--fc-border);
+  padding: 0.4rem 0.25rem calc(0.5rem + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.3rem 0.1rem;
+  color: var(--fc-text-faint);
+  text-decoration: none;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.bottom-nav-item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+
+.bottom-nav-item.active {
+  color: var(--fc-primary);
+}
+
+/* ===== Desktop: sidebar fixa, sem topbar/barra inferior ===== */
+@media (min-width: 900px) {
+  .layout {
+    flex-direction: row;
+  }
+
+  .topbar,
+  .bottom-nav {
+    display: none;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 240px;
+    min-width: 240px;
+    background: var(--fc-bg-card);
+    border-right: 1px solid var(--fc-border);
+    box-shadow: 2px 0 12px var(--fc-shadow);
+    overflow-y: auto;
+  }
+
+  .content {
+    padding: 2rem 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
 }
