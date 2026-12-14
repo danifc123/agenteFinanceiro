@@ -39,6 +39,7 @@ _esquema_bearer = HTTPBearer(auto_error=False)
 _TESTES_DE_CHAVE_POR_MINUTO = 5
 _PERGUNTAS_POR_MINUTO = 10
 _TENTATIVAS_DE_EXCLUSAO_POR_MINUTO = 5
+_TENTATIVAS_DE_LOGIN_POR_MINUTO = 10
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -117,6 +118,12 @@ def get_limitador_chat() -> LimitadorDeUso:
 def get_limitador_exclusao() -> LimitadorDeUso:
     """Limitador único do processo: 5 confirmações de senha de exclusão por usuário por minuto."""
     return LimitadorDeUso(maximo=_TENTATIVAS_DE_EXCLUSAO_POR_MINUTO, janela_segundos=60)
+
+
+@lru_cache
+def get_limitador_login() -> LimitadorDeUso:
+    """Limitador único do processo: 10 tentativas de login por e-mail por minuto."""
+    return LimitadorDeUso(maximo=_TENTATIVAS_DE_LOGIN_POR_MINUTO, janela_segundos=60)
 
 
 def get_teste_chave_service(
@@ -199,8 +206,10 @@ def get_exclusao_conta_service(
     return ExclusaoContaService(UsuarioRepository(session), ContaRepository(session), limitador)
 
 
-def get_usuario_service(session: SessionDep) -> UsuarioService:
-    return UsuarioService(UsuarioRepository(session))
+def get_usuario_service(
+    session: SessionDep, limitador: Annotated[LimitadorDeUso, Depends(get_limitador_login)]
+) -> UsuarioService:
+    return UsuarioService(UsuarioRepository(session), limitador)
 
 
 AssistenteServiceDep = Annotated[AssistenteService, Depends(get_assistente_service)]

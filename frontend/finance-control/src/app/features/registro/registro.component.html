@@ -41,7 +41,7 @@
         <label for="senha">Senha</label>
         <input id="senha" type="password" formControlName="senha" placeholder="••••••••" />
         @if (form.controls.senha.touched && form.controls.senha.errors) {
-          <span class="field-error">Senha obrigatória (mín. 4 caracteres).</span>
+          <span class="field-error">A senha deve ter ao menos 8 caracteres, com letras e números.</span>
         }
       </div>
 

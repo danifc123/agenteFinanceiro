@@ -4,6 +4,7 @@ import uuid
 from collections.abc import Sequence
 
 from app.exceptions import ErroNegocio, NaoAutenticado, NaoEncontrado, Proibido
+from app.ia.limite import LimitadorDeUso
 from app.models import Usuario
 from app.models.enums import TipoUsuario
 from app.repositories.usuario import UsuarioRepository
@@ -12,7 +13,8 @@ from app.security import UsuarioAtual, hash_senha, senha_confere
 
 
 class UsuarioService:
-    def __init__(self, repo: UsuarioRepository) -> None:
+    def __init__(self, repo: UsuarioRepository, limitador_login: LimitadorDeUso) -> None:
+        self._limitador_login = limitador_login
         self._repo = repo
 
     async def atualizar(
@@ -25,7 +27,12 @@ class UsuarioService:
         return usuario
 
     async def autenticar(self, email: str, senha: str) -> Usuario:
-        """Valida as credenciais. Lança NaoAutenticado sem revelar se o e-mail existe."""
+        """Valida as credenciais. Lança NaoAutenticado sem revelar se o e-mail existe.
+
+        Toda tentativa conta no limite do e-mail (existindo conta ou não); passado o limite,
+        lança LimiteExcedido sem checar a senha.
+        """
+        self._limitador_login.registrar(email.strip().lower())
         usuario = await self._repo.obter_por_email(email)
         if usuario is None or not senha_confere(senha, usuario.senha_hash):
             raise NaoAutenticado("Email ou senha inválidos.")

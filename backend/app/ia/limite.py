@@ -1,15 +1,14 @@
-"""Limite de uso por usuário em janela deslizante, em memória (um processo)."""
+"""Limite de uso por chave (usuário, e-mail...) em janela deslizante, em memória (um processo)."""
 
 import time
-import uuid
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 
 from app.exceptions import LimiteExcedido
 
 
 class LimitadorDeUso:
-    """Permite até `maximo` chamadas por usuário em cada `janela_segundos`.
+    """Permite até `maximo` chamadas por chave (id do usuário, e-mail...) em cada `janela_segundos`.
 
     Estado em memória: com vários processos o limite efetivo é maior que o configurado (cada
     processo conta sozinho). Chamadas recusadas não consomem cota. Cada escopo (teste de chave,
@@ -28,10 +27,10 @@ class LimitadorDeUso:
         self._maximo = maximo
         self._janela = janela_segundos
         self._relogio = relogio
-        self._chamadas: dict[uuid.UUID, deque[float]] = {}
+        self._chamadas: dict[Hashable, deque[float]] = {}
 
-    def registrar(self, usuario_id: uuid.UUID) -> None:
-        """Conta uma chamada do usuário ou levanta `LimiteExcedido` se o limite foi atingido."""
+    def registrar(self, usuario_id: Hashable) -> None:
+        """Conta uma chamada da chave ou levanta `LimiteExcedido` se o limite foi atingido."""
         agora = self._relogio()
         chamadas = self._chamadas.setdefault(usuario_id, deque())
         while chamadas and chamadas[0] <= agora - self._janela:
