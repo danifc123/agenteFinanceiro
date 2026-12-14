@@ -9,3 +9,4 @@ bin/
 obj/
 *.egg-info/
 *.backup
+*.db

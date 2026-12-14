@@ -1,65 +1,92 @@
-/* ===== Theme: Light & Dark (ambos na mesma paleta pastel/semântica, recalibrados por fundo) ===== */
+/* ===== Finance Control: sistema visual =====
+   Tinta azul-marinho + jade (dinheiro que entra) + coral (dinheiro que sai) + sol (metas).
+   Os nomes --fc-* são os mesmos de sempre: todas as telas herdam o visual por aqui.
+   Contraste: texto normal >= 4,5:1 nos dois temas (conferido contra --fc-bg e --fc-bg-card). */
 :root,
 [data-theme="light"] {
-  --fc-bg: #faf7f2;
+  --fc-bg: #f2f4f8;
   --fc-bg-card: #ffffff;
-  --fc-bg-card-alt: #f3eee6;
-  --fc-text: #2b2a27;
-  --fc-text-muted: #716c62;
-  --fc-text-faint: #a39c8d;
-  --fc-primary: #3f7a54;
-  --fc-primary-hover: #356a48;
-  --fc-primary-soft: rgba(63, 122, 84, 0.12);
-  --fc-expense: #b6633a;
-  --fc-expense-soft: rgba(182, 99, 58, 0.12);
-  --fc-savings: #a67c1e;
-  --fc-savings-soft: rgba(166, 124, 30, 0.12);
-  --fc-info: #6e5fa0;
-  --fc-info-soft: rgba(110, 95, 160, 0.12);
-  --fc-housing: #3e7a94;
-  --fc-housing-soft: rgba(62, 122, 148, 0.12);
-  --fc-health: #3e8f84;
-  --fc-health-soft: rgba(62, 143, 132, 0.12);
-  --fc-border: #e2dacb;
+  --fc-bg-card-alt: #e8ecf3;
+  --fc-text: #131a2a;
+  --fc-text-muted: #55607a;
+  --fc-text-faint: #7b869c;
+  --fc-primary: #0a8763;
+  --fc-primary-hover: #087353;
+  --fc-primary-soft: rgba(10, 135, 99, 0.12);
+  --fc-on-primary: #ffffff;
+  --fc-expense: #c43a2f;
+  --fc-expense-soft: rgba(196, 58, 47, 0.1);
+  --fc-savings: #946200;
+  --fc-savings-soft: rgba(148, 98, 0, 0.12);
+  --fc-info: #5a4fd3;
+  --fc-info-soft: rgba(90, 79, 211, 0.1);
+  --fc-housing: #1f6f94;
+  --fc-housing-soft: rgba(31, 111, 148, 0.1);
+  --fc-health: #0f7f77;
+  --fc-health-soft: rgba(15, 127, 119, 0.1);
+  --fc-border: #dde2ec;
   --fc-input-bg: #ffffff;
-  --fc-input-border: #d8d0c0;
-  --fc-error: #c0392b;
-  --fc-shadow: rgba(43, 42, 39, 0.06);
+  --fc-input-border: #cdd4e1;
+  --fc-error: #c0281c;
+  --fc-on-error: #ffffff;
+  --fc-shadow: rgba(19, 26, 42, 0.08);
+  --fc-hero-bg: #0f1b2d;
+  --fc-hero-text: #f3f5fa;
+  --fc-hero-muted: #a9b4cb;
+  --fc-hero-accent: #36d6a4;
+  --fc-nav-bg: rgba(255, 255, 255, 0.82);
 }
 
 [data-theme="dark"] {
-  --fc-bg: #13171d;
-  --fc-bg-card: #1c212a;
-  --fc-bg-card-alt: #242b36;
-  --fc-text: #f2efe9;
-  --fc-text-muted: #a39d92;
-  --fc-text-faint: #6f6a60;
-  --fc-primary: #3f9968;
-  --fc-primary-hover: #4fae7c;
-  --fc-primary-soft: rgba(79, 174, 124, 0.18);
-  --fc-expense: #e08a5c;
-  --fc-expense-soft: rgba(224, 138, 92, 0.18);
-  --fc-savings: #d6a847;
-  --fc-savings-soft: rgba(214, 168, 71, 0.18);
-  --fc-info: #9a8cd6;
-  --fc-info-soft: rgba(154, 140, 214, 0.18);
-  --fc-housing: #5fabc9;
-  --fc-housing-soft: rgba(95, 171, 201, 0.18);
-  --fc-health: #52b7a6;
-  --fc-health-soft: rgba(82, 183, 166, 0.18);
-  --fc-border: #2d3440;
-  --fc-input-bg: #1c212a;
-  --fc-input-border: #3a4250;
-  --fc-error: #e2685d;
-  --fc-shadow: rgba(0, 0, 0, 0.4);
+  --fc-bg: #0b1020;
+  --fc-bg-card: #151b2d;
+  --fc-bg-card-alt: #1d2540;
+  --fc-text: #f3f5fa;
+  --fc-text-muted: #a4adc2;
+  --fc-text-faint: #7d879f;
+  --fc-primary: #36d6a4;
+  --fc-primary-hover: #5fe3b9;
+  --fc-primary-soft: rgba(54, 214, 164, 0.16);
+  --fc-on-primary: #06281d;
+  --fc-expense: #ff8076;
+  --fc-expense-soft: rgba(255, 128, 118, 0.15);
+  --fc-savings: #ffc857;
+  --fc-savings-soft: rgba(255, 200, 87, 0.15);
+  --fc-info: #a79eff;
+  --fc-info-soft: rgba(167, 158, 255, 0.16);
+  --fc-housing: #6cc2e8;
+  --fc-housing-soft: rgba(108, 194, 232, 0.16);
+  --fc-health: #5bd6cb;
+  --fc-health-soft: rgba(91, 214, 203, 0.16);
+  --fc-border: #26304a;
+  --fc-input-bg: #151b2d;
+  --fc-input-border: #34405f;
+  --fc-error: #ff8076;
+  --fc-on-error: #3a0a06;
+  --fc-shadow: rgba(0, 0, 0, 0.45);
+  --fc-hero-bg: #1a2a4a;
+  --fc-hero-text: #f3f5fa;
+  --fc-hero-muted: #b3bed6;
+  --fc-hero-accent: #36d6a4;
+  --fc-nav-bg: rgba(21, 27, 45, 0.82);
 }
 
-/* Ícone do calendário (input date): modo escuro = branco, modo claro = escuro */
+:root {
+  --fc-radius: 22px;
+  --fc-radius-sm: 14px;
+  --fc-radius-pill: 999px;
+  --fc-font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --fc-font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fc-safe-top: env(safe-area-inset-top, 0px);
+  --fc-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Ícone do calendário (input date) legível nos dois temas */
 [data-theme="dark"] input[type="date"] {
   color-scheme: dark;
 }
 
-/* Inverte o ícone do calendário no modo escuro para ficar branco/visível */
 [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(1);
   opacity: 0.9;
@@ -80,33 +107,91 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--fc-font-body);
+  line-height: 1.5;
   background-color: var(--fc-bg);
   color: var(--fc-text);
   transition: background-color 0.3s ease, color 0.3s ease;
+  /* Comportamento de app: sem "puxar" a página inteira nem selecionar rótulos ao tocar. */
+  overscroll-behavior-y: none;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Space Grotesk", "Manrope", sans-serif;
+  font-family: var(--fc-font-display);
+  letter-spacing: -0.02em;
 }
 
-input, button, a {
+input, button, a, select, textarea {
   font-family: inherit;
 }
 
+/* Valores alinham em coluna: algarismos de largura fixa */
+.num,
+[class*="valor"],
+[class*="value"] {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Alvo de toque mínimo de 44px nos botões de ação */
+.btn-primary,
+.btn-outline,
+.btn-danger,
+.btn-perigo {
+  min-height: 44px;
+}
+
+/* Foco visível por teclado (nunca removido) */
+:focus-visible {
+  outline: 3px solid var(--fc-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* No iPhone, campos com menos de 16px fazem o Safari dar zoom ao focar */
+@media (max-width: 899px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* Quem pede menos movimento não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ===== Scrollbar (todo o app, qualquer elemento com overflow) ===== */
-/* Firefox */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--fc-text-faint) transparent;
 }
 
-/* Chrome / Edge / Safari */
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -130,3 +215,139 @@ input, button, a {
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* ===== Telas de entrada (login, cadastro, esqueci a senha) =====
+   Faixa de tinta com a marca no topo e uma folha clara por cima, como num app. */
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fc-hero-bg);
+}
+
+.login-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.card-header {
+  position: relative;
+  padding: calc(var(--fc-safe-top) + 2.25rem) 1.6rem 2.4rem;
+  color: var(--fc-hero-text);
+}
+
+.card-header::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.5rem;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 80% 14%, #ffc857 0 7%, transparent 8%),
+    linear-gradient(#36d6a4, #36d6a4) 76% 82% / 17% 52% no-repeat,
+    linear-gradient(#ffc857, #ffc857) 46% 82% / 17% 36% no-repeat,
+    linear-gradient(#a79eff, #a79eff) 16% 82% / 17% 22% no-repeat,
+    rgba(255, 255, 255, 0.08);
+}
+
+.card-header h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 8vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card-header p {
+  margin: 0.5rem 0 0;
+  max-width: 30ch;
+  color: var(--fc-hero-muted);
+  font-size: 1.02rem;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: calc(var(--fc-safe-top) + 1rem);
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--fc-hero-text);
+}
+
+.login-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.9rem 1.6rem calc(2rem + var(--fc-safe-bottom));
+  border-radius: 32px 32px 0 0;
+  background: var(--fc-bg);
+}
+
+.login-form .field { display: flex; flex-direction: column; gap: 0.4rem; }
+.login-form label { font-size: 0.95rem; font-weight: 650; color: var(--fc-text); }
+
+.login-form input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--fc-input-border);
+  border-radius: 16px;
+  background: var(--fc-input-bg);
+  color: var(--fc-text);
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.login-form input::placeholder { color: var(--fc-text-faint); }
+.login-form input:focus { outline: none; border-color: var(--fc-primary); box-shadow: 0 0 0 4px var(--fc-primary-soft); }
+.login-form input.ng-touched.ng-invalid { border-color: var(--fc-error); }
+
+.field-error { font-size: 0.88rem; color: var(--fc-error); }
+.forgot-link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--fc-primary); font-weight: 650; text-decoration: none; }
+
+.error-box,
+.success-box {
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.error-box { background: var(--fc-expense-soft); color: var(--fc-error); border: 1px solid var(--fc-error); }
+.success-box { background: var(--fc-primary-soft); color: var(--fc-text); }
+.success-box p { margin: 0 0 0.5rem; }
+.success-note { color: var(--fc-text-muted); }
+.back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--fc-primary); font-weight: 650; text-decoration: none; }
+
+.login-form .btn-primary {
+  min-height: 54px;
+  margin-top: 0.4rem;
+  border: none;
+  border-radius: 18px;
+  background: var(--fc-primary);
+  color: var(--fc-on-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition: transform 0.15s var(--fc-ease), opacity 0.2s;
+}
+.login-form .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+.login-form .btn-primary:disabled { opacity: 0.6; cursor: progress; }
+
+.register-link { margin: 0; text-align: center; color: var(--fc-text-muted); }
+.register-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fc-primary); font-weight: 700; text-decoration: none; }
+
+/* Telas maiores: a folha vira um cartão centralizado */
+@media (min-width: 600px) {
+  .login-page { justify-content: center; }
+  .login-card { flex: none; margin: auto; border-radius: 32px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
+  .login-form { flex: none; border-radius: 32px 32px 0 0; padding-bottom: 2rem; }
+}
+.field-ajuda { font-size: 0.85rem; color: var(--fc-text-muted); }

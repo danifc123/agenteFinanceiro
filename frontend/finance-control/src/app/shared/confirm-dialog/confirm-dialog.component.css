@@ -102,7 +102,7 @@
 .btn-danger {
   background: var(--fc-error);
   border: 1px solid var(--fc-error);
-  color: #fff;
+  color: var(--fc-on-error);
   box-shadow: 0 10px 24px var(--fc-shadow);
 }
 
