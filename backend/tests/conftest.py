@@ -29,6 +29,8 @@ from sqlalchemy.ext.asyncio import (  # noqa: E402
 from app.bootstrap import preparar_banco  # noqa: E402
 from app.config import Settings  # noqa: E402
 from app.database import get_session  # noqa: E402
+from app.dependencies import get_limitador_login  # noqa: E402
+from app.ia.limite import LimitadorDeUso  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 
@@ -76,6 +78,9 @@ def api(engine: AsyncEngine) -> FastAPI:
             yield session
 
     app.dependency_overrides[get_session] = sessao_de_teste
+    # Limitador de login novo por teste: o `lru_cache` de produção vazaria contagem entre testes.
+    limitador_login = LimitadorDeUso(maximo=10, janela_segundos=60)
+    app.dependency_overrides[get_limitador_login] = lambda: limitador_login
     return app
 
 

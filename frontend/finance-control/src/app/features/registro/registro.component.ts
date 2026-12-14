@@ -27,7 +27,14 @@ export class RegistroComponent {
   form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
-    senha: ['', [Validators.required, Validators.minLength(4)]],
+    senha: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(/^(?=.*\p{L})(?=.*\d).*$/u),
+      ],
+    ],
   });
 
   get isDark() {

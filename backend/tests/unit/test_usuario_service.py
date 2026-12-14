@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.exceptions import ErroNegocio, NaoAutenticado, NaoEncontrado, Proibido
+from app.ia.limite import LimitadorDeUso
 from app.models import Usuario
 from app.models.enums import TipoUsuario
 from app.repositories.usuario import UsuarioRepository
@@ -21,7 +22,7 @@ def repo() -> AsyncMock:
 
 @pytest.fixture
 def service(repo: AsyncMock) -> UsuarioService:
-    return UsuarioService(repo)
+    return UsuarioService(repo, LimitadorDeUso(maximo=10, janela_segundos=60))
 
 
 def _usuario(**campos) -> Usuario:

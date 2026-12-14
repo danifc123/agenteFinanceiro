@@ -1,0 +1,101 @@
+<div class="page">
+  <h1>Assistente</h1>
+
+  <p class="aviso-ia" role="note">{{ aviso }}</p>
+
+  @if (estadoIA() === 'sem-provedor') {
+    <div class="aviso-info" role="status">
+      Cadastre o seu provedor de IA para conversar com o assistente.
+      <a routerLink="/app/ia">Configurar provedor</a>
+    </div>
+  } @else if (estadoIA() === 'indisponivel') {
+    <div class="aviso-erro" role="alert">{{ mensagemIndisponivel() }}</div>
+  }
+
+  <section class="conversa" aria-label="Conversa" aria-live="polite" #lista>
+    @if (carregando()) {
+      <p class="muted" role="status">Carregando...</p>
+    } @else if (erroHistorico()) {
+      <div class="aviso-erro" role="alert">
+        {{ erroHistorico() }}
+        <button type="button" class="btn-outline" (click)="carregarHistorico()">
+          Tentar de novo
+        </button>
+      </div>
+    } @else {
+      @if (mensagens().length === 0 && pendente() === null) {
+        <p class="muted">Nenhuma conversa ainda. Faça uma pergunta sobre as suas finanças.</p>
+      }
+      @for (m of mensagens(); track m.id; let i = $index) {
+        <article
+          class="mensagem"
+          [class.minha]="m.papel === Papel.Usuario"
+          [attr.aria-label]="(m.papel === Papel.Usuario ? 'Você' : 'Assistente') + ' disse'"
+        >
+          <header>
+            <strong>{{ m.papel === Papel.Usuario ? 'Você' : 'Assistente' }}</strong>
+            <time>{{ m.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</time>
+          </header>
+          <p class="texto">{{ m.conteudo }}</p>
+          @if (selo(i)) {
+            <p class="selo">
+              Números não confirmados: o sistema mostra os valores que ele mesmo calculou.
+            </p>
+          }
+        </article>
+      }
+      @if (pendente(); as p) {
+        <article class="mensagem minha" aria-label="Você disse">
+          <header><strong>Você</strong></header>
+          <p class="texto">{{ p }}</p>
+        </article>
+        <p class="muted" role="status">Pensando...</p>
+      }
+    }
+  </section>
+
+  @if (erroEnvio()) {
+    <div class="aviso-erro" role="alert">{{ erroEnvio() }}</div>
+  }
+  @if (erroApagar()) {
+    <div class="aviso-erro" role="alert">{{ erroApagar() }}</div>
+  }
+
+  <form class="envio" [formGroup]="form" (ngSubmit)="enviar()">
+    <label for="pergunta">Sua pergunta</label>
+    <textarea
+      id="pergunta"
+      formControlName="pergunta"
+      rows="3"
+      [attr.maxlength]="maximo"
+      [attr.disabled]="podePerguntar ? null : ''"
+      placeholder="Ex.: Quanto gastei em março? Onde posso cortar gastos?"
+      (keydown)="aoTeclar($event)"
+    ></textarea>
+    <div class="envio-rodape">
+      <span class="contador">{{ form.controls.pergunta.value.length }}/{{ maximo }}</span>
+      <div class="acoes">
+        @if (mensagens().length > 0) {
+          <button type="button" class="btn-outline" (click)="pedirApagar()">
+            Apagar histórico
+          </button>
+        }
+        <button type="submit" class="btn-primary" [disabled]="pendente() !== null || !podePerguntar">
+          {{ pendente() !== null ? 'Enviando...' : 'Enviar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if (confirmandoApagar()) {
+    <app-confirm-dialog
+      [titulo]="'Apagar histórico'"
+      [mensagem]="'Apagar o histórico remove todas as suas conversas com o assistente e não pode ser desfeito.'"
+      [textoConfirmar]="'Apagar'"
+      [textoConfirmando]="'Apagando...'"
+      [loading]="apagando()"
+      (cancelar)="cancelarApagar()"
+      (confirmar)="confirmarApagar()"
+    />
+  }
+</div>

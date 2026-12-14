@@ -3,7 +3,7 @@
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Usuario
@@ -29,8 +29,10 @@ class UsuarioRepository:
         return resultado.all()
 
     async def obter_por_email(self, email: str) -> Usuario | None:
-        """Busca um usuário pelo e-mail exato."""
-        return await self._session.scalar(select(Usuario).where(Usuario.email == email))
+        """Busca um usuário pelo e-mail, sem diferenciar maiúsculas (contas antigas as têm)."""
+        return await self._session.scalar(
+            select(Usuario).where(func.lower(Usuario.email) == email.strip().lower())
+        )
 
     async def obter_por_id(self, id: uuid.UUID) -> Usuario | None:
         """Busca um usuário pelo id."""
