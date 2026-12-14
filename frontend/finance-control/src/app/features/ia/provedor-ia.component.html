@@ -1,0 +1,156 @@
+<div class="page">
+  <h1>Assistente de IA</h1>
+  <p class="intro">
+    Conecte o seu próprio provedor de IA. A chave é sua e só é usada nas suas conversas.
+  </p>
+
+  @if (carregando()) {
+    <p class="muted" role="status">Carregando...</p>
+  } @else if (indisponivel()) {
+    <div class="aviso-erro" role="alert">{{ indisponivel() }}</div>
+  } @else if (erroCarga()) {
+    <div class="aviso-erro" role="alert">
+      {{ erroCarga() }}
+      <button type="button" class="btn-outline" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else {
+    @if (configuracao(); as config) {
+      @if (!editando()) {
+        <section class="card" aria-labelledby="titulo-config">
+          <h2 id="titulo-config">Configuração atual</h2>
+          <dl class="dados">
+            <dt>Provedor</dt>
+            <dd>{{ nomeDoProvedor(config.provedor) }}</dd>
+            <dt>Modelo</dt>
+            <dd>{{ config.modelo }}</dd>
+            @if (config.enderecoBase) {
+              <dt>Endereço</dt>
+              <dd>{{ config.enderecoBase }}</dd>
+            }
+            <dt>Chave</dt>
+            <dd>•••• {{ config.chaveFinal4 }}</dd>
+          </dl>
+
+          @if (resultadoTeste(); as resultado) {
+            <div [class]="resultado.ok ? 'aviso-ok' : 'aviso-erro'" role="status">
+              {{ resultado.mensagem }}
+            </div>
+          }
+          @if (erroRemocao()) {
+            <div class="aviso-erro" role="alert">{{ erroRemocao() }}</div>
+          }
+
+          <div class="acoes">
+            <button type="button" class="btn-outline" (click)="testar()" [disabled]="testando()">
+              {{ testando() ? 'Testando...' : 'Testar chave' }}
+            </button>
+            <button type="button" class="btn-outline" (click)="iniciarSubstituicao()">
+              Substituir
+            </button>
+            <button type="button" class="btn-perigo-outline" (click)="pedirRemocao()">
+              Remover
+            </button>
+          </div>
+        </section>
+      }
+    }
+
+    @if (mostraFormulario()) {
+      <section class="card" aria-labelledby="titulo-form">
+        <h2 id="titulo-form">
+          {{ configuracao() ? 'Substituir configuração' : 'Cadastrar provedor' }}
+        </h2>
+
+        <form class="form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+          @if (erroForm()) {
+            <div class="aviso-erro" role="alert">{{ erroForm() }}</div>
+          }
+
+          <div class="field">
+            <label for="provedor">Provedor</label>
+            <select id="provedor" formControlName="provedor">
+              @for (p of provedores; track p.valor) {
+                <option [value]="p.valor">{{ p.nome }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="modelo">Modelo</label>
+            <input id="modelo" type="text" formControlName="modelo" autocomplete="off" />
+          </div>
+
+          @if (ehGenerico()) {
+            <div class="field">
+              <label for="enderecoBase">Endereço base (HTTPS)</label>
+              <input
+                id="enderecoBase"
+                type="url"
+                formControlName="enderecoBase"
+                placeholder="https://api.exemplo.com/v1"
+                autocomplete="off"
+              />
+            </div>
+          }
+
+          <div class="field">
+            <label for="chaveApi">Chave de API</label>
+            <input id="chaveApi" type="password" formControlName="chaveApi" autocomplete="off" />
+            <span class="dica">
+              Guardada cifrada e nunca exibida de novo (só os 4 últimos caracteres). Ela é enviada
+              ao provedor, ou ao endereço que você informar no provedor genérico.
+            </span>
+          </div>
+
+          <div class="consentimento">
+            <p>
+              Ao salvar, autorizo o envio dos meus dados financeiros ao provedor de IA que escolhi,
+              a cada pergunta que eu fizer: o resumo mensal dos últimos 12 meses, até 500
+              lançamentos detalhados (receitas e despesas), categorias, planos de investimento e a
+              meta de aposentadoria. Meu nome e e-mail não são enviados. Depois de enviados, os
+              dados ficam sob as regras do provedor escolhido. Posso revogar este consentimento
+              removendo a configuração.
+            </p>
+            <div class="check">
+              <input id="consentimento" type="checkbox" formControlName="consentimento" />
+              <label for="consentimento">
+                Li e concordo com o envio dos meus dados ao provedor, como descrito acima.
+              </label>
+            </div>
+          </div>
+
+          @if (tentouEnviar() && errosDoFormulario().length > 0) {
+            <ul class="erros-campos" role="alert">
+              @for (e of errosDoFormulario(); track e) {
+                <li>{{ e }}</li>
+              }
+            </ul>
+          }
+
+          <div class="acoes">
+            <button type="submit" class="btn-primary" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : 'Salvar configuração' }}
+            </button>
+            @if (configuracao()) {
+              <button type="button" class="btn-outline" (click)="cancelarSubstituicao()">
+                Cancelar
+              </button>
+            }
+          </div>
+        </form>
+      </section>
+    }
+  }
+
+  @if (confirmandoRemocao()) {
+    <app-confirm-dialog
+      [titulo]="'Remover configuração de IA'"
+      [mensagem]="'Remover apaga a chave e revoga o consentimento. O assistente deixa de funcionar até você cadastrar uma nova configuração.'"
+      [textoConfirmar]="'Remover'"
+      [textoConfirmando]="'Removendo...'"
+      [loading]="removendo()"
+      (cancelar)="cancelarRemocao()"
+      (confirmar)="confirmarRemocao()"
+    />
+  }
+</div>

@@ -21,6 +21,15 @@
           </svg>
         }
       </button>
+      <a routerLink="/app/ia" class="icon-btn" aria-label="Assistente de IA">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="12" rx="2"/>
+            <path d="M12 8V4"/>
+            <circle cx="12" cy="3" r="1"/>
+            <circle cx="9" cy="14" r="1"/>
+            <circle cx="15" cy="14" r="1"/>
+          </svg>
+      </a>
       <a routerLink="/app/conta" class="icon-btn" aria-label="Minha conta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -111,6 +120,18 @@
         </span>
         <span class="nav-label">{{ theme.isDark() ? 'Modo claro' : 'Modo escuro' }}</span>
       </button>
+      <a routerLink="/app/ia" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="12" rx="2"/>
+            <path d="M12 8V4"/>
+            <circle cx="12" cy="3" r="1"/>
+            <circle cx="9" cy="14" r="1"/>
+            <circle cx="15" cy="14" r="1"/>
+          </svg>
+        </span>
+        <span class="nav-label">Assistente de IA</span>
+      </a>
       <a routerLink="/app/conta" routerLinkActive="active" class="nav-item">
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

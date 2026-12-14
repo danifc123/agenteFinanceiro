@@ -36,7 +36,7 @@
 - [x] 4.10 Adaptador OpenAI, mesmo procedimento da 4.9 (documentação atual, registro no `design.md`, testes com transporte simulado); verificar que passam.
 - [x] 4.11 Adaptador Google, mesmo procedimento da 4.9; conferir na documentação onde vai a chave e que ela não aparece em URL registrada em log; verificar que os testes passam.
 - [x] 4.12 Adaptador genérico (formato OpenAI com endereço do usuário passando pela guarda de SSRF): testes dos cenários "endereço interno", "sem HTTPS", "passa a resolver para rede interna depois do cadastro" e "redirecionamento para a rede interna"; verificar que passam.
-- [ ] 4.13 Tela de configuração do provedor no Angular (`features/`, seguindo o padrão das telas existentes depois de lê-las): escolher provedor, modelo, chave, endereço (só no genérico), texto de consentimento, testar chave, substituir e remover, com estados de carregando, vazio e erro, rótulos e navegação por teclado; verificar com testes Vitest do componente e com `ng build` sem erros.
+- [x] 4.13 Tela de configuração do provedor no Angular (`features/`, seguindo o padrão das telas existentes depois de lê-las): escolher provedor, modelo, chave, endereço (só no genérico), texto de consentimento, testar chave, substituir e remover, com estados de carregando, vazio e erro, rótulos e navegação por teclado; verificar com testes Vitest do componente e com `ng build` sem erros.
 - [ ] 4.14 Documentar no `backend/README.md` as rotas de provedor, os provedores aceitos e o aviso de privacidade; verificar que os comandos e rotas descritos funcionam como escritos na instância local.
 
 ## 5. Meta de aposentadoria (`retirement-goal`)
