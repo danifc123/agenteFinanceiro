@@ -21,6 +21,9 @@
           </svg>
         }
       </button>
+      <a routerLink="/app/chat" class="icon-btn" aria-label="Conversar com o assistente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </a>
       <a routerLink="/app/ia" class="icon-btn" aria-label="Assistente de IA">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="8" width="16" height="12" rx="2"/>
@@ -120,6 +123,12 @@
         </span>
         <span class="nav-label">{{ theme.isDark() ? 'Modo claro' : 'Modo escuro' }}</span>
       </button>
+      <a routerLink="/app/chat" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span class="nav-label">Assistente</span>
+      </a>
       <a routerLink="/app/ia" routerLinkActive="active" class="nav-item">
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
