@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.bootstrap import preparar_banco
-from app.config import Settings, get_settings
+from app.config import SENHA_ROOT_PADRAO, Settings, get_settings
 from app.database import get_engine, get_sessionmaker
 from app.exceptions import ErroDominio
 from app.ia.retencao import encerrar_retencao, iniciar_retencao
@@ -59,12 +59,22 @@ def avisar_se_ia_desligada(settings: Settings) -> None:
     )
 
 
+def avisar_se_root_padrao(settings: Settings) -> None:
+    """Registra um aviso se a senha inicial do Root é a padrão (o valor nunca entra no log)."""
+    if settings.root_initial_password == SENHA_ROOT_PADRAO:
+        _log.warning(
+            "A senha inicial do Root está no valor padrão. Defina ROOT_INITIAL_PASSWORD antes "
+            "de publicar: ela vale só na primeira criação do banco."
+        )
+
+
 @asynccontextmanager
 async def _ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
     """Na subida, prepara o banco, avisa se a IA está desligada e liga a retenção do chat."""
     settings = get_settings()
     await preparar_banco(get_engine(), settings.root_initial_password)
     avisar_se_ia_desligada(settings)
+    avisar_se_root_padrao(settings)
     retencao = iniciar_retencao(get_sessionmaker())
     try:
         yield

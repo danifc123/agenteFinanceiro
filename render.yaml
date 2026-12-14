@@ -1,0 +1,21 @@
+# Blueprint do Render para a API (plano grátis). O banco fica fora (ex.: Neon).
+# Variáveis marcadas com sync:false são pedidas no painel na criação.
+services:
+  - type: web
+    name: finance-control-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_KEY
+        generateValue: true
+      - key: IA_CHAVES_CRIPTOGRAFIA
+        sync: false
+      - key: ROOT_INITIAL_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
