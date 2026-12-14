@@ -10,6 +10,7 @@ import { UsuariosListComponent } from './features/usuarios/usuarios-list.compone
 import { ConectarBancoComponent } from './features/conectar-banco/conectar-banco.component';
 import { InvestimentosComponent } from './features/investimentos/investimentos.component';
 import { PlanosInvestimentoComponent } from './features/planos-investimento/planos-investimento.component';
+import { ExcluirContaComponent } from './features/conta/excluir-conta.component';
 
 function authGuard() {
   const auth = inject(AuthService);
@@ -40,6 +41,7 @@ export const routes: Routes = [
       { path: 'projecoes-investimento', component: InvestimentosComponent },
       { path: 'planos-investimento', component: PlanosInvestimentoComponent },
       { path: 'usuarios', component: UsuariosListComponent },
+      { path: 'conta', component: ExcluirContaComponent },
       { path: 'conectar-banco', component: ConectarBancoComponent, canActivate: [rootGuard] },
     ],
   },

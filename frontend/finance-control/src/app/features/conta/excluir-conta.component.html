@@ -1,0 +1,49 @@
+<div class="page">
+  <h1>Minha conta</h1>
+
+  <section class="card" aria-labelledby="titulo-exclusao">
+    <h2 id="titulo-exclusao">Excluir minha conta</h2>
+
+    @if (ehRoot()) {
+      <p class="aviso-root" role="note">
+        A conta Root não pode ser excluída: o sistema ficaria sem administrador.
+      </p>
+    } @else {
+      <div class="aviso" role="alert">
+        <p><strong>Esta ação é irreversível.</strong></p>
+        <p>
+          Serão apagados para sempre a sua conta e todos os seus dados: receitas, despesas,
+          categorias criadas por você, planos de investimento, a configuração do provedor de IA
+          (incluindo a chave), o histórico de conversas e a meta de aposentadoria.
+        </p>
+      </div>
+
+      <form class="form" [formGroup]="form" (ngSubmit)="excluir()">
+        @if (erro()) {
+          <div class="erro" role="alert">{{ erro() }}</div>
+        }
+
+        <div class="field">
+          <label for="senha">Confirme com a sua senha</label>
+          <input
+            id="senha"
+            type="password"
+            formControlName="senha"
+            autocomplete="current-password"
+          />
+          @if (form.controls.senha.touched && form.controls.senha.errors) {
+            <span class="field-error">Informe sua senha para confirmar.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn-perigo" [disabled]="excluindo()">
+          @if (excluindo()) {
+            Excluindo...
+          } @else {
+            Excluir minha conta definitivamente
+          }
+        </button>
+      </form>
+    }
+  </section>
+</div>
