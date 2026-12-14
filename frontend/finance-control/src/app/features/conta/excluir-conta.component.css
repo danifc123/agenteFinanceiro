@@ -1,0 +1,58 @@
+.page { padding: 0.5rem 0; max-width: 560px; }
+.page h1 { margin: 0 0 1rem 0; font-size: 1.5rem; color: var(--fc-text); }
+
+.card {
+  background: var(--fc-bg-card);
+  border: 1px solid var(--fc-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.card h2 { margin: 0 0 1rem 0; font-size: 1.1rem; color: var(--fc-text); }
+
+.aviso {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--fc-text);
+  border-left: 4px solid var(--fc-error);
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+.aviso p { margin: 0 0 0.5rem 0; }
+.aviso p:last-child { margin-bottom: 0; }
+
+.aviso-root { margin: 0; color: var(--fc-text-muted); font-size: 0.95rem; }
+
+.form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.erro {
+  padding: 0.75rem 1rem;
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--fc-error);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field label { font-size: 0.9rem; font-weight: 500; color: var(--fc-text); }
+.field input {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--fc-input-border);
+  border-radius: 8px;
+  background: var(--fc-bg);
+  color: var(--fc-text);
+  font-size: 1rem;
+}
+.field-error { font-size: 0.85rem; color: var(--fc-error); }
+
+.btn-perigo {
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--fc-error);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-perigo:disabled { opacity: 0.6; cursor: not-allowed; }

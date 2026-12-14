@@ -69,7 +69,7 @@
 - [x] 7.1 Escrever os testes primeiro: usuário com despesas, receitas, categorias, investimentos, planos, configuração de IA, mensagens e meta é excluído com a senha correta e nada dele permanece (incluindo planos); os dados de B ficam intactos; senha errada, ausente e Root recusados sem apagar nada; sem token 401; token anterior depois da exclusão 401; verificar que falham pelo motivo certo.
 - [x] 7.2 Serviço com exclusão explícita em uma transação (todas as tabelas do usuário e por último o usuário) e rota de exclusão; resolver na prática a dúvida do `DELETE` com corpo (Angular e servidor) e, se não funcionar, usar `POST` em sub-rota; verificar que os testes de 7.1 passam.
 - [ ] 7.3 Rodar os testes de exclusão contra o PostgreSQL do `docker compose` e confirmar que nenhuma tabela com `UsuarioId` ficou com linha órfã; verificar com uma consulta por tabela mostrando zero linhas.
-- [ ] 7.4 Tela de exclusão de conta no Angular (aviso de que é irreversível, confirmação com a senha, encerra a sessão ao concluir); verificar com Vitest e `ng build`.
+- [x] 7.4 Tela de exclusão de conta no Angular (aviso de que é irreversível, confirmação com a senha, encerra a sessão ao concluir); verificar com Vitest e `ng build`.
 - [x] 7.5 Documentar a exclusão no `backend/README.md`, incluindo que o Root não pode se excluir; verificar que o exemplo funciona como escrito.
 
 ## 8. Integração final
