@@ -14,7 +14,9 @@ from app.models import Base
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # `disable_existing_loggers=False`: o padrão desativaria os loggers da aplicação (ex.: o aviso
+    # de IA desligada) assim que as migrations rodam na subida.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 if not config.get_main_option("sqlalchemy.url"):
     # CLI (`alembic upgrade head` manual): usa a mesma fonte de config da aplicação (.env).

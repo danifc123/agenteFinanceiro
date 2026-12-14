@@ -40,14 +40,21 @@ class LancamentoRepository[T: Lancamento]:
         usuario_id: uuid.UUID,
         data_inicio: datetime | None = None,
         data_fim: datetime | None = None,
+        limite: int | None = None,
     ) -> Sequence[T]:
-        """Lista os lançamentos do usuário no período (inclusivo), do mais recente ao antigo."""
+        """Lista os lançamentos do usuário no período (inclusivo), do mais recente ao antigo.
+
+        `limite` corta no banco (usado no chat, para não carregar um histórico inteiro).
+        """
         consulta = select(self._modelo).where(self._modelo.usuario_id == usuario_id)
         if data_inicio is not None:
             consulta = consulta.where(self._modelo.data >= data_inicio)
         if data_fim is not None:
             consulta = consulta.where(self._modelo.data <= data_fim)
-        resultado = await self._session.scalars(consulta.order_by(self._modelo.data.desc()))
+        consulta = consulta.order_by(self._modelo.data.desc(), self._modelo.id)
+        if limite is not None:
+            consulta = consulta.limit(limite)
+        resultado = await self._session.scalars(consulta)
         return resultado.all()
 
     @property

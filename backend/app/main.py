@@ -1,5 +1,6 @@
 """Ponto de entrada da API do Finance Control."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -11,14 +12,19 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.bootstrap import preparar_banco
-from app.config import get_settings
-from app.database import get_engine
+from app.config import Settings, get_settings
+from app.database import get_engine, get_sessionmaker
 from app.exceptions import ErroDominio
-from app.routers import auth, categorias, financeiro, investimentos, usuarios
+from app.ia.retencao import encerrar_retencao, iniciar_retencao
+from app.routers import auth, categorias, financeiro, ia, investimentos, meta, usuarios
+
+_log = logging.getLogger(__name__)
 
 
 async def _tratar_erro_dominio(_: Request, erro: ErroDominio) -> JSONResponse:
-    return JSONResponse({"message": erro.mensagem}, status_code=erro.status_code)
+    return JSONResponse(
+        {"message": erro.mensagem}, status_code=erro.status_code, headers=erro.cabecalhos
+    )
 
 
 async def _tratar_erro_http(_: Request, erro: StarletteHTTPException) -> JSONResponse:
@@ -38,11 +44,32 @@ async def _tratar_erro_validacao(_: Request, erro: RequestValidationError) -> JS
     )
 
 
+def avisar_se_ia_desligada(settings: Settings) -> None:
+    """Registra um aviso se a IA ficará desligada por falta de chave de criptografia válida.
+
+    O aviso diz o que falta, nunca o valor configurado. A API sobe normalmente sem a IA.
+    """
+    if settings.ia_habilitada:
+        return
+    motivo = "ausente" if not settings.ia_chaves else "inválida (não é uma chave Fernet)"
+    _log.warning(
+        "IA desligada: a variável IA_CHAVES_CRIPTOGRAFIA está %s. "
+        "As rotas de IA responderão 503; as demais seguem normais.",
+        motivo,
+    )
+
+
 @asynccontextmanager
 async def _ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
-    """Na subida, garante tabelas e dados padrão no banco."""
-    await preparar_banco(get_engine(), get_settings().root_initial_password)
-    yield
+    """Na subida, prepara o banco, avisa se a IA está desligada e liga a retenção do chat."""
+    settings = get_settings()
+    await preparar_banco(get_engine(), settings.root_initial_password)
+    avisar_se_ia_desligada(settings)
+    retencao = iniciar_retencao(get_sessionmaker())
+    try:
+        yield
+    finally:
+        await encerrar_retencao(retencao)
 
 
 def create_app() -> FastAPI:
@@ -65,8 +92,11 @@ def create_app() -> FastAPI:
     api.include_router(categorias.router)
     api.include_router(financeiro.dashboard)
     api.include_router(financeiro.despesas)
+    api.include_router(ia.chat)
+    api.include_router(ia.provedor)
     api.include_router(investimentos.investimentos)
     api.include_router(investimentos.planos)
+    api.include_router(meta.router)
     api.include_router(financeiro.receitas)
     api.include_router(usuarios.router)
     app.include_router(api)

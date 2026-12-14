@@ -2,7 +2,7 @@
 
 import uuid
 
-from pydantic import Field
+from pydantic import ConfigDict, Field, SecretStr
 
 from app.models.enums import TipoUsuario
 from app.schemas.base import DataHora, SchemaBase
@@ -38,3 +38,11 @@ class LoginResponse(SchemaBase):
 
 class UsuarioUpdateRequest(SchemaBase):
     nome: str = Field(min_length=1, max_length=200)
+
+
+class ExclusaoContaRequest(SchemaBase):
+    """Confirmação da exclusão: a senha atual. Não ecoa o valor em erros de validação."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    senha: SecretStr = Field(min_length=1)
