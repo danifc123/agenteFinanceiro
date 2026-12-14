@@ -1,8 +1,8 @@
 <div class="login-page">
   <div class="login-card">
     <div class="card-header">
-      <h1>FinanceControl</h1>
-      <p>Controle suas receitas e despesas</p>
+      <h1>Bem-vindo de volta</h1>
+      <p>Entre para ver quanto sobra do seu dinheiro.</p>
       <button
         type="button"
         class="theme-toggle"
@@ -10,11 +10,7 @@
         [attr.aria-label]="isDark ? 'Usar tema claro' : 'Usar tema escuro'"
         title="{{ isDark ? 'Modo claro' : 'Modo escuro' }}"
       >
-        @if (isDark) {
-          <span class="icon">☀️</span>
-        } @else {
-          <span class="icon">🌙</span>
-        }
+        <app-icon [nome]="isDark ? 'sol' : 'lua'" />
       </button>
     </div>
 
@@ -59,7 +55,7 @@
             @if (form.controls.senha.errors['required']) {
               Senha é obrigatória.
             } @else if (form.controls.senha.errors['minlength']) {
-              Mínimo 4 caracteres.
+              Informe a sua senha.
             }
           </span>
         }

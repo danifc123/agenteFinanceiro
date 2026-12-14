@@ -9,11 +9,7 @@
         (click)="toggleTheme()"
         [attr.aria-label]="isDark ? 'Usar tema claro' : 'Usar tema escuro'"
       >
-        @if (isDark) {
-          <span class="icon">☀️</span>
-        } @else {
-          <span class="icon">🌙</span>
-        }
+        <app-icon [nome]="isDark ? 'sol' : 'lua'" />
       </button>
     </div>
 

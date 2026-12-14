@@ -69,8 +69,8 @@
             </div>
             <span class="despesa-valor">{{ formatarValor(d.valor) }}</span>
             <div class="despesa-acoes">
-              <button type="button" class="btn-icon" (click)="abrirEditar(d)" aria-label="Editar">✏️</button>
-              <button type="button" class="btn-icon" (click)="confirmarExcluir(d)" [disabled]="excluindoId() === d.id" aria-label="Excluir">🗑️</button>
+              <button type="button" class="btn-icon" (click)="abrirEditar(d)" aria-label="Editar"><app-icon nome="editar" /></button>
+              <button type="button" class="btn-icon" (click)="confirmarExcluir(d)" [disabled]="excluindoId() === d.id" aria-label="Excluir"><app-icon nome="lixeira" /></button>
             </div>
           </div>
         }

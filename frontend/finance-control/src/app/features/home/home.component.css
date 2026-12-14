@@ -1,421 +1,147 @@
-/* Animação de entrada da página */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+/* Entrada: uma única revelação em sequência curta (hero → indicadores → gráfico) */
+@keyframes subir {
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-.animate-fade-in {
-  opacity: 0;
-  animation: fadeIn 0.5s ease-out forwards;
+@keyframes crescer {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes brilho {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
-/* Barras do gráfico crescem da base */
-@keyframes barGrow {
-  from { transform: scaleY(0); opacity: 0.6; }
-  to { transform: scaleY(1); opacity: 1; }
+.home { max-width: 760px; margin: 0 auto; }
+.home > * { animation: subir 0.5s var(--fc-ease) both; }
+.home > :nth-child(2) { animation-delay: 0.06s; }
+.home > :nth-child(3) { animation-delay: 0.12s; }
+.home > :nth-child(n+4) { animation-delay: 0.18s; }
+
+.home-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.greeting { margin: 0; font-size: 0.95rem; color: var(--fc-text-muted); }
+.home-header h1 { margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+
+.avatar {
+  display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--fc-primary-soft); color: var(--fc-primary); text-decoration: none;
+  font-family: var(--fc-font-display); font-weight: 800; font-size: 1.15rem;
 }
 
-.bar-group-animate {
-  opacity: 0;
-  animation: fadeIn 0.4s ease-out forwards;
+/* ===== Cartão principal ===== */
+.hero {
+  position: relative; overflow: hidden; margin-bottom: 1.5rem; padding: 1.5rem 1.4rem 1.6rem;
+  border-radius: 28px; background: var(--fc-hero-bg); color: var(--fc-hero-text);
+  box-shadow: 0 14px 34px var(--fc-shadow);
 }
-
-.bar-animate {
-  transform-origin: bottom;
-  animation: barGrow 0.6s ease-out forwards;
-}
-
-.home {
-  padding: 0;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.home-header {
-  margin-bottom: 1.25rem;
-}
-
-.home-header .greeting {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--fc-text-muted);
-}
-
-.home-header h1 {
-  margin: 0.1rem 0 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--fc-text);
-}
-
-.card {
-  background: var(--fc-bg-card);
-  border: 1px solid var(--fc-border);
-  border-radius: 20px;
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
-  box-shadow: 0 2px 8px var(--fc-shadow);
-}
-
-.card h2 {
-  margin: 0 0 0.75rem 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--fc-text);
-}
-
-.card p {
-  margin: 0 0 1rem 0;
-  font-size: 0.95rem;
-  color: var(--fc-text-muted);
-  line-height: 1.5;
-}
-
-/* ===== Hero: sobra do mês ===== */
-.hero-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  background: linear-gradient(160deg, var(--fc-bg-card-alt), var(--fc-bg-card));
-}
-
-.hero-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--fc-text-muted);
-}
-
+.hero-label { margin: 0; font-size: 0.95rem; color: var(--fc-hero-muted); }
 .hero-value {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 2.1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--fc-primary);
+  margin: 0.15rem 0 0.6rem; font-family: var(--fc-font-display); font-weight: 800;
+  font-size: clamp(2.2rem, 11vw, 3.1rem); line-height: 1.05; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums; position: relative; z-index: 1;
 }
-
-.hero-value.negativo {
-  color: var(--fc-expense);
-}
-
+.hero-value.negativo { color: #ff9a90; }
 .hero-trend {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--fc-primary);
+  display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0.35rem 0.75rem 0.35rem 0.55rem;
+  border-radius: var(--fc-radius-pill); background: rgba(255, 255, 255, 0.1); font-size: 0.88rem; font-weight: 600;
+  color: var(--fc-hero-accent); position: relative; z-index: 1;
 }
-
-.hero-trend.negativo {
-  color: var(--fc-expense);
+.hero-trend.negativo { color: #ffb0a8; }
+.hero-trend app-icon { width: 1rem; height: 1rem; }
+.hero-trend span { color: var(--fc-hero-text); }
+.hero-linha {
+  position: absolute; right: 1.3rem; top: 1.4rem; width: 34%; height: 2.6rem; color: var(--fc-hero-accent); opacity: 0.7;
 }
-
-/* ===== Indicadores personalizáveis ===== */
-.indicadores-section {
-  margin-bottom: 1.25rem;
+.hero-vazio { margin: 0.5rem 0 1.1rem; color: var(--fc-hero-text); font-size: 1.05rem; line-height: 1.4; max-width: 28ch; }
+.hero-acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.btn-hero {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.2rem;
+  border-radius: var(--fc-radius-pill); background: var(--fc-hero-accent); color: #06281d; font-weight: 700; text-decoration: none;
 }
+.btn-hero-sec { background: rgba(255, 255, 255, 0.12); color: var(--fc-hero-text); }
 
-.indicadores-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.9rem;
-}
-
-.indicadores-header h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--fc-text);
-}
-
+/* ===== Indicadores ===== */
+.secao-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.secao-topo h2, .card h2 { margin: 0; font-size: 1.2rem; font-weight: 750; }
 .link-btn {
-  background: none;
-  border: none;
-  color: var(--fc-text-muted);
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-  font-family: inherit;
+  min-height: 44px; padding: 0 0.5rem; border: none; background: none; color: var(--fc-primary);
+  font-size: 0.95rem; font-weight: 650;
 }
 
-.link-btn:hover {
-  color: var(--fc-text);
-}
-
-.indicadores-grid {
-  display: grid;
-  /* auto-fit: quando algum indicador é ocultado (fora do modo de edição ele some da lista),
-     os que restam se redistribuem pra preencher o espaço, em vez de deixar buracos. */
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.75rem;
-}
-
+.indicadores-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
 .indicador-card {
-  position: relative;
-  background: var(--fc-bg-card);
-  border: 1px solid var(--fc-border);
-  border-radius: 16px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  transition: opacity 0.15s, box-shadow 0.15s;
+  display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; padding: 1rem;
+  background: var(--fc-bg-card); border: 1px solid var(--fc-border); border-radius: var(--fc-radius);
 }
-
-.indicador-card.indicador-oculto {
-  opacity: 0.45;
-  border-style: dashed;
+.indicador-icone {
+  display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: 0.5rem;
+  border-radius: 13px; background: var(--fc-info-soft); color: var(--fc-info);
 }
-
-.indicador-edit-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.15rem;
-}
-
-.indicador-handle {
-  font-size: 0.9rem;
-  color: var(--fc-text-faint);
-  cursor: grab;
-  line-height: 1;
-}
-
-.indicador-card.cdk-drag-preview {
-  box-shadow: 0 12px 28px var(--fc-shadow);
-  border-radius: 16px;
-}
-
-.indicador-card.cdk-drag-placeholder {
-  opacity: 0.25;
-}
-
-.indicadores-grid.cdk-drop-list-dragging .indicador-card:not(.cdk-drag-placeholder) {
-  transition: transform 0.2s ease;
-}
-
-.indicador-label {
-  font-size: 0.75rem;
-  color: var(--fc-text-muted);
-}
-
+.indicador-icone app-icon { width: 1.25rem; height: 1.25rem; }
+.indicador-expense .indicador-icone { background: var(--fc-expense-soft); color: var(--fc-expense); }
+.indicador-primary .indicador-icone { background: var(--fc-primary-soft); color: var(--fc-primary); }
+.indicador-housing .indicador-icone { background: var(--fc-housing-soft); color: var(--fc-housing); }
+.indicador-label { font-size: 0.88rem; color: var(--fc-text-muted); }
 .indicador-valor {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--fc-text);
+  font-family: var(--fc-font-display); font-weight: 750; font-size: 1.3rem; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
+.indicador-oculto { opacity: 0.45; }
+.indicador-edit-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+.indicador-handle { min-width: 44px; min-height: 32px; display: grid; place-items: center; color: var(--fc-text-muted); cursor: grab; font-size: 1.2rem; }
+.indicador-toggle { min-height: 32px; padding: 0 0.6rem; border: 1px solid var(--fc-border); border-radius: var(--fc-radius-pill); background: var(--fc-bg); color: var(--fc-text); font-size: 0.8rem; font-weight: 600; }
 
-.indicador-expense .indicador-valor { color: var(--fc-expense); }
-.indicador-primary .indicador-valor { color: var(--fc-primary); }
-.indicador-housing .indicador-valor { color: var(--fc-housing); }
+.muted { color: var(--fc-text-muted); }
+.error { color: var(--fc-error); }
 
-.indicador-toggle {
-  background: var(--fc-bg);
-  border: 1px solid var(--fc-border);
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--fc-text-muted);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-/* ===== Banner conectar banco ===== */
+/* ===== Banner do banco (Root) ===== */
 .banco-banner {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  text-decoration: none;
-  background: var(--fc-housing-soft);
+  display: flex; align-items: center; gap: 0.9rem; min-height: 64px; margin-bottom: 1.5rem; padding: 0.8rem 1rem;
+  border-radius: var(--fc-radius); background: var(--fc-bg-card); border: 1px solid var(--fc-border);
+  color: var(--fc-text); text-decoration: none;
 }
+.banco-banner-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 13px; background: var(--fc-housing-soft); color: var(--fc-housing); }
+.banco-banner-text { flex: 1; display: flex; flex-direction: column; font-size: 0.88rem; color: var(--fc-text-muted); }
+.banco-banner-text strong { color: var(--fc-text); font-size: 1rem; }
 
-.banco-banner-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: var(--fc-bg-card);
-  color: var(--fc-housing);
-  flex-shrink: 0;
-}
-
-.banco-banner-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-.banco-banner-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.banco-banner-text strong {
-  font-size: 0.9rem;
-  color: var(--fc-text);
-}
-
-.banco-banner-text span {
-  font-size: 0.8rem;
-  color: var(--fc-text-muted);
-}
-
-.banco-banner-arrow {
-  color: var(--fc-text-faint);
-  flex-shrink: 0;
-}
-
-.banco-banner-arrow svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* ===== Gráfico mensal ===== */
-.chart-desc {
-  margin-bottom: 1.25rem;
-}
-
-.chart-wrap {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  min-height: 200px;
-  /* Espaço suficiente pro tooltip (2 linhas + seta) não ser cortado: overflow-x:auto força
-     overflow-y a virar "auto" também (regra do CSS quando só um eixo é "visible"), então o
-     tooltip absoluto só fica inteiro visível se couber dentro do padding-box. */
-  padding-top: 3.5rem;
-  overflow-x: auto;
-}
-
-.bar-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 36px;
-}
-
-.bar-container {
-  width: 100%;
-  max-width: 48px;
-  height: 120px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  position: relative;
-}
-
-/* Sem isso, o próximo bar-container (DOM depois) pinta por cima do tooltip ao passar o mouse,
-   já que os dois são position:relative com z-index "auto" no mesmo nível de empilhamento. */
-.bar-container.ativo {
-  z-index: 20;
-}
-
+/* ===== Gráfico ===== */
+.card { margin-bottom: 1.25rem; padding: 1.3rem 1.1rem 1.2rem; background: var(--fc-bg-card); border: 1px solid var(--fc-border); border-radius: var(--fc-radius); }
+.chart-desc { margin: 0.25rem 0 1.25rem; font-size: 0.9rem; color: var(--fc-text-muted); }
+.chart-wrap { display: flex; align-items: flex-end; gap: 0.4rem; }
+.bar-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; animation: subir 0.4s var(--fc-ease) both; }
+.bar-container { width: 100%; height: 150px; display: flex; align-items: flex-end; justify-content: center; }
 .bar {
-  width: 100%;
-  height: var(--bar-height, 4px);
-  min-height: 4px;
-  border-radius: 6px 6px 0 0;
-  background: var(--fc-primary);
+  width: min(100%, 38px); height: var(--bar-height); min-height: 6px; padding: 0; border: none;
+  border-radius: 12px 12px 6px 6px; background: var(--fc-primary); opacity: 0.85;
+  transform-origin: bottom; animation: crescer 0.6s var(--fc-ease) both;
+  transition: opacity 0.2s, outline-color 0.2s;
 }
+.bar.negativo { background: var(--fc-expense); }
+.bar.ativo { opacity: 1; outline: 3px solid var(--fc-primary-soft); }
+.bar.negativo.ativo { outline-color: var(--fc-expense-soft); }
+.bar-value { font-size: 0.78rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--fc-text); }
+.bar-value.negativo { color: var(--fc-error); }
+.bar-label { font-size: 0.8rem; color: var(--fc-text-muted); }
 
-.bar.negativo {
-  background: var(--fc-expense);
+.detalhe-mes {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; padding: 0.75rem 1rem;
+  border-radius: var(--fc-radius-sm); background: var(--fc-bg-card-alt); font-size: 0.92rem;
 }
+.detalhe-mes span { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.detalhe-mes app-icon { width: 1rem; height: 1rem; }
+.detalhe-mes .up { color: var(--fc-primary); }
+.detalhe-mes .down { color: var(--fc-expense); }
 
-.bar-label {
-  font-size: 0.75rem;
-  color: var(--fc-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+/* ===== Carregando: formas no lugar do conteúdo, sem layout pulando ===== */
+.skeleton {
+  border-radius: var(--fc-radius-sm);
+  background: linear-gradient(100deg, transparent 30%, rgba(128, 138, 160, 0.25) 50%, transparent 70%) 0 0 / 200% 100%,
+    rgba(128, 138, 160, 0.18);
+  animation: brilho 1.4s linear infinite;
 }
+.skeleton-valor { height: 2.4rem; width: 70%; }
+.skeleton-grafico { height: 190px; }
 
-.bar-value {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--fc-text);
+@media (min-width: 900px) {
+  .indicadores-grid { grid-template-columns: repeat(4, 1fr); }
 }
-
-.bar-value.negativo {
-  color: var(--fc-expense);
-}
-
-.bar-tooltip {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translate(-50%, -6px);
-  background: var(--fc-bg-card);
-  border-radius: 8px;
-  padding: 0.35rem 0.6rem;
-  box-shadow: 0 2px 8px var(--fc-shadow);
-  border: 1px solid var(--fc-border);
-  font-size: 0.7rem;
-  white-space: nowrap;
-  z-index: 10;
-}
-
-.bar-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 6px 6px 0 6px;
-  border-style: solid;
-  border-color: var(--fc-bg-card) transparent transparent transparent;
-}
-
-.tooltip-line {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 600;
-}
-
-.tooltip-line.up {
-  color: var(--fc-primary);
-}
-
-.tooltip-line.down {
-  color: var(--fc-expense);
-}
-
-.bar-vs {
-  font-size: 0.7rem;
-  color: var(--fc-text-muted);
-}
-
-.bar-vs.positivo {
-  color: var(--fc-primary);
-}
-
-.bar-vs.negativo {
-  color: var(--fc-expense);
-}
-
-.bar-vs.zero {
-  color: var(--fc-text-muted);
-}
-
-.muted {
-  margin: 0;
-  color: var(--fc-text-muted);
-  font-size: 0.95rem;
-}
-
-.error {
-  margin: 0;
-  color: var(--fc-error);
-  font-size: 0.95rem;
-}
-

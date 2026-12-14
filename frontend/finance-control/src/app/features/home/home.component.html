@@ -1,28 +1,51 @@
 <div class="home">
-  <header class="home-header animate-fade-in">
-    <p class="greeting">Olá</p>
-    <h1>{{ auth.usuario()?.nome ?? 'Usuário' }}</h1>
+  <header class="home-header">
+    <div>
+      <p class="greeting">{{ saudacao() }},</p>
+      <h1>{{ auth.usuario()?.nome ?? 'Usuário' }}</h1>
+    </div>
+    <a routerLink="/app/mais" class="avatar" aria-label="Abrir menu Mais">{{ inicial() }}</a>
   </header>
 
-  <section class="card hero-card animate-fade-in" style="animation-delay: 0.05s">
-    <span class="hero-label">Sobra do mês</span>
+  <section class="hero" aria-labelledby="hero-titulo">
     @if (mesAtual(); as atual) {
-      <span class="hero-value" [class.negativo]="atual.economizado < 0">
-        {{ atual.economizado | number:'1.2-2' }}
-      </span>
+      <p class="hero-label" id="hero-titulo">Sobra de {{ nomeMesLongo(atual.mes) }}</p>
+      <p class="hero-value" [class.negativo]="atual.economizado < 0">
+        {{ atual.economizado | currency:'BRL':'symbol':'1.2-2' }}
+      </p>
       @let variacao = variacaoMesAtual();
-      @if (variacao !== null) {
-        <span class="hero-trend" [class.negativo]="variacao < 0">
-          {{ variacao > 0 ? '+' : '' }}{{ variacao | number:'1.0-0' }} vs mês anterior
-        </span>
+      @let anterior = mesAnterior();
+      @if (variacao !== null && anterior) {
+        <p class="hero-trend" [class.negativo]="variacao < 0">
+          <app-icon [nome]="variacao < 0 ? 'despesas' : 'receitas'" />
+          <span>
+            {{ (variacao < 0 ? -variacao : variacao) | currency:'BRL':'symbol':'1.0-0' }}
+            {{ variacao < 0 ? 'a menos' : 'a mais' }} que em {{ nomeMesLongo(anterior.mes) }}
+          </span>
+        </p>
       }
+      @if (linhaTendencia(); as linha) {
+        <svg class="hero-linha" viewBox="0 0 120 40" preserveAspectRatio="none" role="img"
+             aria-label="Tendência da sobra nos últimos meses">
+          <polyline [attr.points]="linha.pontos" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+      }
+    } @else if (loading()) {
+      <p class="hero-label" id="hero-titulo">Sobra do mês</p>
+      <div class="skeleton skeleton-valor"></div>
     } @else {
-      <span class="hero-value">—</span>
+      <p class="hero-label" id="hero-titulo">Sobra do mês</p>
+      <p class="hero-vazio">Cadastre uma receita e uma despesa para ver quanto sobra por mês.</p>
+      <div class="hero-acoes">
+        <a routerLink="/app/receitas" class="btn-hero">Nova receita</a>
+        <a routerLink="/app/despesas" class="btn-hero btn-hero-sec">Nova despesa</a>
+      </div>
     }
   </section>
 
-  <section class="indicadores-section animate-fade-in" style="animation-delay: 0.1s">
-    <div class="indicadores-header">
+  <section class="indicadores-section">
+    <div class="secao-topo">
       <h2>Seus indicadores</h2>
       <button type="button" class="link-btn" (click)="toggleEdicaoIndicadores()">
         {{ editandoIndicadores() ? 'Concluir' : 'Personalizar' }}
@@ -45,7 +68,7 @@
            [class.indicador-housing]="item.chave === 'fixos'">
         @if (editandoIndicadores()) {
         <div class="indicador-edit-row">
-          <span class="indicador-handle" cdkDragHandle aria-hidden="true">⠿</span>
+          <span class="indicador-handle" cdkDragHandle aria-label="Arrastar para reordenar">⠿</span>
           <button type="button" class="indicador-toggle" (click)="toggleIndicador(item.chave)">
             {{ item.visivel ? 'Ocultar' : 'Mostrar' }}
           </button>
@@ -53,102 +76,90 @@
         }
         @switch (item.chave) {
           @case ('gasto') {
+            <span class="indicador-icone"><app-icon nome="despesas" /></span>
             <span class="indicador-label">Gasto do mês</span>
-            <span class="indicador-valor">{{ atual.totalDespesas | number:'1.2-2' }}</span>
+            <span class="indicador-valor">{{ atual.totalDespesas | currency:'BRL':'symbol':'1.2-2' }}</span>
           }
           @case ('receita') {
+            <span class="indicador-icone"><app-icon nome="receitas" /></span>
             <span class="indicador-label">Receita do mês</span>
-            <span class="indicador-valor">{{ atual.totalReceitas | number:'1.2-2' }}</span>
+            <span class="indicador-valor">{{ atual.totalReceitas | currency:'BRL':'symbol':'1.2-2' }}</span>
           }
           @case ('fixos') {
+            <span class="indicador-icone"><app-icon nome="home" /></span>
             <span class="indicador-label">Gastos fixos</span>
-            <span class="indicador-valor">{{ atual.totalDespesasFixas | number:'1.2-2' }}</span>
+            <span class="indicador-valor">{{ atual.totalDespesasFixas | currency:'BRL':'symbol':'1.2-2' }}</span>
           }
           @case ('variaveis') {
+            <span class="indicador-icone"><app-icon nome="investir" /></span>
             <span class="indicador-label">Gastos variáveis</span>
-            <span class="indicador-valor">{{ atual.totalDespesasVariaveis | number:'1.2-2' }}</span>
+            <span class="indicador-valor">{{ atual.totalDespesasVariaveis | currency:'BRL':'symbol':'1.2-2' }}</span>
           }
         }
       </div>
       }
     </div>
-    } @else if (!loading()) {
-    <p class="muted">Cadastre receitas e despesas para ver seus indicadores.</p>
+    } @else if (loading()) {
+    <div class="indicadores-grid">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <div class="indicador-card"><div class="skeleton skeleton-valor"></div></div>
+      }
+    </div>
+    } @else {
+    <p class="muted">Seus indicadores aparecem aqui depois do primeiro lançamento.</p>
     }
   </section>
 
   @if (isRoot()) {
-  <a routerLink="/app/conectar-banco" class="card banco-banner animate-fade-in" style="animation-delay: 0.15s">
-    <span class="banco-banner-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3 3 8h18Z"/>
-        <path d="M5 10v9M9 10v9M15 10v9M19 10v9"/>
-        <path d="M3 20h18"/>
-      </svg>
-    </span>
+  <a routerLink="/app/conectar-banco" class="banco-banner">
+    <span class="banco-banner-icon"><app-icon nome="banco" /></span>
     <span class="banco-banner-text">
       <strong>Conecte seu banco</strong>
       <span>Importe transações via Open Finance</span>
     </span>
-    <span class="banco-banner-arrow" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 6l6 6-6 6"/>
-      </svg>
-    </span>
+    <app-icon nome="seta" />
   </a>
   }
 
-  <section class="card chart-card animate-fade-in"
-           aria-labelledby="economia-mensal-title"
-           style="animation-delay: 0.2s">
+  <section class="card chart-card" aria-labelledby="economia-mensal-title">
     <h2 id="economia-mensal-title">Economia por mês</h2>
-    <p class="chart-desc">Valor economizado ou prejuízo (receitas − despesas), comparando com o mês anterior.</p>
+    <p class="chart-desc">Receitas menos despesas nos últimos 6 meses. Toque numa barra para ver os detalhes.</p>
 
     @if (loading()) {
-    <p class="muted">Carregando...</p>
+    <div class="skeleton skeleton-grafico"></div>
     } @else if (error()) {
-    <p class="error">{{ error() }}</p>
+    <p class="error" role="alert">{{ error() }}</p>
     } @else if (resumo().length === 0) {
-    <p class="muted">Nenhum dado ainda. Cadastre receitas e despesas para ver o gráfico.</p>
+    <p class="muted">Ainda não há dados. Cadastre receitas e despesas para ver o gráfico.</p>
     } @else {
+    @let maxVal = maxAbsEconomizado(ultimosSeis());
     <div class="chart-wrap">
-      @let maxVal = maxAbsEconomizado(resumo());
-      @for (item of resumo(); track item.ano + '-' + item.mes; let i = $index) {
-      <div class="bar-group bar-group-animate"
-           [style.animation-delay]="(300 + i * 80) + 'ms'">
-        <div class="bar-container"
-             [class.ativo]="hover() && hover()!.ano === item.ano && hover()!.mes === item.mes">
-          @if (hover() && hover()!.ano === item.ano && hover()!.mes === item.mes) {
-          @let h = hover()!;
-          <div class="bar-tooltip">
-            <div class="tooltip-line up">▲ {{ h.totalReceitas | number:'1.0-0' }}</div>
-            <div class="tooltip-line down">▼ {{ h.totalDespesas | number:'1.0-0' }}</div>
-          </div>
-          }
-          <div class="bar bar-animate"
-               (mouseenter)="setHover(item)"
-               (mouseleave)="setHover(null)"
-               [class.negativo]="item.economizado < 0"
-               [style.--bar-height]="alturaBarra(item.economizado, maxVal) + '%'"
-               [attr.aria-label]="nomeMes(item.mes) + ' ' + item.ano + ': ' + (item.economizado | number:'1.2-2') + ' reais'"></div>
-        </div>
-        <span class="bar-label">{{ nomeMes(item.mes) }}/{{ item.ano % 100 }}</span>
-        <span class="bar-value"
-              [class.negativo]="item.economizado < 0">
+      @for (item of ultimosSeis(); track item.ano + '-' + item.mes; let i = $index) {
+      @let ativo = hover() && hover()!.ano === item.ano && hover()!.mes === item.mes;
+      <div class="bar-group" [style.animation-delay]="(i * 60) + 'ms'">
+        <span class="bar-value" [class.negativo]="item.economizado < 0">
           {{ item.economizado | number:'1.0-0' }}
         </span>
-        @let diff = variacaoVsMesAnterior(resumo(), i);
-        @if (diff !== null) {
-        <span class="bar-vs"
-              [class.positivo]="diff > 0"
-              [class.negativo]="diff < 0"
-              [class.zero]="diff === 0">
-          {{ diff > 0 ? '+' : '' }}{{ diff | number:'1.0-0' }} vs ant.
-        </span>
-        }
+        <div class="bar-container">
+          <button type="button" class="bar"
+                  [class.ativo]="ativo"
+                  [class.negativo]="item.economizado < 0"
+                  [style.--bar-height]="alturaBarra(item.economizado, maxVal) + '%'"
+                  (click)="setHover(ativo ? null : item)"
+                  [attr.aria-pressed]="ativo"
+                  [attr.aria-label]="nomeMes(item.mes) + ' de ' + item.ano + ': sobra de ' + (item.economizado | currency:'BRL':'symbol':'1.2-2')"></button>
+        </div>
+        <span class="bar-label">{{ nomeMes(item.mes) }}</span>
       </div>
       }
     </div>
+    @if (hover(); as h) {
+    <div class="detalhe-mes" role="status">
+      <strong>{{ nomeMesLongo(h.mes) }} de {{ h.ano }}</strong>
+      <span class="up"><app-icon nome="receitas" /> {{ h.totalReceitas | currency:'BRL':'symbol':'1.0-0' }}</span>
+      <span class="down"><app-icon nome="despesas" /> {{ h.totalDespesas | currency:'BRL':'symbol':'1.0-0' }}</span>
+    </div>
+    }
     }
   </section>
 </div>

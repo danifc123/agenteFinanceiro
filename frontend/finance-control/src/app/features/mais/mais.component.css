@@ -1,0 +1,27 @@
+:host { display: block; max-width: 640px; margin: 0 auto; }
+
+.topo h1 { margin: 0; font-size: 2rem; font-weight: 800; }
+.topo p { margin: 0.2rem 0 1.5rem; color: var(--fc-text-muted); font-size: 0.95rem; overflow-wrap: anywhere; }
+
+.grupo { margin-bottom: 1.5rem; }
+.grupo h2 { margin: 0 0 0.5rem 0.4rem; font-family: var(--fc-font-body); font-size: 0.9rem; font-weight: 700; color: var(--fc-text-muted); letter-spacing: 0; }
+
+.lista { list-style: none; margin: 0; padding: 0; background: var(--fc-bg-card); border: 1px solid var(--fc-border); border-radius: var(--fc-radius); overflow: hidden; }
+.lista li + li { border-top: 1px solid var(--fc-border); }
+
+.linha {
+  display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 64px; padding: 0.7rem 1rem;
+  background: none; border: none; color: var(--fc-text); text-align: left; text-decoration: none;
+  transition: background 0.15s;
+}
+.linha:active { background: var(--fc-bg-card-alt); }
+
+.linha-icone { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 13px; background: var(--fc-primary-soft); color: var(--fc-primary); }
+.linha-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.linha-texto strong { font-weight: 650; font-size: 1rem; }
+.linha-texto small { color: var(--fc-text-muted); font-size: 0.85rem; }
+.linha-seta { color: var(--fc-text-faint); }
+.linha-seta app-icon { width: 1.1rem; height: 1.1rem; }
+
+.perigo { color: var(--fc-error); }
+.perigo .linha-icone { background: var(--fc-expense-soft); color: var(--fc-error); }

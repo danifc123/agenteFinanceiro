@@ -69,7 +69,7 @@
 .contador { font-size: 0.8rem; color: var(--fc-text-muted); }
 .acoes { display: flex; gap: 0.6rem; }
 .btn-primary, .btn-outline { padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
-.btn-primary { border: none; background: var(--fc-primary); color: #fff; }
+.btn-primary { border: none; background: var(--fc-primary); color: var(--fc-on-primary); }
 .btn-outline { border: 1px solid var(--fc-border); background: var(--fc-bg); color: var(--fc-text); }
 button:disabled, textarea:disabled { opacity: 0.6; cursor: not-allowed; }
 button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--fc-primary); outline-offset: 2px; }
