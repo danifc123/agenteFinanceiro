@@ -1,0 +1,41 @@
+"""Limite de uso por usuário em janela deslizante, em memória (um processo)."""
+
+import time
+import uuid
+from collections import deque
+from collections.abc import Callable
+
+from app.exceptions import LimiteExcedido
+
+
+class LimitadorDeUso:
+    """Permite até `maximo` chamadas por usuário em cada `janela_segundos`.
+
+    Estado em memória: com vários processos o limite efetivo é maior que o configurado (cada
+    processo conta sozinho). Chamadas recusadas não consomem cota. Cada escopo (teste de chave,
+    chat) usa a sua própria instância.
+    """
+
+    def __init__(
+        self,
+        *,
+        maximo: int,
+        janela_segundos: float,
+        relogio: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if maximo <= 0:
+            raise ValueError(f"O máximo de chamadas deve ser maior que zero (recebido: {maximo}).")
+        self._maximo = maximo
+        self._janela = janela_segundos
+        self._relogio = relogio
+        self._chamadas: dict[uuid.UUID, deque[float]] = {}
+
+    def registrar(self, usuario_id: uuid.UUID) -> None:
+        """Conta uma chamada do usuário ou levanta `LimiteExcedido` se o limite foi atingido."""
+        agora = self._relogio()
+        chamadas = self._chamadas.setdefault(usuario_id, deque())
+        while chamadas and chamadas[0] <= agora - self._janela:
+            chamadas.popleft()
+        if len(chamadas) >= self._maximo:
+            raise LimiteExcedido(retry_after_segundos=chamadas[0] + self._janela - agora)
+        chamadas.append(agora)

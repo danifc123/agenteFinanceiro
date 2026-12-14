@@ -24,6 +24,13 @@ class ObjetivoInvestimento(IntEnum):
     ReservaEmergencia = 0
 
 
+class PapelChat(IntEnum):
+    """Quem escreveu a mensagem do chat."""
+
+    Assistente = 1
+    Usuario = 0
+
+
 class PerfilRisco(IntEnum):
     """Perfil de risco do investidor para fins de sugestão de carteira."""
 
@@ -51,3 +58,12 @@ class TipoUsuario(IntEnum):
 
     Normal = 0
     Root = 1
+
+
+class TipoProvedorIA(IntEnum):
+    """Provedor de IA escolhido pelo usuário. Generico fala o formato OpenAI em endereço próprio."""
+
+    Anthropic = 0
+    Generico = 3
+    Google = 1
+    OpenAI = 2
