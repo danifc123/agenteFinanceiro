@@ -14,7 +14,7 @@ def _settings(chaves: str | None) -> Settings:
     }
     if chaves is not None:
         campos["ia_chaves_criptografia"] = chaves
-    return Settings(**campos)  # type: ignore[arg-type]
+    return Settings(_env_file=None, **campos)  # type: ignore[arg-type]
 
 
 def test_ia_desabilitada_quando_a_variavel_nao_foi_definida() -> None:

@@ -133,7 +133,7 @@
 .btn-primary {
   padding: 0.6rem 1.4rem;
   background: var(--fc-primary);
-  color: #fff;
+  color: var(--fc-on-primary);
   border: none;
   border-radius: 999px;
   font-size: 0.95rem;

@@ -1,0 +1,50 @@
+<header class="topo">
+  <h1>Mais</h1>
+  <p>{{ auth.usuario()?.nome }} · {{ auth.usuario()?.email }}</p>
+</header>
+
+@for (g of grupos(); track g.titulo) {
+  <section class="grupo" [attr.aria-label]="g.titulo">
+    <h2>{{ g.titulo }}</h2>
+    <ul class="lista">
+      @for (i of g.itens; track i.rota) {
+        <li>
+          <a [routerLink]="i.rota" class="linha">
+            <span class="linha-icone"><app-icon [nome]="i.icone" /></span>
+            <span class="linha-texto">
+              <strong>{{ i.rotulo }}</strong>
+              <small>{{ i.detalhe }}</small>
+            </span>
+            <span class="linha-seta"><app-icon nome="seta" /></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="grupo" aria-label="Preferências">
+  <h2>Preferências</h2>
+  <ul class="lista">
+    <li>
+      <button type="button" class="linha" (click)="toggleTheme()">
+        <span class="linha-icone"><app-icon [nome]="theme.isDark() ? 'sol' : 'lua'" /></span>
+        <span class="linha-texto">
+          <strong>Aparência</strong>
+          <small>{{ theme.isDark() ? 'Escuro. Toque para usar o claro' : 'Claro. Toque para usar o escuro' }}</small>
+        </span>
+      </button>
+    </li>
+  </ul>
+</section>
+
+<section class="grupo sair">
+  <ul class="lista">
+    <li>
+      <button type="button" class="linha perigo" (click)="logout()">
+        <span class="linha-icone"><app-icon nome="sair" /></span>
+        <span class="linha-texto"><strong>Sair</strong></span>
+      </button>
+    </li>
+  </ul>
+</section>

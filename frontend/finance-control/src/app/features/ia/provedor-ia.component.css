@@ -72,7 +72,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.btn-primary { border: none; background: var(--fc-primary); color: #fff; }
+.btn-primary { border: none; background: var(--fc-primary); color: var(--fc-on-primary); }
 .btn-outline { border: 1px solid var(--fc-border); background: var(--fc-bg); color: var(--fc-text); }
 .btn-perigo-outline { border: 1px solid var(--fc-error); background: transparent; color: var(--fc-error); }
 button:disabled { opacity: 0.6; cursor: not-allowed; }

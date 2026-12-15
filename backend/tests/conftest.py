@@ -27,14 +27,17 @@ from sqlalchemy.ext.asyncio import (  # noqa: E402
 )
 
 from app.bootstrap import preparar_banco  # noqa: E402
-from app.config import Settings  # noqa: E402
+from app.config import Settings, get_settings  # noqa: E402
 from app.database import get_session  # noqa: E402
+from app.dependencies import get_limitador_login  # noqa: E402
+from app.ia.limite import LimitadorDeUso  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 
 @pytest.fixture
 def settings() -> Settings:
     return Settings(
+        _env_file=None,  # o teste não depende do .env local
         database_url="sqlite+aiosqlite:///:memory:",
         jwt_audience="FinanceControl",
         jwt_expiration_minutes=60,
@@ -67,7 +70,7 @@ async def engine(banco_modelo: Path, tmp_path: Path) -> AsyncIterator[AsyncEngin
 
 
 @pytest.fixture
-def api(engine: AsyncEngine) -> FastAPI:
+def api(engine: AsyncEngine, settings: Settings) -> FastAPI:
     app = create_app()
     fabrica = async_sessionmaker(engine, expire_on_commit=False)
 
@@ -76,6 +79,11 @@ def api(engine: AsyncEngine) -> FastAPI:
             yield session
 
     app.dependency_overrides[get_session] = sessao_de_teste
+    # Configuração fixa nos testes: um .env local (ex.: com a IA ligada) não pode mudar o resultado.
+    app.dependency_overrides[get_settings] = lambda: settings
+    # Limitador de login novo por teste: o `lru_cache` de produção vazaria contagem entre testes.
+    limitador_login = LimitadorDeUso(maximo=10, janela_segundos=60)
+    app.dependency_overrides[get_limitador_login] = lambda: limitador_login
     return app
 
 
