@@ -64,6 +64,18 @@ class LimiteExcedido(ErroDominio):
         return {"Retry-After": str(self.retry_after_segundos)}
 
 
+class LimiteDePesquisas(ErroDominio):
+    """O usuário usou todas as pesquisas na internet do dia (cada uma gasta a cota da chave)."""
+
+    status_code = 429
+
+    def __init__(self, maximo_por_dia: int) -> None:
+        super().__init__(
+            f"Você atingiu o limite de {maximo_por_dia} pesquisas na internet por dia. "
+            "Pergunte sem a pesquisa ou tente de novo amanhã."
+        )
+
+
 class ChaveRecusada(ErroNegocio):
     """O provedor de IA recusou a chave de API do usuário; ele precisa atualizá-la."""
 

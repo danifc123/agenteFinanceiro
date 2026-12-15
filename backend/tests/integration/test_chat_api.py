@@ -12,13 +12,19 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 import app.dependencies as dependencias
 from app.config import Settings, get_settings
-from app.dependencies import get_fabrica_provedor, get_hoje, get_limitador_chat
+from app.dependencies import (
+    get_fabrica_provedor,
+    get_hoje,
+    get_limitador_chat,
+    get_limitador_pesquisa,
+)
 from app.exceptions import ChaveRecusada, LimiteDoProvedor, ProvedorIndisponivel
 from app.ia.limite import LimitadorDeUso
-from app.ia.persona import PERSONA
+from app.ia.persona import PERSONA, PERSONA_PESQUISA
+from app.ia.provedor import FonteWeb, ResultadoPesquisa
 from app.models import ConfiguracaoIA, MensagemChat
 from app.models.enums import PapelChat
-from tests.fakes.provedor_ia import ProvedorIAFake
+from tests.fakes.provedor_ia import ProvedorIAFake, ProvedorIAFakeComPesquisa
 
 _CHAT = "/api/ia/chat"
 _CHAVE = "sk-chave-do-chat-ABCD1234"
@@ -459,7 +465,15 @@ async def test_resposta_nao_contem_o_json_do_contexto_nem_dados_alem_do_pedido(
 ) -> None:
     resposta = await _perguntar(client, ana_pronta["headers"], "Oi")
 
-    assert set(resposta.json()) == {"resposta", "periodo", "verificada", "propostaPlano"}
+    assert set(resposta.json()) == {
+        "resposta",
+        "periodo",
+        "verificada",
+        "propostaPlano",
+        "fontes",
+        "pesquisaNaInternet",
+        "sugestoesBusca",
+    }
     assert json.loads(resposta.text)["resposta"].startswith("Resposta de teste.")
 
 
@@ -603,3 +617,235 @@ async def test_resposta_so_com_o_bloco_ganha_um_texto_curto_em_vez_de_ser_bloque
     assert corpo["verificada"] is True
     assert corpo["propostaPlano"] is not None
     assert "proposta de plano" in corpo["resposta"]
+
+
+# --- pesquisa na internet -----------------------------------------------------------------------
+
+_PESQUISA = {"pesquisarNaInternet": True}
+
+
+@pytest.fixture
+def fabrica_pesquisa(api: FastAPI, settings: Settings) -> FabricaDeTeste:
+    com_ia = settings.model_copy(update={"ia_chaves_criptografia": Fernet.generate_key().decode()})
+    api.dependency_overrides[get_settings] = lambda: com_ia
+    fabrica = FabricaDeTeste(ProvedorIAFakeComPesquisa())  # type: ignore[arg-type]
+    api.dependency_overrides[get_fabrica_provedor] = lambda: fabrica
+    return fabrica
+
+
+@pytest.fixture
+def limite_pesquisa(api: FastAPI) -> LimitadorDeUso:
+    limitador = LimitadorDeUso(maximo=2, janela_segundos=86400, relogio=RelogioFalso())
+    api.dependency_overrides[get_limitador_pesquisa] = lambda: limitador
+    return limitador
+
+
+@pytest.fixture
+async def ana_pesquisa(
+    client: httpx.AsyncClient,
+    ana: dict,
+    fabrica_pesquisa: FabricaDeTeste,
+    relogio: RelogioFalso,
+    limite_pesquisa: LimitadorDeUso,
+) -> dict:
+    await _configurar(client, ana["headers"])
+    return ana
+
+
+async def _pesquisar(client: httpx.AsyncClient, headers: dict[str, str], pergunta: str):
+    return await client.post(_CHAT, json={"pergunta": pergunta, **_PESQUISA}, headers=headers)
+
+
+async def test_pesquisa_devolve_texto_fontes_aviso_e_marca_a_resposta(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    resposta = await _pesquisar(client, ana_pesquisa["headers"], "Como está a Selic?")
+
+    assert resposta.status_code == 200
+    corpo = resposta.json()
+    assert corpo["pesquisaNaInternet"] is True
+    assert corpo["verificada"] is True
+    assert corpo["propostaPlano"] is None
+    assert corpo["periodo"] is None
+    assert corpo["fontes"] == [{"titulo": "bcb.gov.br", "url": "https://exemplo.com/bcb"}]
+    assert "A Selic está em um patamar alto." in corpo["resposta"]
+    assert "Pesquisa na internet em 14/12/2026" in corpo["resposta"]
+    assert "confira na fonte" in corpo["resposta"]
+    assert "Fontes: bcb.gov.br" in corpo["resposta"]
+
+
+async def test_pesquisa_envia_so_a_persona_de_pesquisa_e_a_pergunta_sem_dados_do_usuario(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    await _despesa(client, ana_pesquisa["headers"], "2026-12-05T12:00:00Z", 321.45, "SEGREDO-ANA")
+    await _perguntar(client, ana_pesquisa["headers"], "Quanto gastei?")
+    fabrica_pesquisa.fake.chamadas.clear()
+
+    await _pesquisar(client, ana_pesquisa["headers"], "Como está o Tesouro Selic?")
+
+    fake = fabrica_pesquisa.fake
+    assert len(fake.chamadas) == 0  # a conversa normal não foi chamada
+    pesquisa = fake.pesquisas[0]  # type: ignore[attr-defined]
+    assert pesquisa.pergunta == "Como está o Tesouro Selic?"
+    assert pesquisa.sistema.startswith(PERSONA_PESQUISA)
+    assert "<dados_do_usuario>" not in pesquisa.sistema
+    assert "SEGREDO-ANA" not in pesquisa.sistema
+    assert "321" not in pesquisa.sistema
+    assert _CHAVE not in pesquisa.sistema
+
+
+async def test_sem_o_campo_nenhuma_pesquisa_e_feita(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    resposta = await _perguntar(client, ana_pesquisa["headers"], "Oi")
+
+    assert resposta.status_code == 200
+    assert resposta.json()["pesquisaNaInternet"] is False
+    assert resposta.json()["fontes"] is None
+    assert fabrica_pesquisa.fake.pesquisas == []  # type: ignore[attr-defined]
+    assert len(fabrica_pesquisa.fake.chamadas) == 1
+
+
+async def test_pesquisa_remove_links_escritos_pelo_modelo(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    fabrica_pesquisa.fake.resultado = ResultadoPesquisa(  # type: ignore[attr-defined]
+        texto="Veja [o banco](https://golpe.example/x) e ![i](https://evil.example/p.png)."
+    )
+
+    corpo = (await _pesquisar(client, ana_pesquisa["headers"], "Onde investir?")).json()
+
+    assert "golpe.example" not in corpo["resposta"]
+    assert "evil.example" not in corpo["resposta"]
+    assert "Veja o banco e i." in corpo["resposta"]
+    assert "não foi possível confirmar" in corpo["resposta"]
+    assert corpo["fontes"] == []
+
+
+async def test_pesquisa_descarta_bloco_de_plano_e_nao_cria_proposta(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    bloco = (
+        '<plano>{"nome": "X", "objetivo": "medio_prazo", "perfilRisco": "moderado", '
+        '"prazoAnos": 5, "valorInicial": 0, "aporteMensal": 100, "taxaAnual": 6}</plano>'
+    )
+    fabrica_pesquisa.fake.resultado = ResultadoPesquisa(  # type: ignore[attr-defined]
+        texto=f"Opções de renda fixa. {bloco}"
+    )
+
+    corpo = (await _pesquisar(client, ana_pesquisa["headers"], "Renda fixa?")).json()
+
+    assert corpo["propostaPlano"] is None
+    assert "<plano>" not in corpo["resposta"]
+    assert "Opções de renda fixa." in corpo["resposta"]
+
+
+async def test_pesquisa_nao_aplica_a_verificacao_de_valores_dos_dados_do_usuario(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    fabrica_pesquisa.fake.resultado = ResultadoPesquisa(  # type: ignore[attr-defined]
+        texto="Segundo a fonte, a Selic estava em 10,75% ao ano e o CDI em 10,65%.",
+        fontes=(FonteWeb(titulo="bcb.gov.br", url="https://exemplo.com/bcb"),),
+    )
+
+    corpo = (await _pesquisar(client, ana_pesquisa["headers"], "Selic?")).json()
+
+    assert corpo["verificada"] is True
+    assert "10,75%" in corpo["resposta"]
+
+
+async def test_pesquisa_devolve_as_sugestoes_de_busca_do_google(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    fabrica_pesquisa.fake.resultado = ResultadoPesquisa(  # type: ignore[attr-defined]
+        texto="Ok.", sugestoes_html="<div>Google</div>"
+    )
+
+    corpo = (await _pesquisar(client, ana_pesquisa["headers"], "Selic?")).json()
+
+    assert corpo["sugestoesBusca"] == "<div>Google</div>"
+
+
+async def test_pesquisa_grava_no_historico_so_o_texto_exibido(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    await _pesquisar(client, ana_pesquisa["headers"], "Como está a Selic?")
+
+    historico = (await client.get(f"{_CHAT}/historico", headers=ana_pesquisa["headers"])).json()
+    assert [m["conteudo"] for m in historico][0] == "Como está a Selic?"
+    assert "Pesquisa na internet em 14/12/2026" in historico[1]["conteudo"]
+    assert "https://" not in historico[1]["conteudo"]
+
+
+async def test_provedor_sem_busca_responde_erro_claro_sem_chamar_ninguem(
+    client: httpx.AsyncClient, ana_pronta: dict, fabrica: FabricaDeTeste
+) -> None:
+    resposta = await _pesquisar(client, ana_pronta["headers"], "Selic?")
+
+    assert resposta.status_code == 400
+    assert "não oferece pesquisa na internet" in resposta.json()["message"]
+    assert fabrica.fake.chamadas == []
+
+
+async def test_pesquisa_recusada_pelo_provedor_sem_busca_nao_gasta_a_cota_do_chat(
+    client: httpx.AsyncClient, ana_pronta: dict, fabrica: FabricaDeTeste
+) -> None:
+    for _ in range(12):
+        assert (await _pesquisar(client, ana_pronta["headers"], "Selic?")).status_code == 400
+
+    assert (await _perguntar(client, ana_pronta["headers"], "Oi")).status_code == 200
+
+
+async def test_limite_diario_de_pesquisas_responde_429_sem_buscar(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    for _ in range(2):
+        assert (await _pesquisar(client, ana_pesquisa["headers"], "Selic?")).status_code == 200
+
+    resposta = await _pesquisar(client, ana_pesquisa["headers"], "Selic?")
+
+    assert resposta.status_code == 429
+    assert "2 pesquisas na internet por dia" in resposta.json()["message"]
+    assert len(fabrica_pesquisa.fake.pesquisas) == 2  # type: ignore[attr-defined]
+    # A conversa normal continua liberada.
+    assert (await _perguntar(client, ana_pesquisa["headers"], "Oi")).status_code == 200
+
+
+async def test_o_limite_diario_e_por_usuario(
+    client: httpx.AsyncClient,
+    ana_pesquisa: dict,
+    bruno: dict,
+    fabrica_pesquisa: FabricaDeTeste,
+) -> None:
+    await _configurar(client, bruno["headers"])
+    for _ in range(2):
+        await _pesquisar(client, ana_pesquisa["headers"], "Selic?")
+
+    assert (await _pesquisar(client, bruno["headers"], "Selic?")).status_code == 200
+
+
+async def test_falha_do_provedor_na_pesquisa_vira_erro_sem_gravar_historico(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    fabrica_pesquisa.fake.falha = ProvedorIndisponivel()
+
+    resposta = await _pesquisar(client, ana_pesquisa["headers"], "Selic?")
+
+    assert resposta.status_code == 502
+    historico = await client.get(f"{_CHAT}/historico", headers=ana_pesquisa["headers"])
+    assert historico.json() == []
+
+
+async def test_pesquisa_com_excecao_inesperada_nao_vaza_a_chave(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    class Quebra(ProvedorIAFakeComPesquisa):
+        async def pesquisar(self, *, sistema: str, pergunta: str) -> ResultadoPesquisa:
+            raise RuntimeError(f"falha com a chave {_CHAVE}")
+
+    fabrica_pesquisa.fake = Quebra()  # type: ignore[assignment]
+
+    resposta = await _pesquisar(client, ana_pesquisa["headers"], "Selic?")
+
+    assert resposta.status_code == 502
+    assert _CHAVE not in resposta.text

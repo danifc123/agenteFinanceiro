@@ -644,4 +644,199 @@ describe('ChatComponent', () => {
       });
     });
   });
+
+  describe('pesquisa na internet', () => {
+    const chave = (): HTMLButtonElement =>
+      el().querySelector('button.chave-pesquisa') as HTMLButtonElement;
+    const fontes = (): HTMLAnchorElement[] =>
+      Array.from(el().querySelectorAll<HTMLAnchorElement>('.fontes a'));
+    const quadro = (): HTMLIFrameElement | null =>
+      el().querySelector<HTMLIFrameElement>('iframe.sugestoes-google');
+
+    function respostaDePesquisa(
+      fontesDaResposta: { titulo: string; url: string }[],
+      sugestoesBusca: string | null = null
+    ) {
+      return {
+        ...resposta('A Selic está alta.\n\n---\n\n*Pesquisa na internet em 14/12/2026.*'),
+        periodo: null,
+        pesquisaNaInternet: true,
+        fontes: fontesDaResposta,
+        sugestoesBusca,
+      };
+    }
+
+    it('a chave começa desligada, tem nome acessível e explica o que é enviado', () => {
+      montar();
+      carregar();
+
+      expect(chave().getAttribute('aria-pressed')).toBe('false');
+      expect(chave().textContent).toContain('Pesquisar na internet');
+      expect(texto()).not.toContain('não são enviados');
+
+      chave().click();
+      fixture.detectChanges();
+
+      expect(chave().getAttribute('aria-pressed')).toBe('true');
+      expect(texto()).toContain('Envia só a sua pergunta');
+      expect(texto()).toContain('seus dados financeiros não são enviados');
+    });
+
+    it('com a chave ligada o pedido leva pesquisarNaInternet e a chave desliga ao enviar', () => {
+      montar();
+      carregar();
+      chave().click();
+      fixture.detectChanges();
+
+      perguntar('Como está a Selic?');
+
+      const req = http.expectOne(`${BASE}/chat`);
+      expect(req.request.body).toEqual({ pergunta: 'Como está a Selic?', pesquisarNaInternet: true });
+      expect(chave().getAttribute('aria-pressed')).toBe('false');
+      req.flush(respostaDePesquisa([]));
+    });
+
+    it('sem a chave o pedido não leva o campo', () => {
+      montar();
+      carregar();
+
+      perguntar('Oi');
+
+      const req = http.expectOne(`${BASE}/chat`);
+      expect(req.request.body).toEqual({ pergunta: 'Oi' });
+      req.flush(resposta('Olá'));
+    });
+
+    it('enquanto pesquisa o balão diz que está pesquisando na internet', () => {
+      montar();
+      carregar();
+      chave().click();
+      fixture.detectChanges();
+
+      perguntar('Como está a Selic?');
+
+      expect(el().querySelector('.carregando')?.textContent).toContain('Pesquisando na internet');
+      http.expectOne(`${BASE}/chat`).flush(respostaDePesquisa([]));
+    });
+
+    it('mostra as fontes como links que abrem em nova aba sem expor a página', () => {
+      montar();
+      carregar();
+      perguntar('Selic?');
+
+      http.expectOne(`${BASE}/chat`).flush(
+        respostaDePesquisa([
+          { titulo: 'bcb.gov.br', url: 'https://exemplo.com/a' },
+          { titulo: 'tesourodireto.com.br', url: 'https://exemplo.com/b' },
+        ])
+      );
+      fixture.detectChanges();
+
+      expect(fontes().map((a) => a.textContent?.trim())).toEqual(['bcb.gov.br', 'tesourodireto.com.br']);
+      expect(fontes()[0].getAttribute('href')).toBe('https://exemplo.com/a');
+      expect(fontes()[0].getAttribute('target')).toBe('_blank');
+      expect(fontes()[0].getAttribute('rel')).toBe('noopener noreferrer nofollow');
+    });
+
+    it('não cria link para endereço que não é http ou https', () => {
+      montar();
+      carregar();
+      perguntar('Selic?');
+
+      http.expectOne(`${BASE}/chat`).flush(
+        respostaDePesquisa([
+          { titulo: 'ruim', url: 'javascript:alert(1)' },
+          { titulo: 'bom', url: 'https://exemplo.com/ok' },
+        ])
+      );
+      fixture.detectChanges();
+
+      expect(fontes().map((a) => a.textContent?.trim())).toEqual(['bom']);
+    });
+
+    it('exibe as sugestões de busca do Google num quadro isolado', () => {
+      montar();
+      carregar();
+      perguntar('Selic?');
+
+      http.expectOne(`${BASE}/chat`).flush(
+        respostaDePesquisa([], '<style>.x{color:red}</style><div class="x">Google</div>')
+      );
+      fixture.detectChanges();
+
+      const sandbox = quadro()?.getAttribute('sandbox') ?? '';
+      expect(quadro()?.getAttribute('title')).toBe('Sugestões de busca do Google');
+      expect(sandbox).not.toContain('allow-scripts');
+      expect(sandbox).not.toContain('allow-same-origin');
+      expect(quadro()?.getAttribute('srcdoc')).toContain('<div class="x">Google</div>');
+      expect(el().querySelector('.mensagem style')).toBeNull();
+    });
+
+    it('sem sugestões não cria o quadro', () => {
+      montar();
+      carregar();
+      perguntar('Selic?');
+
+      http.expectOne(`${BASE}/chat`).flush(respostaDePesquisa([{ titulo: 'a', url: 'https://x.example' }]));
+      fixture.detectChanges();
+
+      expect(quadro()).toBeNull();
+    });
+
+    it('uma pergunta normal depois tira as fontes e o quadro da pesquisa anterior', () => {
+      montar();
+      carregar();
+      perguntar('Selic?');
+      http.expectOne(`${BASE}/chat`).flush(
+        respostaDePesquisa([{ titulo: 'a', url: 'https://x.example' }], '<div>G</div>')
+      );
+      fixture.detectChanges();
+
+      perguntar('Oi');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Olá'));
+      fixture.detectChanges();
+
+      expect(fontes()).toHaveLength(0);
+      expect(quadro()).toBeNull();
+    });
+
+    it('a resposta de pesquisa aparece formatada, sem link clicável vindo do texto', () => {
+      montar();
+      carregar();
+      perguntar('Selic?');
+
+      http.expectOne(`${BASE}/chat`).flush(respostaDePesquisa([]));
+      fixture.detectChanges();
+
+      expect(el().querySelector('.mensagem hr')).not.toBeNull();
+      expect(el().querySelector('.mensagem em')?.textContent).toContain('Pesquisa na internet');
+    });
+
+    it('com erro da pesquisa mostra a mensagem do servidor e a chave volta a ficar desligada', () => {
+      montar();
+      carregar();
+      chave().click();
+      fixture.detectChanges();
+      perguntar('Selic?');
+
+      http
+        .expectOne(`${BASE}/chat`)
+        .flush(
+          { message: 'O seu provedor de IA não oferece pesquisa na internet.' },
+          { status: 400, statusText: 'x' }
+        );
+      fixture.detectChanges();
+
+      expect(texto()).toContain('não oferece pesquisa na internet');
+      expect(caixa().value).toBe('Selic?');
+      expect(chave().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('sem provedor cadastrado a chave fica desabilitada', () => {
+      montar();
+      carregar([], { status: 404, corpo: { message: 'Nenhuma configuração de IA cadastrada.' } });
+
+      expect(chave().disabled).toBe(true);
+    });
+  });
 });

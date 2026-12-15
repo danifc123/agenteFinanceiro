@@ -274,3 +274,157 @@ def test_fabrica_devolve_o_adaptador_google_para_a_configuracao_google() -> None
     configuracao = ConfiguracaoIA(provedor=TipoProvedorIA.Google, modelo="m")
 
     assert isinstance(criar_provedor(configuracao, _CHAVE), ProvedorGoogle)
+
+
+# --- pesquisa na internet (Grounding with Google Search) ---------------------------------------
+
+
+def _resposta_com_fontes(texto: str = "Selic em 10,75%.", **metadados: object) -> httpx.Response:
+    candidata = {
+        "content": {"role": "model", "parts": [{"text": texto}]},
+        "groundingMetadata": metadados,
+    }
+    return httpx.Response(200, json={"candidates": [candidata]})
+
+
+def _chunk(uri: str, titulo: str | None) -> dict[str, object]:
+    web: dict[str, object] = {"uri": uri}
+    if titulo is not None:
+        web["title"] = titulo
+    return {"web": web}
+
+
+async def test_pesquisa_liga_a_ferramenta_e_envia_so_a_pergunta_atual() -> None:
+    recebidas: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        recebidas.append(request)
+        return _resposta_com_fontes()
+
+    await _provedor(handler).pesquisar(sistema="Persona de pesquisa.", pergunta="Qual a Selic?")
+
+    corpo = json.loads(recebidas[0].content)
+    assert corpo["tools"] == [{"google_search": {}}]
+    assert corpo["systemInstruction"] == {"parts": [{"text": "Persona de pesquisa."}]}
+    assert corpo["contents"] == [{"role": "user", "parts": [{"text": "Qual a Selic?"}]}]
+    assert recebidas[0].headers["x-goog-api-key"] == _CHAVE
+    assert _CHAVE not in str(recebidas[0].url)
+
+
+async def test_a_conversa_normal_nao_liga_a_ferramenta_de_busca() -> None:
+    recebidas: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        recebidas.append(request)
+        return _resposta_ok("ok")
+
+    await _provedor(handler).completar(sistema="s", mensagens=_MENSAGENS)
+
+    assert "tools" not in json.loads(recebidas[0].content)
+
+
+async def test_pesquisa_devolve_texto_e_fontes_sem_repetir_enderecos() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _resposta_com_fontes(
+            groundingChunks=[
+                _chunk("https://vertexaisearch.cloud.google.com/a", "bcb.gov.br"),
+                _chunk("https://vertexaisearch.cloud.google.com/b", "tesourodireto.com.br"),
+                _chunk("https://vertexaisearch.cloud.google.com/a", "bcb.gov.br"),
+            ],
+        )
+
+    resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="Selic?")
+
+    assert resultado.texto == "Selic em 10,75%."
+    assert [(f.titulo, f.url) for f in resultado.fontes] == [
+        ("bcb.gov.br", "https://vertexaisearch.cloud.google.com/a"),
+        ("tesourodireto.com.br", "https://vertexaisearch.cloud.google.com/b"),
+    ]
+
+
+async def test_pesquisa_ignora_fonte_que_nao_e_http_ou_https() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _resposta_com_fontes(
+            groundingChunks=[
+                _chunk("javascript:alert(1)", "ruim"),
+                _chunk("file:///etc/passwd", "ruim"),
+                _chunk("https://ok.example/p", "bom"),
+                {"web": {"title": "sem endereço"}},
+                {"retrievedContext": {"uri": "https://outro.example"}},
+                "lixo",
+            ],
+        )
+
+    resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+    assert [f.url for f in resultado.fontes] == ["https://ok.example/p"]
+
+
+async def test_pesquisa_sem_titulo_usa_o_dominio_e_limita_a_quantidade() -> None:
+    chunks = [_chunk(f"https://site{i}.example/p", None) for i in range(15)]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _resposta_com_fontes(groundingChunks=chunks)
+
+    resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+    assert len(resultado.fontes) == 10
+    assert resultado.fontes[0].titulo == "site0.example"
+
+
+async def test_pesquisa_sem_metadados_devolve_texto_sem_fontes() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _resposta_ok("Resposta sem busca.")
+
+    resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+    assert resultado.texto == "Resposta sem busca."
+    assert resultado.fontes == ()
+    assert resultado.sugestoes_html is None
+
+
+async def test_pesquisa_guarda_as_sugestoes_de_busca_do_google() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _resposta_com_fontes(searchEntryPoint={"renderedContent": "<div>Google</div>"})
+
+    resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+    assert resultado.sugestoes_html == "<div>Google</div>"
+
+
+async def test_pesquisa_descarta_sugestoes_enormes_ou_que_nao_sao_texto() -> None:
+    for valor in ("x" * 60_000, 123, None, ["a"]):
+
+        def handler(request: httpx.Request, valor: object = valor) -> httpx.Response:
+            return _resposta_com_fontes(searchEntryPoint={"renderedContent": valor})
+
+        resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+        assert resultado.sugestoes_html is None
+
+
+async def test_pesquisa_com_metadados_malformados_nao_quebra() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return _resposta_com_fontes(groundingChunks="não é lista", searchEntryPoint="não é objeto")
+
+    resultado = await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+    assert resultado.fontes == ()
+    assert resultado.sugestoes_html is None
+
+
+async def test_pesquisa_sem_texto_e_falha_do_provedor() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": []}}]})
+
+    with pytest.raises(ProvedorIndisponivel):
+        await _provedor(handler).pesquisar(sistema="s", pergunta="x")
+
+
+async def test_pesquisa_com_chave_recusada_levanta_o_erro_de_dominio() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        corpo = {"error": {"details": [{"reason": "API_KEY_INVALID"}]}}
+        return httpx.Response(400, json=corpo)
+
+    with pytest.raises(ChaveRecusada):
+        await _provedor(handler).pesquisar(sistema="s", pergunta="x")

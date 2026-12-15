@@ -9,13 +9,14 @@ não cair em log de URL), `contents` com papéis `user`/`model`, `systemInstruct
 import re
 from collections.abc import Sequence
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
 from app.exceptions import ChaveRecusada, ErroNegocio, ProvedorIndisponivel
 from app.ia.cliente_seguro import ClienteSeguro
 from app.ia.erros_http import verificar_resposta
-from app.ia.provedor import MensagemIA
+from app.ia.provedor import FonteWeb, MensagemIA, ResultadoPesquisa
 
 URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 _PREFIXO_MODELO = "models/"
@@ -25,9 +26,16 @@ _MODELO_VALIDO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _MOTIVO_CHAVE_INVALIDA = "API_KEY_INVALID"
 _PAPEL_DA_API = {"user": "user", "assistant": "model"}
 _MAX_TOKENS_RESPOSTA = 1024
+_MAX_TOKENS_PESQUISA = 2048
 _MAX_TOKENS_TESTE = 16
 _PRAZO_RESPOSTA_SEGUNDOS = 60
 _PRAZO_TESTE_SEGUNDOS = 10
+_FERRAMENTA_DE_BUSCA = [{"google_search": {}}]
+_MAXIMO_DE_FONTES = 10
+_TAMANHO_MAXIMO_TITULO = 120
+_TAMANHO_MAXIMO_URL = 2048
+_TAMANHO_MAXIMO_SUGESTOES = 50_000
+_URL_WEB = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 _MENSAGEM_MODELO_INVALIDO = (
     "Nome de modelo inválido para o Google: use só letras, números, ponto, hífen e sublinhado "
     "(por exemplo, o nome exibido pelo provedor, sem barras)."
@@ -57,6 +65,26 @@ class ProvedorGoogle:
         )
         return _extrair_texto(resposta)
 
+    async def pesquisar(self, *, sistema: str, pergunta: str) -> ResultadoPesquisa:
+        """Responde a pergunta com a busca do Google ligada (Grounding with Google Search).
+
+        Só a pergunta atual vai ao provedor: nada de histórico nem de dados do usuário.
+        """
+        resposta = await self._enviar(
+            sistema,
+            [MensagemIA(papel="user", conteudo=pergunta)],
+            _MAX_TOKENS_PESQUISA,
+            _PRAZO_RESPOSTA_SEGUNDOS,
+            ferramentas=_FERRAMENTA_DE_BUSCA,
+        )
+        texto = _extrair_texto(resposta)
+        metadados = _metadados_de_busca(resposta)
+        return ResultadoPesquisa(
+            texto=texto,
+            fontes=_extrair_fontes(metadados),
+            sugestoes_html=_extrair_sugestoes(metadados),
+        )
+
     async def testar(self) -> None:
         """Chamada mínima só para saber se a chave é aceita.
 
@@ -76,6 +104,7 @@ class ProvedorGoogle:
         mensagens: Sequence[MensagemIA],
         max_tokens: int,
         prazo_segundos: float,
+        ferramentas: list[dict[str, Any]] | None = None,
     ) -> httpx.Response:
         if not nome_de_modelo_valido(self._modelo):
             raise ErroNegocio(_MENSAGEM_MODELO_INVALIDO)
@@ -86,6 +115,8 @@ class ProvedorGoogle:
             ],
             "generationConfig": {"maxOutputTokens": max_tokens},
         }
+        if ferramentas:
+            corpo["tools"] = ferramentas
         resposta = await self._cliente.post_json(
             f"{URL_BASE}/{normalizar_modelo(self._modelo)}:generateContent",
             headers={"x-goog-api-key": self._chave},
@@ -137,3 +168,50 @@ def _extrair_texto(resposta: httpx.Response) -> str:
     if not textos:
         raise ProvedorIndisponivel
     return "".join(textos)
+
+
+def _metadados_de_busca(resposta: httpx.Response) -> dict[str, Any]:
+    """`groundingMetadata` da primeira candidata; vazio se não vier ou vier malformado."""
+    try:
+        corpo = resposta.json()
+        candidata = corpo["candidates"][0]
+        metadados = candidata.get("groundingMetadata")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return {}
+    return metadados if isinstance(metadados, dict) else {}
+
+
+def _extrair_fontes(metadados: dict[str, Any]) -> tuple[FonteWeb, ...]:
+    """Fontes web, sem repetir endereço, só http/https e no máximo `_MAXIMO_DE_FONTES`."""
+    blocos = metadados.get("groundingChunks")
+    if not isinstance(blocos, list):
+        return ()
+    fontes: list[FonteWeb] = []
+    vistos: set[str] = set()
+    for bloco in blocos:
+        web = bloco.get("web") if isinstance(bloco, dict) else None
+        url = web.get("uri") if isinstance(web, dict) else None
+        if (
+            not isinstance(url, str)
+            or len(url) > _TAMANHO_MAXIMO_URL
+            or _URL_WEB.fullmatch(url) is None
+            or url in vistos
+        ):
+            continue
+        vistos.add(url)
+        titulo = web.get("title") if isinstance(web, dict) else None
+        if not isinstance(titulo, str) or not titulo.strip():
+            titulo = urlparse(url).hostname or url
+        fontes.append(FonteWeb(titulo=titulo.strip()[:_TAMANHO_MAXIMO_TITULO], url=url))
+        if len(fontes) == _MAXIMO_DE_FONTES:
+            break
+    return tuple(fontes)
+
+
+def _extrair_sugestoes(metadados: dict[str, Any]) -> str | None:
+    """HTML das sugestões de busca, se vier como texto de tamanho razoável."""
+    entrada = metadados.get("searchEntryPoint")
+    html = entrada.get("renderedContent") if isinstance(entrada, dict) else None
+    if isinstance(html, str) and 0 < len(html) <= _TAMANHO_MAXIMO_SUGESTOES:
+        return html
+    return None

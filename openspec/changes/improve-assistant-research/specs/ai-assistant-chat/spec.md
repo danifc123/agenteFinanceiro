@@ -16,11 +16,11 @@ A persona SHALL orientar o assistente a ensinar quem é leigo: perguntar o níve
 ## ADDED Requirements
 
 ### Requirement: Pesquisa na internet sob demanda
-O pedido do chat SHALL aceitar `pesquisarNaInternet` (padrão falso). Com o valor verdadeiro e um provedor com busca nativa, o servidor SHALL consultar a internet pela ferramenta do provedor e devolver `fontes` (título e endereço http/https) e o horário da pesquisa. Sem o valor, nenhuma busca SHALL ser feita.
+O pedido do chat SHALL aceitar `pesquisarNaInternet` (padrão falso). Com o valor verdadeiro e um provedor com busca nativa, o servidor SHALL consultar a internet pela ferramenta do provedor e devolver `fontes` (título e endereço http/https) e a data da pesquisa no texto. Sem o valor, nenhuma busca SHALL ser feita.
 
 #### Scenario: Pesquisa ligada
 - **WHEN** o usuário envia uma pergunta com a pesquisa ligada
-- **THEN** a resposta traz as fontes e o horário, e o histórico marca a mensagem como pesquisa
+- **THEN** a resposta traz as fontes, e o texto, que fica no histórico, traz a data e o aviso de pesquisa
 
 #### Scenario: Pesquisa desligada
 - **WHEN** o usuário envia uma pergunta sem ligar a pesquisa
@@ -39,11 +39,11 @@ No modo pesquisa o servidor SHALL NOT enviar dados financeiros, meta, planos nem
 - **THEN** o bloco de sistema não contém `<dados_do_usuario>` e a lista de mensagens tem só a pergunta atual
 
 ### Requirement: Resposta de pesquisa identificada e sem links do modelo
-A resposta de pesquisa SHALL levar o aviso "Informações da internet, podem estar desatualizadas ou incorretas; confira na fonte", a data e a lista de fontes. Links escritos pelo modelo no texto SHALL ser exibidos como texto, e somente as fontes devolvidas pelo servidor SHALL ser links. Sem fontes devolvidas, a resposta SHALL avisar que não foi possível confirmar.
+A resposta de pesquisa SHALL levar o aviso "Informações da internet, podem estar desatualizadas ou incorretas; confira na fonte", a data e a lista de fontes. Links escritos pelo modelo SHALL ser removidos do texto no servidor (fica o texto do link), e somente as fontes devolvidas pelo provedor SHALL ser links. Sem fontes devolvidas, a resposta SHALL avisar que não foi possível confirmar.
 
 #### Scenario: Link no texto
 - **WHEN** o modelo escreve `[clique](https://exemplo.com)` na resposta de pesquisa
-- **THEN** a tela mostra "clique" sem link
+- **THEN** a resposta traz "clique" sem link nem endereço
 
 #### Scenario: Sem fontes
 - **WHEN** o provedor não devolve fontes

@@ -38,6 +38,8 @@ from app.services.usuario import UsuarioService
 _esquema_bearer = HTTPBearer(auto_error=False)
 _TESTES_DE_CHAVE_POR_MINUTO = 5
 _PERGUNTAS_POR_MINUTO = 10
+_PESQUISAS_POR_DIA = 20
+_SEGUNDOS_POR_DIA = 24 * 60 * 60
 _TENTATIVAS_DE_EXCLUSAO_POR_MINUTO = 5
 _TENTATIVAS_DE_LOGIN_POR_MINUTO = 10
 
@@ -115,6 +117,12 @@ def get_limitador_chat() -> LimitadorDeUso:
 
 
 @lru_cache
+def get_limitador_pesquisa() -> LimitadorDeUso:
+    """Limitador único do processo: 20 pesquisas na internet por usuário por dia."""
+    return LimitadorDeUso(maximo=_PESQUISAS_POR_DIA, janela_segundos=_SEGUNDOS_POR_DIA)
+
+
+@lru_cache
 def get_limitador_exclusao() -> LimitadorDeUso:
     """Limitador único do processo: 5 confirmações de senha de exclusão por usuário por minuto."""
     return LimitadorDeUso(maximo=_TENTATIVAS_DE_EXCLUSAO_POR_MINUTO, janela_segundos=60)
@@ -144,6 +152,7 @@ def get_assistente_service(  # noqa: PLR0913 - composição de dependências do 
     settings: SettingsDep,
     fabrica: Annotated[FabricaDeProvedor, Depends(get_fabrica_provedor)],
     limitador: Annotated[LimitadorDeUso, Depends(get_limitador_chat)],
+    limitador_pesquisa: Annotated[LimitadorDeUso, Depends(get_limitador_pesquisa)],
     hoje: Annotated[date, Depends(get_hoje)],
 ) -> AssistenteService:
     if not settings.ia_habilitada:
@@ -164,6 +173,7 @@ def get_assistente_service(  # noqa: PLR0913 - composição de dependências do 
         MensagemChatRepository(session),
         hoje,
         prazo_segundos=PRAZO_CHAT_SEGUNDOS,
+        limitador_pesquisa=limitador_pesquisa,
     )
 
 

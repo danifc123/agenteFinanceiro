@@ -1,9 +1,11 @@
-# Tasks (aguardando aprovação da spec)
+# Tasks
 
-- [ ] 1. Persona educativa (testes de regras do texto em `test_ia_persona.py`).
-- [ ] 2. Contrato do provedor: resultado com `texto` e `fontes`; `pesquisa_web` no adaptador Google; erro claro nos demais.
-- [ ] 3. Persona de pesquisa e montagem sem dados do usuário e sem histórico.
-- [ ] 4. Serviço: modo pesquisa, descarte de bloco de plano, aviso, fontes, teto diário.
-- [ ] 5. Rota e schemas (`pesquisarNaInternet`, `fontes`).
-- [ ] 6. Frontend: chave, selo, fontes, links do modelo como texto (`app-markdown` com `permitirLinks`).
-- [ ] 7. Conferir termos do Google sobre sugestões de busca e testar com a chave real.
+> Backend: `cd backend; .\.venv\Scripts\python.exe -m pytest`. Frontend: `cd frontend\finance-control; npx ng test --watch=false`.
+
+- [x] 1. Persona educativa (testes de regras do texto em `test_ia_persona.py`).
+- [x] 2. Contrato `ProvedorComPesquisa` (`pesquisar`) com texto, fontes e sugestões; busca no adaptador Google; os demais provedores não têm o método e o serviço responde erro claro.
+- [x] 3. Persona de pesquisa e montagem sem dados do usuário e sem histórico.
+- [x] 4. Serviço: modo pesquisa, descarte de bloco de plano, links removidos, aviso, fontes, teto diário.
+- [x] 5. Rota e schemas (`pesquisarNaInternet`, `fontes`, `pesquisaNaInternet`, `sugestoesBusca`; `periodo` nulo na pesquisa).
+- [x] 6. Frontend: chave, balão "Pesquisando na internet", fontes e quadro de sugestões isolado (sandbox).
+- [ ] 7. Testar com a chave real do Gemini e conferir os termos do Google sobre as sugestões de busca (feito pelo usuário após o deploy).

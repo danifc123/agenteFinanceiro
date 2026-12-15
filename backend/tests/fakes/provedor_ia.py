@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from app.exceptions import ErroDominio
-from app.ia.provedor import MensagemIA
+from app.ia.provedor import FonteWeb, MensagemIA, ResultadoPesquisa
 
 
 @dataclass(frozen=True)
@@ -37,3 +37,28 @@ class ProvedorIAFake:
         self.testes += 1
         if self.falha is not None:
             raise self.falha
+
+
+@dataclass
+class PesquisaRegistrada:
+    sistema: str
+    pergunta: str
+
+
+@dataclass
+class ProvedorIAFakeComPesquisa(ProvedorIAFake):
+    """Provedor com busca nativa: devolve `resultado` e guarda cada pesquisa recebida."""
+
+    resultado: ResultadoPesquisa = field(
+        default_factory=lambda: ResultadoPesquisa(
+            texto="A Selic está em um patamar alto.",
+            fontes=(FonteWeb(titulo="bcb.gov.br", url="https://exemplo.com/bcb"),),
+        )
+    )
+    pesquisas: list[PesquisaRegistrada] = field(default_factory=list)
+
+    async def pesquisar(self, *, sistema: str, pergunta: str) -> ResultadoPesquisa:
+        self.pesquisas.append(PesquisaRegistrada(sistema=sistema, pergunta=pergunta))
+        if self.falha is not None:
+            raise self.falha
+        return self.resultado

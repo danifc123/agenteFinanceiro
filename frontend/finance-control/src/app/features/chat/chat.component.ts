@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -8,7 +9,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
 import { MarkdownComponent } from '../../shared/markdown/markdown.component';
 import { InvestimentoService } from '../investimentos/investimento.service';
 import { ProvedorIAService } from '../ia/provedor-ia.service';
-import { ChatService, MensagemChat, PapelChat, PropostaPlano } from './chat.service';
+import { ChatService, FonteWeb, MensagemChat, PapelChat, PropostaPlano } from './chat.service';
 
 /** Texto literal exigido pela spec ai-assistant-chat (Aviso de que a IA pode errar). */
 export const AVISO_IA =
@@ -44,6 +45,14 @@ export const SUGESTOES = [
 ];
 const MSG_TAMANHO = `A pergunta pode ter no máximo ${TAMANHO_MAXIMO_PERGUNTA} caracteres.`;
 
+/** Fontes e quadro de sugestões da última pesquisa (só da resposta que acabou de chegar). */
+interface PesquisaAtual {
+  fontes: FonteWeb[];
+  sugestoes: SafeHtml | null;
+}
+
+const ENDERECO_WEB = /^https?:\/\//i;
+
 type EstadoIA = 'verificando' | 'pronto' | 'sem-provedor' | 'indisponivel';
 
 @Component({
@@ -58,6 +67,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   private chat = inject(ChatService);
   private provedor = inject(ProvedorIAService);
   private investimentos = inject(InvestimentoService);
+  private sanitizer = inject(DomSanitizer);
   private lista = viewChild<ElementRef<HTMLElement>>('lista');
   private caixa = viewChild<ElementRef<HTMLTextAreaElement>>('caixa');
   private temporizadorEspera: ReturnType<typeof setTimeout> | null = null;
@@ -74,6 +84,9 @@ export class ChatComponent implements OnInit, OnDestroy {
   readonly mensagens = signal<MensagemChat[]>([]);
   readonly pendente = signal<string | null>(null);
   readonly demorando = signal(false);
+  readonly pesquisar = signal(false);
+  readonly pesquisando = signal(false);
+  readonly pesquisaAtual = signal<PesquisaAtual | null>(null);
   readonly erroEnvio = signal('');
   readonly naoVerificada = signal(false);
   readonly confirmandoApagar = signal(false);
@@ -151,13 +164,16 @@ export class ChatComponent implements OnInit, OnDestroy {
       this.erroEnvio.set(MSG_TAMANHO);
       return;
     }
+    const pesquisa = this.pesquisar();
+    this.pesquisar.set(false);
+    this.pesquisando.set(pesquisa);
     this.pendente.set(pergunta);
     // A caixa esvazia na hora: é o sinal de que a pergunta foi enviada.
     this.form.controls.pergunta.setValue('');
     this.ajustarAltura();
     this.iniciarEspera();
     this.rolarParaOFim();
-    this.chat.perguntar(pergunta).subscribe({
+    this.chat.perguntar(pergunta, pesquisa).subscribe({
       next: (r) => {
         const agora = new Date().toISOString();
         this.mensagens.update((itens) => [
@@ -167,6 +183,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         ]);
         this.naoVerificada.set(!r.verificada);
         this.definirProposta(r.propostaPlano ?? null);
+        this.definirPesquisa(r.fontes ?? null, r.sugestoesBusca ?? null);
         this.encerrarEspera();
         this.pendente.set(null);
         this.rolarParaOFim();
@@ -182,6 +199,11 @@ export class ChatComponent implements OnInit, OnDestroy {
         this.erroEnvio.set(this.mensagemDe(erro, MSG_RESPOSTA));
       },
     });
+  }
+
+  alternarPesquisa(): void {
+    if (!this.podePerguntar || this.pendente() !== null) return;
+    this.pesquisar.update((ligada) => !ligada);
   }
 
   enviarSugestao(pergunta: string): void {
@@ -264,6 +286,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         this.mensagens.set([]);
         this.naoVerificada.set(false);
         this.definirProposta(null);
+        this.pesquisaAtual.set(null);
       },
       error: () => {
         this.apagando.set(false);
@@ -273,8 +296,15 @@ export class ChatComponent implements OnInit, OnDestroy {
     });
   }
 
+  private definirPesquisa(fontes: FonteWeb[] | null, sugestoes: string | null): void {
+    // Só endereços http/https viram link; o HTML do Google só entra em quadro isolado (sandbox).
+    const seguras = (fontes ?? []).filter((f) => ENDERECO_WEB.test(f.url));
+    const quadro = sugestoes ? this.sanitizer.bypassSecurityTrustHtml(sugestoes) : null;
+    this.pesquisaAtual.set(seguras.length > 0 || quadro ? { fontes: seguras, sugestoes: quadro } : null);
+  }
+
   private iniciarEspera(): void {
-    this.encerrarEspera();
+    if (this.temporizadorEspera !== null) clearTimeout(this.temporizadorEspera);
     this.temporizadorEspera = setTimeout(() => {
       this.demorando.set(true);
       this.rolarParaOFim();
@@ -285,6 +315,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     if (this.temporizadorEspera !== null) clearTimeout(this.temporizadorEspera);
     this.temporizadorEspera = null;
     this.demorando.set(false);
+    this.pesquisando.set(false);
   }
 
   private definirProposta(proposta: PropostaPlano | null): void {

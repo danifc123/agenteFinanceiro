@@ -29,6 +29,11 @@ class LimitadorDeUso:
         self._relogio = relogio
         self._chamadas: dict[Hashable, deque[float]] = {}
 
+    @property
+    def maximo(self) -> int:
+        """Quantas chamadas cada chave pode fazer por janela."""
+        return self._maximo
+
     def registrar(self, usuario_id: Hashable) -> None:
         """Conta uma chamada da chave ou levanta `LimiteExcedido` se o limite foi atingido."""
         agora = self._relogio()

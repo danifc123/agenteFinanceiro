@@ -21,6 +21,8 @@ class PerguntaRequest(SchemaBase):
     model_config = ConfigDict(hide_input_in_errors=True)
 
     pergunta: Pergunta
+    # Liga a busca na internet só para esta pergunta (provedores com busca nativa).
+    pesquisar_na_internet: bool = False
 
 
 class PeriodoResponse(SchemaBase):
@@ -44,8 +46,21 @@ class PropostaPlanoResponse(SchemaBase):
     valor_inicial: Decimal2
 
 
+class FonteWebResponse(SchemaBase):
+    """Página consultada pela pesquisa na internet (só http ou https)."""
+
+    titulo: str
+    url: str
+
+
 class RespostaChatResponse(SchemaBase):
-    periodo: PeriodoResponse
+    # Nulo na pesquisa na internet: nenhum lançamento do usuário foi usado.
+    periodo: PeriodoResponse | None
+    # Fontes da pesquisa; nulo quando a pergunta não foi uma pesquisa.
+    fontes: list[FonteWebResponse] | None = None
+    pesquisa_na_internet: bool = False
+    # HTML das sugestões de busca do Google, para exibir em quadro isolado, nunca na página.
+    sugestoes_busca: str | None = None
     # Nula: sem proposta, proposta inválida ou resposta bloqueada pela verificação.
     proposta_plano: PropostaPlanoResponse | None = None
     resposta: str

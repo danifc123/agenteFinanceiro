@@ -37,8 +37,20 @@ export interface PropostaPlano {
   taxaAnual: number;
 }
 
+/** Página consultada pela pesquisa na internet. */
+export interface FonteWeb {
+  titulo: string;
+  url: string;
+}
+
 export interface RespostaChat {
-  periodo: PeriodoConsiderado;
+  /** Nulo na pesquisa na internet: nenhum lançamento do usuário foi usado. */
+  periodo: PeriodoConsiderado | null;
+  /** Fontes da pesquisa; nulo quando a pergunta não foi uma pesquisa. */
+  fontes: FonteWeb[] | null;
+  pesquisaNaInternet: boolean;
+  /** HTML das sugestões de busca do Google: só pode ir em quadro isolado (iframe com sandbox). */
+  sugestoesBusca: string | null;
   /** Nula quando o assistente não propôs plano ou a proposta era inválida. */
   propostaPlano: PropostaPlano | null;
   resposta: string;
@@ -51,8 +63,9 @@ export class ChatService {
   private http = inject(HttpClient);
   private readonly url = `${apiConfig.apiUrl}/ia/chat`;
 
-  perguntar(pergunta: string) {
-    return this.http.post<RespostaChat>(this.url, { pergunta });
+  perguntar(pergunta: string, pesquisarNaInternet = false) {
+    const corpo = pesquisarNaInternet ? { pergunta, pesquisarNaInternet: true } : { pergunta };
+    return this.http.post<RespostaChat>(this.url, corpo);
   }
 
   historico() {
