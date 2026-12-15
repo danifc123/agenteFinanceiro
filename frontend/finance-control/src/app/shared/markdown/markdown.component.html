@@ -1,0 +1,118 @@
+<ng-template #textoTpl let-t>
+  @if (t.codigo) {
+    <code>{{ t.texto }}</code>
+  } @else if (t.negrito && t.italico) {
+    <strong><em>{{ t.texto }}</em></strong>
+  } @else if (t.negrito) {
+    <strong>{{ t.texto }}</strong>
+  } @else if (t.italico) {
+    <em>{{ t.texto }}</em>
+  } @else {
+    <ng-container>{{ t.texto }}</ng-container>
+  }
+</ng-template>
+
+<ng-template #trechosTpl let-trechos>
+  @for (t of trechos; track $index) {
+    @if (t.href) {
+      <a [href]="t.href" target="_blank" rel="noopener noreferrer nofollow"
+        ><ng-container *ngTemplateOutlet="textoTpl; context: { $implicit: t }"
+      /></a>
+    } @else {
+      <ng-container *ngTemplateOutlet="textoTpl; context: { $implicit: t }" />
+    }
+  }
+</ng-template>
+
+<ng-template #listaTpl let-lista>
+  @if (lista.ordenada) {
+    <ol>
+      @for (item of lista.itens; track $index) {
+        <li>
+          <ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: item.trechos }" />
+          @if (item.sub) {
+            <ng-container *ngTemplateOutlet="listaTpl; context: { $implicit: item.sub }" />
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <ul>
+      @for (item of lista.itens; track $index) {
+        <li>
+          <ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: item.trechos }" />
+          @if (item.sub) {
+            <ng-container *ngTemplateOutlet="listaTpl; context: { $implicit: item.sub }" />
+          }
+        </li>
+      }
+    </ul>
+  }
+</ng-template>
+
+<ng-template #blocosTpl let-blocos>
+  @for (b of blocos; track $index) {
+    @switch (b.tipo) {
+      @case ('paragrafo') {
+        <p><ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: b.trechos }" /></p>
+      }
+      @case ('titulo') {
+        @switch (b.nivel) {
+          @case (1) {
+            <h3><ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: b.trechos }" /></h3>
+          }
+          @case (2) {
+            <h4><ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: b.trechos }" /></h4>
+          }
+          @default {
+            <h5><ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: b.trechos }" /></h5>
+          }
+        }
+      }
+      @case ('lista') {
+        <ng-container *ngTemplateOutlet="listaTpl; context: { $implicit: b }" />
+      }
+      @case ('citacao') {
+        <blockquote>
+          <ng-container *ngTemplateOutlet="blocosTpl; context: { $implicit: b.blocos }" />
+        </blockquote>
+      }
+      @case ('codigo') {
+        <pre tabindex="0"><code>{{ b.texto }}</code></pre>
+      }
+      @case ('tabela') {
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela">
+          <table>
+            <thead>
+              <tr>
+                @for (celula of b.cabecalho; track $index) {
+                  <th scope="col">
+                    <ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: celula }" />
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of b.linhas; track $index) {
+                <tr>
+                  @for (celula of linha; track $index) {
+                    <td>
+                      <ng-container *ngTemplateOutlet="trechosTpl; context: { $implicit: celula }" />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('divisor') {
+        <hr />
+      }
+    }
+  }
+</ng-template>
+
+<div class="md">
+  <ng-container *ngTemplateOutlet="blocosTpl; context: { $implicit: blocos() }" />
+</div>

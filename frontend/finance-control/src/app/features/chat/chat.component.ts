@@ -1,9 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { MarkdownComponent } from '../../shared/markdown/markdown.component';
 import { InvestimentoService } from '../investimentos/investimento.service';
 import { ProvedorIAService } from '../ia/provedor-ia.service';
 import { ChatService, MensagemChat, PapelChat, PropostaPlano } from './chat.service';
@@ -30,6 +32,16 @@ const ROTULOS_OBJETIVO: Record<number, string> = {
 const ROTULOS_PERFIL: Record<number, string> = { 0: 'Conservador', 1: 'Moderado', 2: 'Agressivo' };
 const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const PERCENTUAL = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+/** Depois disso o balão de carregamento avisa que a resposta está demorando. */
+export const ESPERA_LONGA_MS = 8000;
+/** O contador de caracteres só aparece a partir de 90% do limite. */
+const FRACAO_CONTADOR = 0.9;
+export const SUGESTOES = [
+  'Como começo a investir sendo leigo?',
+  'Quanto devo ter na reserva de emergência?',
+  'Qual a diferença entre CDB, Tesouro e ações?',
+  'Onde estou gastando mais?',
+];
 const MSG_TAMANHO = `A pergunta pode ter no máximo ${TAMANHO_MAXIMO_PERGUNTA} caracteres.`;
 
 type EstadoIA = 'verificando' | 'pronto' | 'sem-provedor' | 'indisponivel';
@@ -37,19 +49,22 @@ type EstadoIA = 'verificando' | 'pronto' | 'sem-provedor' | 'indisponivel';
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, ConfirmDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, ConfirmDialogComponent, IconComponent, MarkdownComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css',
 })
-export class ChatComponent implements OnInit {
+export class ChatComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private chat = inject(ChatService);
   private provedor = inject(ProvedorIAService);
   private investimentos = inject(InvestimentoService);
   private lista = viewChild<ElementRef<HTMLElement>>('lista');
+  private caixa = viewChild<ElementRef<HTMLTextAreaElement>>('caixa');
+  private temporizadorEspera: ReturnType<typeof setTimeout> | null = null;
 
   readonly aviso = AVISO_IA;
   readonly maximo = TAMANHO_MAXIMO_PERGUNTA;
+  readonly sugestoes = SUGESTOES;
   readonly Papel = PapelChat;
 
   readonly estadoIA = signal<EstadoIA>('verificando');
@@ -58,6 +73,7 @@ export class ChatComponent implements OnInit {
   readonly erroHistorico = signal('');
   readonly mensagens = signal<MensagemChat[]>([]);
   readonly pendente = signal<string | null>(null);
+  readonly demorando = signal(false);
   readonly erroEnvio = signal('');
   readonly naoVerificada = signal(false);
   readonly confirmandoApagar = signal(false);
@@ -73,6 +89,14 @@ export class ChatComponent implements OnInit {
   ngOnInit(): void {
     this.verificarProvedor();
     this.carregarHistorico();
+  }
+
+  ngOnDestroy(): void {
+    this.encerrarEspera();
+  }
+
+  get mostrarContador(): boolean {
+    return this.form.controls.pergunta.value.length >= this.maximo * FRACAO_CONTADOR;
   }
 
   get podePerguntar(): boolean {
@@ -113,7 +137,7 @@ export class ChatComponent implements OnInit {
   }
 
   aoTeclar(evento: KeyboardEvent): void {
-    if (evento.key !== 'Enter' || evento.shiftKey) return;
+    if (evento.key !== 'Enter' || evento.shiftKey || evento.isComposing) return;
     evento.preventDefault();
     this.enviar();
   }
@@ -128,6 +152,10 @@ export class ChatComponent implements OnInit {
       return;
     }
     this.pendente.set(pergunta);
+    // A caixa esvazia na hora: é o sinal de que a pergunta foi enviada.
+    this.form.controls.pergunta.setValue('');
+    this.ajustarAltura();
+    this.iniciarEspera();
     this.rolarParaOFim();
     this.chat.perguntar(pergunta).subscribe({
       next: (r) => {
@@ -139,15 +167,35 @@ export class ChatComponent implements OnInit {
         ]);
         this.naoVerificada.set(!r.verificada);
         this.definirProposta(r.propostaPlano ?? null);
+        this.encerrarEspera();
         this.pendente.set(null);
-        this.form.controls.pergunta.setValue('');
         this.rolarParaOFim();
       },
       error: (erro: HttpErrorResponse) => {
+        this.encerrarEspera();
         this.pendente.set(null);
+        // Devolve o texto para o usuário tentar de novo, sem apagar o que ele já digitou depois.
+        if (this.form.controls.pergunta.getRawValue() === '') {
+          this.form.controls.pergunta.setValue(pergunta);
+          this.ajustarAltura();
+        }
         this.erroEnvio.set(this.mensagemDe(erro, MSG_RESPOSTA));
       },
     });
+  }
+
+  enviarSugestao(pergunta: string): void {
+    if (this.pendente() !== null || !this.podePerguntar) return;
+    this.form.controls.pergunta.setValue(pergunta);
+    this.enviar();
+  }
+
+  /** A caixa cresce com o texto; o limite de altura (5 linhas) está no CSS. */
+  ajustarAltura(): void {
+    const el = this.caixa()?.nativeElement;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
   }
 
   /** O selo vale só para a última resposta, que é a que acabou de ser verificada. */
@@ -223,6 +271,20 @@ export class ChatComponent implements OnInit {
         this.erroApagar.set(MSG_APAGAR);
       },
     });
+  }
+
+  private iniciarEspera(): void {
+    this.encerrarEspera();
+    this.temporizadorEspera = setTimeout(() => {
+      this.demorando.set(true);
+      this.rolarParaOFim();
+    }, ESPERA_LONGA_MS);
+  }
+
+  private encerrarEspera(): void {
+    if (this.temporizadorEspera !== null) clearTimeout(this.temporizadorEspera);
+    this.temporizadorEspera = null;
+    this.demorando.set(false);
   }
 
   private definirProposta(proposta: PropostaPlano | null): void {
