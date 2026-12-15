@@ -6,15 +6,22 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from app.exceptions import ErroDominio, ErroNegocio, ProvedorIndisponivel
+from app.exceptions import (
+    ErroDominio,
+    ErroNegocio,
+    LimiteDePesquisas,
+    LimiteExcedido,
+    ProvedorIndisponivel,
+)
 from app.ia.contexto import PeriodoConsiderado
 from app.ia.criptografia import CofreDeChaves
 from app.ia.fabrica import FabricaDeProvedor
 from app.ia.limite import LimitadorDeUso
 from app.ia.periodo import MesCitado, detectar_mes
-from app.ia.persona import montar_sistema
+from app.ia.persona import montar_sistema, montar_sistema_pesquisa
+from app.ia.pesquisa import montar_rodape, remover_links
 from app.ia.proposta import PropostaPlano, extrair_proposta
-from app.ia.provedor import MensagemIA, ProvedorIA
+from app.ia.provedor import FonteWeb, MensagemIA, ProvedorComPesquisa, ProvedorIA, ResultadoPesquisa
 from app.ia.verificacao import mensagem_de_divergencia, verificar_valores
 from app.models import MensagemChat
 from app.models.enums import PapelChat
@@ -24,6 +31,9 @@ from app.services.contexto_assistente import ContextoService
 
 # Prazo total, em segundos, da chamada ao provedor (spec: no máximo 30 segundos).
 PRAZO_CHAT_SEGUNDOS: float = 30
+# A pesquisa na internet demora mais: o provedor busca e lê páginas antes de responder.
+PRAZO_PESQUISA_SEGUNDOS: float = 60
+PESQUISAS_POR_DIA_PADRAO = 20
 # Mensagens anteriores enviadas ao provedor além do contexto (decisão de design D6).
 MENSAGENS_DE_HISTORICO = 10
 _AVISO_PROPOSTA_INVALIDA = (
@@ -31,6 +41,10 @@ _AVISO_PROPOSTA_INVALIDA = (
     "objetivo, prazo, aporte e perfil de risco."
 )
 _TEXTO_DA_PROPOSTA = "Preparei uma proposta de plano para você revisar."
+_SEM_BUSCA = (
+    "O seu provedor de IA não oferece pesquisa na internet. Pergunte sem a pesquisa ou "
+    "cadastre um provedor Google (Gemini), que oferece essa função."
+)
 _SEM_PROVEDOR = (
     "É preciso cadastrar um provedor de IA antes de usar o chat. Cadastre-o na configuração de IA."
 )
@@ -38,10 +52,14 @@ _SEM_PROVEDOR = (
 
 @dataclass(frozen=True)
 class RespostaDoChat:
-    periodo: PeriodoConsiderado
+    # Nulo na pesquisa na internet: nenhum lançamento do usuário foi usado.
+    periodo: PeriodoConsiderado | None
     texto: str
     verificada: bool
     proposta: PropostaPlano | None = None
+    pesquisou: bool = False
+    fontes: tuple[FonteWeb, ...] | None = None
+    sugestoes_html: str | None = None
 
 
 def janela_de_historico(historico: Sequence[MensagemChat]) -> list[MensagemIA]:
@@ -90,6 +108,8 @@ class AssistenteService:
         mensagens: MensagemChatRepository,
         hoje: date,
         prazo_segundos: float = PRAZO_CHAT_SEGUNDOS,
+        limitador_pesquisa: LimitadorDeUso | None = None,
+        maximo_pesquisas_por_dia: int = PESQUISAS_POR_DIA_PADRAO,
     ) -> None:
         self._configuracoes = configuracoes
         self._cofre = cofre
@@ -97,10 +117,15 @@ class AssistenteService:
         self._fabrica = fabrica
         self._hoje = hoje
         self._limitador = limitador
+        self._limitador_pesquisa = limitador_pesquisa or LimitadorDeUso(
+            maximo=maximo_pesquisas_por_dia, janela_segundos=24 * 60 * 60
+        )
         self._mensagens = mensagens
         self._prazo = prazo_segundos
 
-    async def perguntar(self, usuario_id: uuid.UUID, pergunta: str) -> RespostaDoChat:
+    async def perguntar(
+        self, usuario_id: uuid.UUID, pergunta: str, *, pesquisar_na_internet: bool = False
+    ) -> RespostaDoChat:
         """Responde a pergunta do próprio usuário.
 
         Levanta ErroNegocio (sem provedor), LimiteExcedido (10 por minuto; o provedor não é
@@ -111,13 +136,15 @@ class AssistenteService:
         configuracao = await self._configuracoes.obter_por_usuario(usuario_id)
         if configuracao is None:
             raise ErroNegocio(_SEM_PROVEDOR)
+        provedor = self._fabrica(
+            configuracao, self._cofre.decifrar(configuracao.chave_criptografada)
+        )
+        if pesquisar_na_internet:
+            return await self._pesquisar(usuario_id, pergunta, provedor)
         self._limitador.registrar(usuario_id)
         mes = detectar_mes(pergunta, self._hoje)
         contexto = await self._contexto.montar(usuario_id, mes)
         historico = await self._mensagens.ultimas(usuario_id, MENSAGENS_DE_HISTORICO)
-        provedor = self._fabrica(
-            configuracao, self._cofre.decifrar(configuracao.chave_criptografada)
-        )
         bruta = await self._completar(
             provedor,
             sistema=montar_sistema(contexto.json),
@@ -139,6 +166,48 @@ class AssistenteService:
         await self._mensagens.adicionar_par(usuario_id, pergunta, exibida)
         proposta = extraida.proposta if verificada.aprovado else None
         return RespostaDoChat(contexto.periodo, exibida, verificada.aprovado, proposta)
+
+    async def _pesquisar(
+        self, usuario_id: uuid.UUID, pergunta: str, provedor: ProvedorIA
+    ) -> RespostaDoChat:
+        """Pergunta com busca na internet: sem dados do usuário, sem histórico, sem proposta.
+
+        A verificação de valores não se aplica: os números vêm da internet e a resposta leva o
+        aviso, a data e as fontes. Links escritos pelo modelo são removidos.
+        """
+        if not isinstance(provedor, ProvedorComPesquisa):
+            raise ErroNegocio(_SEM_BUSCA)
+        self._limitador.registrar(usuario_id)
+        try:
+            self._limitador_pesquisa.registrar(usuario_id)
+        except LimiteExcedido:
+            raise LimiteDePesquisas(self._limitador_pesquisa.maximo) from None
+        resultado = await self._buscar(provedor, pergunta)
+        texto = remover_links(extrair_proposta(resultado.texto).texto)
+        if not texto:
+            raise ProvedorIndisponivel
+        exibida = f"{texto}\n\n{montar_rodape(self._hoje, resultado.fontes)}"
+        await self._mensagens.adicionar_par(usuario_id, pergunta, exibida)
+        return RespostaDoChat(
+            periodo=None,
+            texto=exibida,
+            verificada=True,
+            pesquisou=True,
+            fontes=resultado.fontes,
+            sugestoes_html=resultado.sugestoes_html,
+        )
+
+    async def _buscar(self, provedor: ProvedorComPesquisa, pergunta: str) -> ResultadoPesquisa:
+        try:
+            async with asyncio.timeout(PRAZO_PESQUISA_SEGUNDOS):
+                return await provedor.pesquisar(
+                    sistema=montar_sistema_pesquisa(), pergunta=pergunta
+                )
+        except ErroDominio:
+            raise
+        except Exception:
+            # Mesma razão de `_completar`: a causa pode conter a chave e é descartada.
+            raise ProvedorIndisponivel from None
 
     async def _completar(
         self, provedor: ProvedorIA, *, sistema: str, mensagens: list[MensagemIA]

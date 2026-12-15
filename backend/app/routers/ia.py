@@ -12,6 +12,7 @@ from app.dependencies import (
     UsuarioLogado,
 )
 from app.schemas.chat import (
+    FonteWebResponse,
     MensagemChatResponse,
     PerguntaRequest,
     PeriodoResponse,
@@ -67,14 +68,28 @@ async def perguntar(
     request: PerguntaRequest, usuario: UsuarioLogado, service: AssistenteServiceDep
 ) -> RespostaChatResponse:
     """Pergunta ao assistente usando o provedor do próprio usuário (10 por minuto)."""
-    resposta = await service.perguntar(usuario.id, request.pergunta)
+    resposta = await service.perguntar(
+        usuario.id, request.pergunta, pesquisar_na_internet=request.pesquisar_na_internet
+    )
+    periodo = resposta.periodo
     return RespostaChatResponse(
-        periodo=PeriodoResponse(
-            descricao=resposta.periodo.descricao,
-            fim=resposta.periodo.fim,
-            inicio=resposta.periodo.inicio,
-            truncado=resposta.periodo.truncado,
+        fontes=(
+            [FonteWebResponse(titulo=f.titulo, url=f.url) for f in resposta.fontes]
+            if resposta.fontes is not None
+            else None
         ),
+        periodo=(
+            PeriodoResponse(
+                descricao=periodo.descricao,
+                fim=periodo.fim,
+                inicio=periodo.inicio,
+                truncado=periodo.truncado,
+            )
+            if periodo is not None
+            else None
+        ),
+        pesquisa_na_internet=resposta.pesquisou,
+        sugestoes_busca=resposta.sugestoes_html,
         proposta_plano=(
             PropostaPlanoResponse.model_validate(resposta.proposta, from_attributes=True)
             if resposta.proposta is not None

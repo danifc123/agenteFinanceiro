@@ -64,4 +64,16 @@ describe('ChatService', () => {
       valorInicial: 5000, aporteMensal: 800, taxaAnual: 8,
     });
   });
+
+  it('perguntar com pesquisa envia pesquisarNaInternet e sem pesquisa não envia o campo', () => {
+    service.perguntar('Selic?', true).subscribe();
+    const comPesquisa = http.expectOne(`${apiConfig.apiUrl}/ia/chat`);
+    expect(comPesquisa.request.body).toEqual({ pergunta: 'Selic?', pesquisarNaInternet: true });
+    comPesquisa.flush({});
+
+    service.perguntar('Oi').subscribe();
+    const semPesquisa = http.expectOne(`${apiConfig.apiUrl}/ia/chat`);
+    expect(semPesquisa.request.body).toEqual({ pergunta: 'Oi' });
+    semPesquisa.flush({});
+  });
 });

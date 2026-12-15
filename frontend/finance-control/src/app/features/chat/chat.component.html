@@ -64,6 +64,27 @@
           }
         </article>
       }
+      @if (pesquisaAtual(); as pesquisa) {
+        <section class="fontes" aria-label="Fontes da pesquisa">
+          @if (pesquisa.fontes.length > 0) {
+            <h2>Fontes</h2>
+            <ul>
+              @for (f of pesquisa.fontes; track f.url) {
+                <li><a [href]="f.url" target="_blank" rel="noopener noreferrer nofollow">{{ f.titulo }}</a></li>
+              }
+            </ul>
+          }
+          @if (pesquisa.sugestoes) {
+            <iframe
+              class="sugestoes-google"
+              title="Sugestões de busca do Google"
+              sandbox="allow-popups allow-popups-to-escape-sandbox"
+              loading="lazy"
+              [srcdoc]="pesquisa.sugestoes"
+            ></iframe>
+          }
+        </section>
+      }
       @if (proposta(); as plano) {
         <section class="proposta" aria-label="Proposta de plano de investimento">
           @if (planoSalvo()) {
@@ -106,7 +127,7 @@
         </article>
         <div class="mensagem carregando" role="status">
           <span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>Pensando</span>
+          <span>{{ pesquisando() ? 'Pesquisando na internet' : 'Pensando' }}</span>
           @if (demorando()) {
             <span class="dica-demora">Isso pode levar alguns segundos</span>
           }
@@ -123,6 +144,23 @@
   }
 
   <form class="envio" [formGroup]="form" (ngSubmit)="enviar()">
+    <div class="pesquisa-linha">
+      <button
+        type="button"
+        class="chave-pesquisa"
+        [attr.aria-pressed]="pesquisar()"
+        [disabled]="!podePerguntar || pendente() !== null"
+        (click)="alternarPesquisa()"
+      >
+        <app-icon nome="pesquisar" />
+        Pesquisar na internet
+      </button>
+      @if (pesquisar()) {
+        <span class="ajuda-pesquisa">
+          Envia só a sua pergunta, e seus dados financeiros não são enviados.
+        </span>
+      }
+    </div>
     <label for="pergunta" class="so-leitor">Sua pergunta</label>
     <div class="campo">
       <textarea

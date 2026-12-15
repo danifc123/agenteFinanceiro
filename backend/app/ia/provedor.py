@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Literal, Protocol, runtime_checkable
 
 
 @dataclass(frozen=True)
@@ -22,4 +22,31 @@ class ProvedorIA(Protocol):
 
     async def testar(self) -> None:
         """Valida a chave com uma chamada mínima; levanta erro de domínio se falhar."""
+        ...
+
+
+@dataclass(frozen=True)
+class FonteWeb:
+    """Página consultada pela pesquisa: só endereços http ou https."""
+
+    titulo: str
+    url: str
+
+
+@dataclass(frozen=True)
+class ResultadoPesquisa:
+    """Resposta de uma pesquisa na internet, com as fontes que o provedor devolveu."""
+
+    texto: str
+    fontes: tuple[FonteWeb, ...] = ()
+    # HTML das sugestões de busca que o Google exige exibir; nunca é inserido na página do app.
+    sugestoes_html: str | None = None
+
+
+@runtime_checkable
+class ProvedorComPesquisa(Protocol):
+    """Provedor com busca nativa na internet. Os demais não têm este método."""
+
+    async def pesquisar(self, *, sistema: str, pergunta: str) -> ResultadoPesquisa:
+        """Responde só à pergunta atual, usando a busca do provedor."""
         ...
