@@ -42,6 +42,8 @@ Os limites dos planos grátis mudam; confira cada página de preços antes de co
 - Diretório de saída: `dist/finance-control/browser`
 - Variável de build: `API_URL=https://<sua-api>.onrender.com/api`
 
+No Netlify, o `netlify.toml` da raiz já define base, build, saída e Node 22: só falta a variável `API_URL` (escopo *Builds*).
+
 `_redirects` (Netlify/Cloudflare) e `vercel.json` (Vercel) já fazem as rotas do Angular funcionarem ao recarregar a página.
 Se o endereço do frontend mudar, atualize `CORS_ORIGINS` na API.
 

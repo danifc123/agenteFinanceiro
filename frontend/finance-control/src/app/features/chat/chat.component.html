@@ -44,6 +44,41 @@
           }
         </article>
       }
+      @if (proposta(); as plano) {
+        <section class="proposta" aria-label="Proposta de plano de investimento">
+          @if (planoSalvo()) {
+            <p class="proposta-ok" role="status">
+              Plano salvo.
+              <a routerLink="/app/planos-investimento">Ver em Planos de investimento</a>
+            </p>
+          } @else {
+            <h2>Proposta de plano: {{ plano.nome }}</h2>
+            <dl class="proposta-dados">
+              <div><dt>Objetivo</dt><dd>{{ rotuloObjetivo(plano.objetivo) }}</dd></div>
+              <div><dt>Perfil de risco</dt><dd>{{ rotuloPerfil(plano.perfilRisco) }}</dd></div>
+              <div><dt>Prazo</dt><dd>{{ prazo(plano.prazoAnos) }}</dd></div>
+              <div><dt>Valor inicial</dt><dd>{{ reais(plano.valorInicial) }}</dd></div>
+              <div><dt>Aporte mensal</dt><dd>{{ reais(plano.aporteMensal) }}</dd></div>
+              <div><dt>Taxa anual hipotética</dt><dd>{{ percentual(plano.taxaAnual) }}% ao ano</dd></div>
+            </dl>
+            <p class="proposta-aviso">
+              A taxa é uma hipótese para a projeção e não é garantia de retorno. Revise os valores
+              antes de salvar.
+            </p>
+            @if (erroSalvarPlano()) {
+              <p class="proposta-erro" role="alert">{{ erroSalvarPlano() }}</p>
+            }
+            <div class="proposta-acoes">
+              <button type="button" class="btn-outline" (click)="descartarProposta()" [disabled]="salvandoPlano()">
+                Descartar
+              </button>
+              <button type="button" class="btn-primary" (click)="salvarPlano()" [disabled]="salvandoPlano()">
+                {{ salvandoPlano() ? 'Salvando...' : 'Salvar plano' }}
+              </button>
+            </div>
+          }
+        </section>
+      }
       @if (pendente(); as p) {
         <article class="mensagem minha" aria-label="Você disse">
           <header><strong>Você</strong></header>

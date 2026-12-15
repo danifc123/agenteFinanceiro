@@ -9,7 +9,7 @@ herdam de `ErroDominio` e viram `{"message": ...}` com o status da classe.
 Frontend: `frontend/finance-control`, uma pasta por tela em `src/app/features/` (Angular 21, Vitest).
 
 ## Testes
-`cd backend; .\.venv\Scripts\python.exe -m pytest` (727 passando em 2026-12-14). Use `py -3.13` para criar a venv:
+`cd backend; .\.venv\Scripts\python.exe -m pytest` (779 passando em 2026-12-15). Use `py -3.13` para criar a venv:
 o `python` do PATH é o atalho da Microsoft Store.
 
 ## Armadilhas já confirmadas

@@ -4,8 +4,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { InvestimentoService } from '../investimentos/investimento.service';
 import { ProvedorIAService } from '../ia/provedor-ia.service';
-import { ChatService, MensagemChat, PapelChat } from './chat.service';
+import { ChatService, MensagemChat, PapelChat, PropostaPlano } from './chat.service';
 
 /** Texto literal exigido pela spec ai-assistant-chat (Aviso de que a IA pode errar). */
 export const AVISO_IA =
@@ -20,6 +21,15 @@ const MSG_IA_INDISPONIVEL = 'A IA está indisponível neste ambiente.';
 const MSG_HISTORICO = 'Não foi possível carregar o histórico.';
 const MSG_RESPOSTA = 'Não foi possível obter a resposta. Tente novamente.';
 const MSG_APAGAR = 'Não foi possível apagar o histórico. Tente novamente.';
+const MSG_SALVAR_PLANO = 'Não foi possível salvar o plano. Tente novamente.';
+const ROTULOS_OBJETIVO: Record<number, string> = {
+  0: 'Reserva de emergência',
+  1: 'Médio prazo',
+  2: 'Aposentadoria (longo prazo)',
+};
+const ROTULOS_PERFIL: Record<number, string> = { 0: 'Conservador', 1: 'Moderado', 2: 'Agressivo' };
+const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const PERCENTUAL = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 const MSG_TAMANHO = `A pergunta pode ter no máximo ${TAMANHO_MAXIMO_PERGUNTA} caracteres.`;
 
 type EstadoIA = 'verificando' | 'pronto' | 'sem-provedor' | 'indisponivel';
@@ -35,6 +45,7 @@ export class ChatComponent implements OnInit {
   private fb = inject(FormBuilder);
   private chat = inject(ChatService);
   private provedor = inject(ProvedorIAService);
+  private investimentos = inject(InvestimentoService);
   private lista = viewChild<ElementRef<HTMLElement>>('lista');
 
   readonly aviso = AVISO_IA;
@@ -52,6 +63,10 @@ export class ChatComponent implements OnInit {
   readonly confirmandoApagar = signal(false);
   readonly apagando = signal(false);
   readonly erroApagar = signal('');
+  readonly proposta = signal<PropostaPlano | null>(null);
+  readonly salvandoPlano = signal(false);
+  readonly planoSalvo = signal(false);
+  readonly erroSalvarPlano = signal('');
 
   readonly form = this.fb.nonNullable.group({ pergunta: [''] });
 
@@ -123,6 +138,7 @@ export class ChatComponent implements OnInit {
           { id: `local-r-${agora}`, papel: PapelChat.Assistente, conteudo: r.resposta, criadoEm: agora },
         ]);
         this.naoVerificada.set(!r.verificada);
+        this.definirProposta(r.propostaPlano ?? null);
         this.pendente.set(null);
         this.form.controls.pergunta.setValue('');
         this.rolarParaOFim();
@@ -137,6 +153,48 @@ export class ChatComponent implements OnInit {
   /** O selo vale só para a última resposta, que é a que acabou de ser verificada. */
   selo(indice: number): boolean {
     return this.naoVerificada() && indice === this.mensagens().length - 1;
+  }
+
+  /** Salvar é uma ação do usuário: só aqui o plano é criado, pelo endpoint de planos. */
+  salvarPlano(): void {
+    const proposta = this.proposta();
+    if (proposta === null || this.salvandoPlano() || this.planoSalvo()) return;
+    this.salvandoPlano.set(true);
+    this.erroSalvarPlano.set('');
+    this.investimentos.criarPlano(proposta).subscribe({
+      next: () => {
+        this.salvandoPlano.set(false);
+        this.planoSalvo.set(true);
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.salvandoPlano.set(false);
+        this.erroSalvarPlano.set(this.mensagemDe(erro, MSG_SALVAR_PLANO));
+      },
+    });
+  }
+
+  descartarProposta(): void {
+    this.definirProposta(null);
+  }
+
+  rotuloObjetivo(valor: number): string {
+    return ROTULOS_OBJETIVO[valor] ?? 'Objetivo';
+  }
+
+  rotuloPerfil(valor: number): string {
+    return ROTULOS_PERFIL[valor] ?? 'Perfil';
+  }
+
+  reais(valor: number): string {
+    return REAIS.format(valor);
+  }
+
+  percentual(valor: number): string {
+    return PERCENTUAL.format(valor);
+  }
+
+  prazo(anos: number): string {
+    return anos === 1 ? '1 ano' : `${anos} anos`;
   }
 
   pedirApagar(): void {
@@ -157,6 +215,7 @@ export class ChatComponent implements OnInit {
         this.confirmandoApagar.set(false);
         this.mensagens.set([]);
         this.naoVerificada.set(false);
+        this.definirProposta(null);
       },
       error: () => {
         this.apagando.set(false);
@@ -164,6 +223,13 @@ export class ChatComponent implements OnInit {
         this.erroApagar.set(MSG_APAGAR);
       },
     });
+  }
+
+  private definirProposta(proposta: PropostaPlano | null): void {
+    this.proposta.set(proposta);
+    this.salvandoPlano.set(false);
+    this.planoSalvo.set(false);
+    this.erroSalvarPlano.set('');
   }
 
   private mensagemDe(erro: HttpErrorResponse, padrao: string): string {

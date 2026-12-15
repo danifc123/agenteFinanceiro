@@ -6,8 +6,8 @@ from typing import Annotated
 
 from pydantic import ConfigDict, StringConstraints
 
-from app.models.enums import PapelChat
-from app.schemas.base import DataHora, SchemaBase
+from app.models.enums import ObjetivoInvestimento, PapelChat, PerfilRisco
+from app.schemas.base import DataHora, Decimal2, SchemaBase
 
 TAMANHO_MAXIMO_PERGUNTA = 2000
 
@@ -32,8 +32,22 @@ class PeriodoResponse(SchemaBase):
     truncado: bool
 
 
+class PropostaPlanoResponse(SchemaBase):
+    """Proposta de plano do assistente: dado para o usuário revisar; nada é salvo por ela."""
+
+    aporte_mensal: Decimal2
+    nome: str
+    objetivo: ObjetivoInvestimento
+    perfil_risco: PerfilRisco
+    prazo_anos: int
+    taxa_anual: Decimal2
+    valor_inicial: Decimal2
+
+
 class RespostaChatResponse(SchemaBase):
     periodo: PeriodoResponse
+    # Nula: sem proposta, proposta inválida ou resposta bloqueada pela verificação.
+    proposta_plano: PropostaPlanoResponse | None = None
     resposta: str
     # False quando os números não puderam ser confirmados e a resposta foi substituída.
     verificada: bool

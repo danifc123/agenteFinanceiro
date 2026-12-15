@@ -40,7 +40,12 @@ def _contexto(descricao: str = "mercado", meta: MetaDoContexto | None = None):
 @pytest.mark.parametrize(
     ("trecho", "regra"),
     [
-        ("especialista em gestão do dinheiro", "papel"),
+        ("especialista em finanças pessoais, contabilidade", "papel"),
+        ("pergunte o que falta", "conduz a conversa antes de propor"),
+        ("a decisão e o estudo são do usuário", "o usuário decide"),
+        ("<plano>", "formato do bloco de proposta de plano"),
+        ("hipotética", "a taxa do plano é hipótese, não garantia"),
+        ("Propor um plano não cria nada", "proposta não altera dados"),
         ("se aposentar sem precisar trabalhar", "meta de aposentadoria antecipada"),
         ("{{chave}}", "citar valores só por marcador"),
         ("<simulacao>", "simulações em bloco próprio"),

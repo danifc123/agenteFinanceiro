@@ -44,4 +44,24 @@ describe('ChatService', () => {
     expect(del.request.method).toBe('DELETE');
     del.flush(null, { status: 204, statusText: 'No Content' });
   });
+
+  it('devolve a proposta de plano da resposta quando existe', () => {
+    let proposta: unknown;
+    service.perguntar('Monte um plano').subscribe((r) => (proposta = r.propostaPlano));
+
+    http.expectOne(base).flush({
+      resposta: 'Segue.',
+      verificada: true,
+      periodo: { descricao: 'x', inicio: '2026-09-14', fim: '2026-12-14', truncado: false },
+      propostaPlano: {
+        nome: 'Casa', objetivo: 1, perfilRisco: 1, prazoAnos: 10,
+        valorInicial: 5000, aporteMensal: 800, taxaAnual: 8,
+      },
+    });
+
+    expect(proposta).toEqual({
+      nome: 'Casa', objetivo: 1, perfilRisco: 1, prazoAnos: 10,
+      valorInicial: 5000, aporteMensal: 800, taxaAnual: 8,
+    });
+  });
 });

@@ -1,0 +1,9 @@
+# Netlify: lê estes valores no lugar dos campos do painel. API_URL continua sendo
+# definida no painel (Environment variables), porque o endereço da API muda por conta.
+[build]
+  base = "frontend/finance-control"
+  command = "npm run build:prod"
+  publish = "dist/finance-control/browser"
+
+[build.environment]
+  NODE_VERSION = "22"

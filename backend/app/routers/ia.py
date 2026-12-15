@@ -15,6 +15,7 @@ from app.schemas.chat import (
     MensagemChatResponse,
     PerguntaRequest,
     PeriodoResponse,
+    PropostaPlanoResponse,
     RespostaChatResponse,
 )
 from app.schemas.ia import ConfiguracaoIARequest, ConfiguracaoIAResponse, TesteChaveResponse
@@ -73,6 +74,11 @@ async def perguntar(
             fim=resposta.periodo.fim,
             inicio=resposta.periodo.inicio,
             truncado=resposta.periodo.truncado,
+        ),
+        proposta_plano=(
+            PropostaPlanoResponse.model_validate(resposta.proposta, from_attributes=True)
+            if resposta.proposta is not None
+            else None
         ),
         resposta=resposta.texto,
         verificada=resposta.verificada,
