@@ -84,8 +84,6 @@ export class ChatComponent implements OnInit, OnDestroy {
   readonly mensagens = signal<MensagemChat[]>([]);
   readonly pendente = signal<string | null>(null);
   readonly demorando = signal(false);
-  readonly pesquisar = signal(false);
-  readonly pesquisando = signal(false);
   readonly pesquisaAtual = signal<PesquisaAtual | null>(null);
   readonly erroEnvio = signal('');
   readonly naoVerificada = signal(false);
@@ -164,16 +162,13 @@ export class ChatComponent implements OnInit, OnDestroy {
       this.erroEnvio.set(MSG_TAMANHO);
       return;
     }
-    const pesquisa = this.pesquisar();
-    this.pesquisar.set(false);
-    this.pesquisando.set(pesquisa);
     this.pendente.set(pergunta);
     // A caixa esvazia na hora: é o sinal de que a pergunta foi enviada.
     this.form.controls.pergunta.setValue('');
     this.ajustarAltura();
     this.iniciarEspera();
     this.rolarParaOFim();
-    this.chat.perguntar(pergunta, pesquisa).subscribe({
+    this.chat.perguntar(pergunta).subscribe({
       next: (r) => {
         const agora = new Date().toISOString();
         this.mensagens.update((itens) => [
@@ -199,11 +194,6 @@ export class ChatComponent implements OnInit, OnDestroy {
         this.erroEnvio.set(this.mensagemDe(erro, MSG_RESPOSTA));
       },
     });
-  }
-
-  alternarPesquisa(): void {
-    if (!this.podePerguntar || this.pendente() !== null) return;
-    this.pesquisar.update((ligada) => !ligada);
   }
 
   enviarSugestao(pergunta: string): void {
@@ -315,7 +305,6 @@ export class ChatComponent implements OnInit, OnDestroy {
     if (this.temporizadorEspera !== null) clearTimeout(this.temporizadorEspera);
     this.temporizadorEspera = null;
     this.demorando.set(false);
-    this.pesquisando.set(false);
   }
 
   private definirProposta(proposta: PropostaPlano | null): void {

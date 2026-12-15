@@ -152,3 +152,16 @@ def test_sistema_de_pesquisa_e_so_a_persona_de_pesquisa_sem_dados_do_usuario() -
     assert sistema.strip() == PERSONA_PESQUISA.strip()
     assert ABRE_DADOS not in sistema
     assert FECHA_DADOS not in sistema
+
+
+def test_sistema_com_pesquisa_ensina_o_pedido_de_busca_e_a_consulta_generica() -> None:
+    sistema = montar_sistema('{"a": 1}', com_pesquisa=True)
+
+    assert "<pesquisar>consulta</pesquisar>" in sistema
+    assert "genérica" in sistema
+    assert "nunca inclua valores" in sistema
+    assert sistema.index("PESQUISA NA INTERNET") < sistema.rindex("<dados_do_usuario>")
+
+
+def test_sistema_sem_pesquisa_nao_menciona_o_pedido_de_busca() -> None:
+    assert "<pesquisar>" not in montar_sistema('{"a": 1}')

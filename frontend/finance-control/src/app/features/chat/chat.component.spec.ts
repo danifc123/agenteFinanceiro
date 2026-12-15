@@ -645,9 +645,7 @@ describe('ChatComponent', () => {
     });
   });
 
-  describe('pesquisa na internet', () => {
-    const chave = (): HTMLButtonElement =>
-      el().querySelector('button.chave-pesquisa') as HTMLButtonElement;
+  describe('resposta com pesquisa na internet', () => {
     const fontes = (): HTMLAnchorElement[] =>
       Array.from(el().querySelectorAll<HTMLAnchorElement>('.fontes a'));
     const quadro = (): HTMLIFrameElement | null =>
@@ -661,62 +659,24 @@ describe('ChatComponent', () => {
         ...resposta('A Selic está alta.\n\n---\n\n*Pesquisa na internet em 14/12/2026.*'),
         periodo: null,
         pesquisaNaInternet: true,
+        consultaPesquisada: 'renda fixa',
         fontes: fontesDaResposta,
         sugestoesBusca,
       };
     }
 
-    it('a chave começa desligada, tem nome acessível e explica o que é enviado', () => {
+    it('não há chave para ligar a pesquisa: a IA decide sozinha', () => {
       montar();
       carregar();
 
-      expect(chave().getAttribute('aria-pressed')).toBe('false');
-      expect(chave().textContent).toContain('Pesquisar na internet');
-      expect(texto()).not.toContain('não são enviados');
+      expect(el().querySelector('.chave-pesquisa')).toBeNull();
+      expect(texto()).not.toContain('Pesquisar na internet');
 
-      chave().click();
-      fixture.detectChanges();
-
-      expect(chave().getAttribute('aria-pressed')).toBe('true');
-      expect(texto()).toContain('Envia só a sua pergunta');
-      expect(texto()).toContain('seus dados financeiros não são enviados');
-    });
-
-    it('com a chave ligada o pedido leva pesquisarNaInternet e a chave desliga ao enviar', () => {
-      montar();
-      carregar();
-      chave().click();
-      fixture.detectChanges();
-
-      perguntar('Como está a Selic?');
+      perguntar('Quais investimentos para quem tem 20 anos?');
 
       const req = http.expectOne(`${BASE}/chat`);
-      expect(req.request.body).toEqual({ pergunta: 'Como está a Selic?', pesquisarNaInternet: true });
-      expect(chave().getAttribute('aria-pressed')).toBe('false');
+      expect(req.request.body).toEqual({ pergunta: 'Quais investimentos para quem tem 20 anos?' });
       req.flush(respostaDePesquisa([]));
-    });
-
-    it('sem a chave o pedido não leva o campo', () => {
-      montar();
-      carregar();
-
-      perguntar('Oi');
-
-      const req = http.expectOne(`${BASE}/chat`);
-      expect(req.request.body).toEqual({ pergunta: 'Oi' });
-      req.flush(resposta('Olá'));
-    });
-
-    it('enquanto pesquisa o balão diz que está pesquisando na internet', () => {
-      montar();
-      carregar();
-      chave().click();
-      fixture.detectChanges();
-
-      perguntar('Como está a Selic?');
-
-      expect(el().querySelector('.carregando')?.textContent).toContain('Pesquisando na internet');
-      http.expectOne(`${BASE}/chat`).flush(respostaDePesquisa([]));
     });
 
     it('mostra as fontes como links que abrem em nova aba sem expor a página', () => {
@@ -812,31 +772,5 @@ describe('ChatComponent', () => {
       expect(el().querySelector('.mensagem em')?.textContent).toContain('Pesquisa na internet');
     });
 
-    it('com erro da pesquisa mostra a mensagem do servidor e a chave volta a ficar desligada', () => {
-      montar();
-      carregar();
-      chave().click();
-      fixture.detectChanges();
-      perguntar('Selic?');
-
-      http
-        .expectOne(`${BASE}/chat`)
-        .flush(
-          { message: 'O seu provedor de IA não oferece pesquisa na internet.' },
-          { status: 400, statusText: 'x' }
-        );
-      fixture.detectChanges();
-
-      expect(texto()).toContain('não oferece pesquisa na internet');
-      expect(caixa().value).toBe('Selic?');
-      expect(chave().getAttribute('aria-pressed')).toBe('false');
-    });
-
-    it('sem provedor cadastrado a chave fica desabilitada', () => {
-      montar();
-      carregar([], { status: 404, corpo: { message: 'Nenhuma configuração de IA cadastrada.' } });
-
-      expect(chave().disabled).toBe(true);
-    });
   });
 });

@@ -21,8 +21,6 @@ class PerguntaRequest(SchemaBase):
     model_config = ConfigDict(hide_input_in_errors=True)
 
     pergunta: Pergunta
-    # Liga a busca na internet só para esta pergunta (provedores com busca nativa).
-    pesquisar_na_internet: bool = False
 
 
 class PeriodoResponse(SchemaBase):
@@ -59,6 +57,8 @@ class RespostaChatResponse(SchemaBase):
     # Fontes da pesquisa; nulo quando a pergunta não foi uma pesquisa.
     fontes: list[FonteWebResponse] | None = None
     pesquisa_na_internet: bool = False
+    # Consulta feita na internet, mostrada ao usuário; nulo quando não houve pesquisa.
+    consulta_pesquisada: str | None = None
     # HTML das sugestões de busca do Google, para exibir em quadro isolado, nunca na página.
     sugestoes_busca: str | None = None
     # Nula: sem proposta, proposta inválida ou resposta bloqueada pela verificação.

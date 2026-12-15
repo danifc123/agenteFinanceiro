@@ -68,9 +68,7 @@ async def perguntar(
     request: PerguntaRequest, usuario: UsuarioLogado, service: AssistenteServiceDep
 ) -> RespostaChatResponse:
     """Pergunta ao assistente usando o provedor do próprio usuário (10 por minuto)."""
-    resposta = await service.perguntar(
-        usuario.id, request.pergunta, pesquisar_na_internet=request.pesquisar_na_internet
-    )
+    resposta = await service.perguntar(usuario.id, request.pergunta)
     periodo = resposta.periodo
     return RespostaChatResponse(
         fontes=(
@@ -89,6 +87,7 @@ async def perguntar(
             else None
         ),
         pesquisa_na_internet=resposta.pesquisou,
+        consulta_pesquisada=resposta.consulta,
         sugestoes_busca=resposta.sugestoes_html,
         proposta_plano=(
             PropostaPlanoResponse.model_validate(resposta.proposta, from_attributes=True)

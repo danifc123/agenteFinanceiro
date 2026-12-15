@@ -7,5 +7,5 @@
 - [x] 3. Persona de pesquisa e montagem sem dados do usuário e sem histórico.
 - [x] 4. Serviço: modo pesquisa, descarte de bloco de plano, links removidos, aviso, fontes, teto diário.
 - [x] 5. Rota e schemas (`pesquisarNaInternet`, `fontes`, `pesquisaNaInternet`, `sugestoesBusca`; `periodo` nulo na pesquisa).
-- [x] 6. Frontend: chave, balão "Pesquisando na internet", fontes e quadro de sugestões isolado (sandbox).
+- [x] 6. Frontend (a chave manual foi substituída pela busca automática em `auto-web-research`): chave, balão "Pesquisando na internet", fontes e quadro de sugestões isolado (sandbox).
 - [ ] 7. Testar com a chave real do Gemini e conferir os termos do Google sobre as sugestões de busca (feito pelo usuário após o deploy).

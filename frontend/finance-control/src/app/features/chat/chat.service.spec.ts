@@ -65,15 +65,11 @@ describe('ChatService', () => {
     });
   });
 
-  it('perguntar com pesquisa envia pesquisarNaInternet e sem pesquisa não envia o campo', () => {
-    service.perguntar('Selic?', true).subscribe();
-    const comPesquisa = http.expectOne(`${apiConfig.apiUrl}/ia/chat`);
-    expect(comPesquisa.request.body).toEqual({ pergunta: 'Selic?', pesquisarNaInternet: true });
-    comPesquisa.flush({});
+  it('o pedido leva só a pergunta: quem decide pesquisar é a IA', () => {
+    service.perguntar('Selic?').subscribe();
 
-    service.perguntar('Oi').subscribe();
-    const semPesquisa = http.expectOne(`${apiConfig.apiUrl}/ia/chat`);
-    expect(semPesquisa.request.body).toEqual({ pergunta: 'Oi' });
-    semPesquisa.flush({});
+    const req = http.expectOne(`${apiConfig.apiUrl}/ia/chat`);
+    expect(req.request.body).toEqual({ pergunta: 'Selic?' });
+    req.flush({});
   });
 });
