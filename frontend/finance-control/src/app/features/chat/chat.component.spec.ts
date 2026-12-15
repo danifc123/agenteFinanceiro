@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
@@ -493,6 +494,154 @@ describe('ChatComponent', () => {
       fixture.detectChanges();
 
       expect(cartao()).toBeNull();
+    });
+  });
+
+  describe('experiência do chat', () => {
+    afterEach(() => vi.useRealTimers());
+
+    const indicador = (): HTMLElement | null => el().querySelector('.carregando');
+
+    it('ao enviar limpa a caixa e mostra o balão animado do assistente', () => {
+      montar();
+      carregar();
+
+      perguntar('Quanto gastei?');
+
+      expect(caixa().value).toBe('');
+      expect(texto()).toContain('Quanto gastei?');
+      expect(indicador()?.getAttribute('role')).toBe('status');
+      expect(indicador()?.textContent).toContain('Pensando');
+      expect(indicador()?.querySelector('.pontos')).not.toBeNull();
+      expect(texto()).not.toContain('Isso pode levar alguns segundos');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Olá'));
+    });
+
+    it('depois de 8 segundos sem resposta avisa que pode levar alguns segundos', () => {
+      vi.useFakeTimers();
+      montar();
+      carregar();
+      perguntar('Quanto gastei?');
+
+      vi.advanceTimersByTime(7999);
+      fixture.detectChanges();
+      expect(texto()).not.toContain('Isso pode levar alguns segundos');
+
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(indicador()?.textContent).toContain('Isso pode levar alguns segundos');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Olá'));
+      fixture.detectChanges();
+      expect(indicador()).toBeNull();
+    });
+
+    it('o aviso de demora não aparece numa pergunta seguinte', () => {
+      vi.useFakeTimers();
+      montar();
+      carregar();
+      perguntar('Primeira');
+      vi.advanceTimersByTime(8000);
+      http.expectOne(`${BASE}/chat`).flush(resposta('Ok'));
+      fixture.detectChanges();
+
+      perguntar('Segunda');
+      fixture.detectChanges();
+
+      expect(texto()).not.toContain('Isso pode levar alguns segundos');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Ok'));
+    });
+
+    it('com erro devolve a pergunta à caixa, mas não apaga o que foi digitado enquanto esperava', () => {
+      montar();
+      carregar();
+      perguntar('Primeira');
+      digitar('Segunda');
+
+      http.expectOne(`${BASE}/chat`).flush({ message: 'Falhou.' }, { status: 400, statusText: 'x' });
+      fixture.detectChanges();
+
+      expect(caixa().value).toBe('Segunda');
+      expect(indicador()).toBeNull();
+    });
+
+    it('mostra a resposta do assistente formatada e a mensagem do usuário como texto simples', () => {
+      montar();
+      carregar([
+        msg('1', PapelChat.Usuario, 'use **negrito**'),
+        msg('2', PapelChat.Assistente, '**Reserva de emergência**\n\n- Tesouro Selic\n- CDB'),
+      ]);
+
+      const [minha, resposta] = Array.from(el().querySelectorAll('.mensagem'));
+      expect(minha.querySelector('.texto')?.textContent).toBe('use **negrito**');
+      expect(minha.querySelector('.texto strong')).toBeNull();
+      expect(resposta.querySelector('app-markdown strong')?.textContent).toBe('Reserva de emergência');
+      expect(resposta.querySelectorAll('li')).toHaveLength(2);
+    });
+
+    it('o botão de enviar tem nome acessível e fica bloqueado enquanto espera', () => {
+      montar();
+      carregar();
+
+      expect(enviar().getAttribute('aria-label')).toBe('Enviar');
+      perguntar('Oi');
+      expect(enviar().disabled).toBe(true);
+      http.expectOne(`${BASE}/chat`).flush(resposta('Olá'));
+    });
+
+    it('o contador só aparece perto do limite', () => {
+      montar();
+      carregar();
+
+      digitar('a'.repeat(100));
+      expect(el().querySelector('.contador')).toBeNull();
+
+      digitar('a'.repeat(1800));
+      expect(el().querySelector('.contador')?.textContent).toContain('1800/2000');
+    });
+
+    it('o cabeçalho fica fora da lista que rola, com o botão de apagar', () => {
+      montar();
+      carregar([msg('1', PapelChat.Usuario, 'Oi')]);
+
+      const cabecalho = el().querySelector('.cabecalho') as HTMLElement;
+      const conversa = el().querySelector('.conversa') as HTMLElement;
+      expect(cabecalho.textContent).toContain('Assistente');
+      expect(cabecalho.textContent).toContain('Apagar histórico');
+      expect(conversa.contains(cabecalho)).toBe(false);
+      expect(conversa.contains(caixa())).toBe(false);
+    });
+
+    describe('sugestões', () => {
+      const sugestoes = (): HTMLButtonElement[] =>
+        Array.from(el().querySelectorAll<HTMLButtonElement>('.sugestao'));
+
+      it('no estado vazio mostra sugestões e clicar envia a pergunta', () => {
+        montar();
+        carregar();
+
+        expect(sugestoes().length).toBeGreaterThanOrEqual(3);
+        const primeira = sugestoes()[0];
+        const pergunta = (primeira.textContent ?? '').trim();
+        primeira.click();
+        fixture.detectChanges();
+
+        expect(http.expectOne(`${BASE}/chat`).request.body).toEqual({ pergunta });
+        expect(sugestoes()).toHaveLength(0);
+      });
+
+      it('com conversa no histórico não mostra sugestões', () => {
+        montar();
+        carregar([msg('1', PapelChat.Usuario, 'Oi')]);
+
+        expect(sugestoes()).toHaveLength(0);
+      });
+
+      it('sem provedor cadastrado não mostra sugestões', () => {
+        montar();
+        carregar([], { status: 404, corpo: { message: 'Nenhuma configuração de IA cadastrada.' } });
+
+        expect(sugestoes()).toHaveLength(0);
+      });
     });
   });
 });

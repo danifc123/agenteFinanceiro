@@ -1,5 +1,12 @@
 <div class="page">
-  <h1>Assistente</h1>
+  <header class="cabecalho">
+    <h1>Assistente</h1>
+    @if (mensagens().length > 0) {
+      <button type="button" class="btn-outline btn-apagar" (click)="pedirApagar()">
+        Apagar histórico
+      </button>
+    }
+  </header>
 
   <p class="aviso-ia" role="note">{{ aviso }}</p>
 
@@ -24,7 +31,16 @@
       </div>
     } @else {
       @if (mensagens().length === 0 && pendente() === null) {
-        <p class="muted">Nenhuma conversa ainda. Faça uma pergunta sobre as suas finanças.</p>
+        <div class="vazio">
+          <p class="muted">Nenhuma conversa ainda. Faça uma pergunta sobre as suas finanças.</p>
+          @if (estadoIA() === 'pronto') {
+            <div class="sugestoes" role="group" aria-label="Sugestões de perguntas">
+              @for (s of sugestoes; track s) {
+                <button type="button" class="sugestao" (click)="enviarSugestao(s)">{{ s }}</button>
+              }
+            </div>
+          }
+        </div>
       }
       @for (m of mensagens(); track m.id; let i = $index) {
         <article
@@ -36,7 +52,11 @@
             <strong>{{ m.papel === Papel.Usuario ? 'Você' : 'Assistente' }}</strong>
             <time>{{ m.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</time>
           </header>
-          <p class="texto">{{ m.conteudo }}</p>
+          @if (m.papel === Papel.Usuario) {
+            <p class="texto">{{ m.conteudo }}</p>
+          } @else {
+            <app-markdown class="texto-md" [texto]="m.conteudo" />
+          }
           @if (selo(i)) {
             <p class="selo">
               Números não confirmados: o sistema mostra os valores que ele mesmo calculou.
@@ -84,7 +104,13 @@
           <header><strong>Você</strong></header>
           <p class="texto">{{ p }}</p>
         </article>
-        <p class="muted" role="status">Pensando...</p>
+        <div class="mensagem carregando" role="status">
+          <span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Pensando</span>
+          @if (demorando()) {
+            <span class="dica-demora">Isso pode levar alguns segundos</span>
+          }
+        </div>
       }
     }
   </section>
@@ -97,29 +123,32 @@
   }
 
   <form class="envio" [formGroup]="form" (ngSubmit)="enviar()">
-    <label for="pergunta">Sua pergunta</label>
-    <textarea
-      id="pergunta"
-      formControlName="pergunta"
-      rows="3"
-      [attr.maxlength]="maximo"
-      [attr.disabled]="podePerguntar ? null : ''"
-      placeholder="Ex.: Quanto gastei em março? Onde posso cortar gastos?"
-      (keydown)="aoTeclar($event)"
-    ></textarea>
-    <div class="envio-rodape">
-      <span class="contador">{{ form.controls.pergunta.value.length }}/{{ maximo }}</span>
-      <div class="acoes">
-        @if (mensagens().length > 0) {
-          <button type="button" class="btn-outline" (click)="pedirApagar()">
-            Apagar histórico
-          </button>
-        }
-        <button type="submit" class="btn-primary" [disabled]="pendente() !== null || !podePerguntar">
-          {{ pendente() !== null ? 'Enviando...' : 'Enviar' }}
-        </button>
-      </div>
+    <label for="pergunta" class="so-leitor">Sua pergunta</label>
+    <div class="campo">
+      <textarea
+        id="pergunta"
+        #caixa
+        formControlName="pergunta"
+        rows="1"
+        [attr.maxlength]="maximo"
+        [attr.disabled]="podePerguntar ? null : ''"
+        placeholder="Pergunte ou peça um plano"
+        (keydown)="aoTeclar($event)"
+        (input)="ajustarAltura()"
+      ></textarea>
+      <button
+        type="submit"
+        class="btn-enviar"
+        aria-label="Enviar"
+        [attr.aria-busy]="pendente() !== null"
+        [disabled]="pendente() !== null || !podePerguntar"
+      >
+        <app-icon nome="enviar" />
+      </button>
     </div>
+    @if (mostrarContador) {
+      <p class="contador" aria-live="polite">{{ form.controls.pergunta.value.length }}/{{ maximo }}</p>
+    }
   </form>
 
   @if (confirmandoApagar()) {
