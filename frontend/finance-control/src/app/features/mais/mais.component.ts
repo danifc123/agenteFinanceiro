@@ -52,6 +52,7 @@ export class MaisComponent {
         titulo: 'Investimentos',
         itens: [
           { rota: '/app/planos-investimento', rotulo: 'Planos de investimento', detalhe: 'Seus planos salvos', icone: 'planos' },
+          { rota: '/app/meta', rotulo: 'Meta de aposentadoria', detalhe: 'Idade e renda desejadas', icone: 'meta' },
         ],
       },
       { titulo: 'Conta', itens: conta },

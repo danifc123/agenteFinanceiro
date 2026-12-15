@@ -37,7 +37,7 @@
 - [x] 4.11 Adaptador Google, mesmo procedimento da 4.9; conferir na documentação onde vai a chave e que ela não aparece em URL registrada em log; verificar que os testes passam.
 - [x] 4.12 Adaptador genérico (formato OpenAI com endereço do usuário passando pela guarda de SSRF): testes dos cenários "endereço interno", "sem HTTPS", "passa a resolver para rede interna depois do cadastro" e "redirecionamento para a rede interna"; verificar que passam.
 - [x] 4.13 Tela de configuração do provedor no Angular (`features/`, seguindo o padrão das telas existentes depois de lê-las): escolher provedor, modelo, chave, endereço (só no genérico), texto de consentimento, testar chave, substituir e remover, com estados de carregando, vazio e erro, rótulos e navegação por teclado; verificar com testes Vitest do componente e com `ng build` sem erros.
-- [ ] 4.14 Documentar no `backend/README.md` as rotas de provedor, os provedores aceitos e o aviso de privacidade; verificar que os comandos e rotas descritos funcionam como escritos na instância local.
+- [x] 4.14 Documentar no `backend/README.md` as rotas de provedor, os provedores aceitos e o aviso de privacidade; verificar que os comandos e rotas descritos funcionam como escritos na instância local.
 
 ## 5. Meta de aposentadoria (`retirement-goal`)
 
@@ -45,8 +45,8 @@
 - [x] 5.2 Migration e model de `MetasAposentadoria` (usuário único com FK `CASCADE`); verificar `upgrade` e `downgrade` em SQLite e no PostgreSQL.
 - [x] 5.3 Schemas, repository, serviço e rotas `/api/meta-aposentadoria` (cadastrar, consultar, atualizar, apagar; segunda meta recusada); testes dos cenários de cadastro, idade desejada menor ou igual à atual, acima do máximo, idade fora da faixa, data futura, renda inválida, atualização e apagar; verificar que passam.
 - [x] 5.4 Isolamento e autenticação da meta: testes de 401 sem token e de que A não acessa a meta de B; verificar que passam.
-- [ ] 5.5 Tela da meta no Angular (data de nascimento, idade desejada, renda mensal), com validação igual à do servidor e estados de carregando, vazio e erro; verificar com Vitest e `ng build`.
-- [ ] 5.6 Documentar as rotas da meta no `backend/README.md`; verificar que os exemplos funcionam como escritos.
+- [x] 5.5 Tela da meta no Angular (data de nascimento, idade desejada, renda mensal), com validação igual à do servidor e estados de carregando, vazio e erro; verificar com Vitest e `ng build`.
+- [x] 5.6 Documentar as rotas da meta no `backend/README.md`; verificar que os exemplos funcionam como escritos.
 
 ## 6. Assistente de chat (`ai-assistant-chat`)
 
@@ -60,9 +60,9 @@
 - [x] 6.8 Serviço do chat: sem provedor cadastrado (erro, nenhuma chamada externa), pergunta vazia ou com 2.001 caracteres (validação, nenhuma chamada), 11ª pergunta no minuto (429, nenhuma chamada), sem autenticação (401), falhas do provedor mapeadas (chave recusada, limite do provedor, indisponível em até 30 segundos); testes de integração com o fake; verificar que passam.
 - [x] 6.9 O assistente não altera dados: teste que compara o conteúdo de todas as tabelas de negócio antes e depois de perguntas de alteração e de uma descrição de lançamento com instrução maliciosa (só `MensagensChat` pode mudar, e a chave não aparece na resposta); verificar que passa.
 - [x] 6.10 Histórico e retenção: gravar as mensagens, rotas para consultar e apagar, isolamento (A recebe 404 ao pedir conversa de B), limpeza de mensagens com mais de 12 meses (13 meses apaga, 11 mantém, com relógio falso), tarefa de fundo iniciada e encerrada de forma limpa no `lifespan`; verificar com testes de integração.
-- [ ] 6.11 Rotas `/api/ia/chat` e `/api/ia/chat/historico`, com os cabeçalhos de limite; verificar com testes de ponta a ponta usando o fake.
+- [x] 6.11 Rotas `/api/ia/chat` e `/api/ia/chat/historico`, com os cabeçalhos de limite; verificar com testes de ponta a ponta usando o fake.
 - [x] 6.12 Tela do chat no Angular: aviso de IA permanente e visível sem rolar nem clicar (texto exato da spec), resposta bloqueada exibindo os números calculados, simulação rotulada, histórico, apagar histórico, estados de carregando e erro; verificar com Vitest (incluindo que o aviso está presente na renderização inicial) e `ng build`.
-- [ ] 6.13 Documentar no `backend/README.md` as rotas do chat, os limites e o fluxo de verificação de valores; verificar que os exemplos funcionam como escritos.
+- [x] 6.13 Documentar no `backend/README.md` as rotas do chat, os limites e o fluxo de verificação de valores; verificar que os exemplos funcionam como escritos.
 
 ## 7. Exclusão de conta (`account-deletion`)
 
