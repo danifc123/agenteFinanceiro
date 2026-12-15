@@ -1,0 +1,115 @@
+<div class="page">
+  <h1>Meta de aposentadoria</h1>
+  <p class="intro">
+    Informe quando você quer se aposentar e quanto quer receber por mês. O assistente de IA usa a
+    meta para orientar as suas conversas.
+  </p>
+
+  @if (carregando()) {
+    <p class="muted" role="status">Carregando...</p>
+  } @else if (erroCarga()) {
+    <div class="aviso-erro" role="alert">
+      {{ erroCarga() }}
+      <button type="button" class="btn-outline" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else {
+    @if (meta(); as atual) {
+      @if (!editando()) {
+        <section class="card" aria-labelledby="titulo-meta">
+          <h2 id="titulo-meta">Sua meta</h2>
+          <dl class="dados">
+            <dt>Data de nascimento</dt>
+            <dd>{{ formatarData(atual.dataNascimento) }}</dd>
+            <dt>Idade atual</dt>
+            <dd>{{ atual.idadeAtual }} anos</dd>
+            <dt>Idade desejada</dt>
+            <dd>{{ atual.idadeDesejada }} anos</dd>
+            <dt>Renda mensal desejada</dt>
+            <dd>{{ formatarRenda(atual.rendaMensalDesejada) }}</dd>
+          </dl>
+
+          @if (erroExclusao()) {
+            <div class="aviso-erro" role="alert">{{ erroExclusao() }}</div>
+          }
+
+          <div class="acoes">
+            <button type="button" class="btn-outline" (click)="iniciarEdicao()">Editar</button>
+            <button type="button" class="btn-perigo-outline" (click)="pedirExclusao()">
+              Apagar
+            </button>
+          </div>
+        </section>
+      }
+    } @else {
+      <p class="muted vazio">Você ainda não cadastrou uma meta de aposentadoria.</p>
+    }
+
+    @if (mostraFormulario()) {
+      <section class="card" aria-labelledby="titulo-form">
+        <h2 id="titulo-form">{{ meta() ? 'Editar meta' : 'Cadastrar meta' }}</h2>
+
+        <form class="form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+          @if (erroForm()) {
+            <div class="aviso-erro" role="alert">{{ erroForm() }}</div>
+          }
+
+          <div class="field">
+            <label for="dataNascimento">Data de nascimento</label>
+            <input id="dataNascimento" type="date" formControlName="dataNascimento" />
+          </div>
+
+          <div class="field">
+            <label for="idadeDesejada">Idade desejada para se aposentar (anos)</label>
+            <input
+              id="idadeDesejada"
+              type="number"
+              inputmode="numeric"
+              step="1"
+              formControlName="idadeDesejada"
+            />
+          </div>
+
+          <div class="field">
+            <label for="rendaMensalDesejada">Renda mensal desejada (R$)</label>
+            <input
+              id="rendaMensalDesejada"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              formControlName="rendaMensalDesejada"
+            />
+          </div>
+
+          @if (tentouEnviar() && errosDoFormulario().length > 0) {
+            <ul class="erros-campos" role="alert">
+              @for (e of errosDoFormulario(); track e) {
+                <li>{{ e }}</li>
+              }
+            </ul>
+          }
+
+          <div class="acoes">
+            <button type="submit" class="btn-primary" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : 'Salvar meta' }}
+            </button>
+            @if (meta()) {
+              <button type="button" class="btn-outline" (click)="cancelarEdicao()">Cancelar</button>
+            }
+          </div>
+        </form>
+      </section>
+    }
+  }
+
+  @if (confirmandoExclusao()) {
+    <app-confirm-dialog
+      [titulo]="'Apagar meta de aposentadoria'"
+      [mensagem]="'Apagar remove a meta. O assistente deixa de usá-la até você cadastrar outra.'"
+      [textoConfirmar]="'Apagar'"
+      [textoConfirmando]="'Apagando...'"
+      [loading]="apagando()"
+      (cancelar)="cancelarExclusao()"
+      (confirmar)="confirmarExclusao()"
+    />
+  }
+</div>

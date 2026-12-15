@@ -12,8 +12,6 @@ import { InvestimentosComponent } from './features/investimentos/investimentos.c
 import { PlanosInvestimentoComponent } from './features/planos-investimento/planos-investimento.component';
 import { ExcluirContaComponent } from './features/conta/excluir-conta.component';
 import { MaisComponent } from './features/mais/mais.component';
-import { ProvedorIAComponent } from './features/ia/provedor-ia.component';
-import { ChatComponent } from './features/chat/chat.component';
 
 function authGuard() {
   const auth = inject(AuthService);
@@ -46,8 +44,9 @@ export const routes: Routes = [
       { path: 'usuarios', component: UsuariosListComponent },
       { path: 'mais', component: MaisComponent },
       { path: 'conta', component: ExcluirContaComponent },
-      { path: 'ia', component: ProvedorIAComponent },
-      { path: 'chat', component: ChatComponent },
+      { path: 'ia', loadComponent: () => import('./features/ia/provedor-ia.component').then(m => m.ProvedorIAComponent) },
+      { path: 'chat', loadComponent: () => import('./features/chat/chat.component').then(m => m.ChatComponent) },
+      { path: 'meta', loadComponent: () => import('./features/meta/meta-aposentadoria.component').then(m => m.MetaAposentadoriaComponent) },
       { path: 'conectar-banco', component: ConectarBancoComponent, canActivate: [rootGuard] },
     ],
   },

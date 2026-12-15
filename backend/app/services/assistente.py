@@ -13,6 +13,7 @@ from app.ia.fabrica import FabricaDeProvedor
 from app.ia.limite import LimitadorDeUso
 from app.ia.periodo import MesCitado, detectar_mes
 from app.ia.persona import montar_sistema
+from app.ia.proposta import PropostaPlano, extrair_proposta
 from app.ia.provedor import MensagemIA, ProvedorIA
 from app.ia.verificacao import mensagem_de_divergencia, verificar_valores
 from app.models import MensagemChat
@@ -25,6 +26,11 @@ from app.services.contexto_assistente import ContextoService
 PRAZO_CHAT_SEGUNDOS: float = 30
 # Mensagens anteriores enviadas ao provedor além do contexto (decisão de design D6).
 MENSAGENS_DE_HISTORICO = 10
+_AVISO_PROPOSTA_INVALIDA = (
+    "Não consegui montar uma proposta de plano válida. Se quiser, peça de novo informando "
+    "objetivo, prazo, aporte e perfil de risco."
+)
+_TEXTO_DA_PROPOSTA = "Preparei uma proposta de plano para você revisar."
 _SEM_PROVEDOR = (
     "É preciso cadastrar um provedor de IA antes de usar o chat. Cadastre-o na configuração de IA."
 )
@@ -35,6 +41,7 @@ class RespostaDoChat:
     periodo: PeriodoConsiderado
     texto: str
     verificada: bool
+    proposta: PropostaPlano | None = None
 
 
 def janela_de_historico(historico: Sequence[MensagemChat]) -> list[MensagemIA]:
@@ -116,15 +123,22 @@ class AssistenteService:
             sistema=montar_sistema(contexto.json),
             mensagens=[*janela_de_historico(historico), MensagemIA("user", pergunta)],
         )
-        verificada = verificar_valores(bruta, pergunta, contexto.valores)
+        extraida = extrair_proposta(bruta)
+        texto = extraida.texto
+        if extraida.proposta is not None and not texto.strip():
+            texto = _TEXTO_DA_PROPOSTA
+        verificada = verificar_valores(texto, pergunta, contexto.valores)
         if verificada.aprovado:
             exibida = verificada.texto.strip()
+            if extraida.descartada:
+                exibida = f"{exibida}\n\n{_AVISO_PROPOSTA_INVALIDA}"
         else:
             referencias = _chaves_de_referencia(self._hoje, mes)
             exibida = mensagem_de_divergencia(verificada, contexto.valores, referencias)
         exibida = f"{exibida}\n\nPeríodo considerado: {contexto.periodo.descricao}."
         await self._mensagens.adicionar_par(usuario_id, pergunta, exibida)
-        return RespostaDoChat(contexto.periodo, exibida, verificada.aprovado)
+        proposta = extraida.proposta if verificada.aprovado else None
+        return RespostaDoChat(contexto.periodo, exibida, verificada.aprovado, proposta)
 
     async def _completar(
         self, provedor: ProvedorIA, *, sistema: str, mensagens: list[MensagemIA]

@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ChatComponent } from './chat.component';
-import { MensagemChat, PapelChat } from './chat.service';
+import { MensagemChat, PapelChat, PropostaPlano } from './chat.service';
 import { apiConfig } from '../../core/config/api.config';
 
 const BASE = `${apiConfig.apiUrl}/ia`;
@@ -17,10 +17,21 @@ function msg(id: string, papel: PapelChat, conteudo: string): MensagemChat {
   return { id, papel, conteudo, criadoEm: '2026-12-14T10:00:00Z' };
 }
 
-function resposta(texto: string, verificada = true) {
+const PROPOSTA: PropostaPlano = {
+  nome: 'Casa própria',
+  objetivo: 1,
+  perfilRisco: 1,
+  prazoAnos: 10,
+  valorInicial: 5000,
+  aporteMensal: 800,
+  taxaAnual: 8,
+};
+
+function resposta(texto: string, verificada = true, propostaPlano: PropostaPlano | null = null) {
   return {
     resposta: texto,
     verificada,
+    propostaPlano,
     periodo: { descricao: 'últimos 3 meses', inicio: '2026-09-14', fim: '2026-12-14', truncado: false },
   };
 }
@@ -360,5 +371,128 @@ describe('ChatComponent', () => {
     montar();
     carregar([], { status: 404, corpo: null });
     expect(texto()).toContain(AVISO);
+  });
+
+  describe('proposta de plano', () => {
+    const cartao = (): HTMLElement | null => el().querySelector('.proposta');
+
+    function comProposta(): void {
+      montar();
+      carregar();
+      perguntar('Monte um plano para mim');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Segue a proposta.', true, PROPOSTA));
+      fixture.detectChanges();
+    }
+
+    it('mostra o cartão com os valores e o rótulo de taxa hipotética', () => {
+      comProposta();
+
+      expect(cartao()).not.toBeNull();
+      expect(texto()).toContain('Casa própria');
+      expect(texto()).toContain('Médio prazo');
+      expect(texto()).toContain('Moderado');
+      expect(texto()).toContain('10 anos');
+      expect(texto()).toContain('5.000,00');
+      expect(texto()).toContain('800,00');
+      expect(texto()).toContain('8% ao ano');
+      expect(texto()).toContain('hipotética');
+      expect(texto()).toContain('não é garantia de retorno');
+      expect(botao('Salvar plano')).toBeDefined();
+      expect(botao('Descartar')).toBeDefined();
+    });
+
+    it('não mostra cartão quando a resposta não traz proposta', () => {
+      montar();
+      carregar();
+      perguntar('Oi');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Olá.'));
+      fixture.detectChanges();
+
+      expect(cartao()).toBeNull();
+    });
+
+    it('não cria nada só por mostrar a proposta', () => {
+      comProposta();
+
+      http.expectNone(`${apiConfig.apiUrl}/planos-investimento`);
+    });
+
+    it('salvar cria o plano com os valores do cartão e confirma o sucesso', () => {
+      comProposta();
+
+      botao('Salvar plano')!.click();
+      fixture.detectChanges();
+
+      const req = http.expectOne(`${apiConfig.apiUrl}/planos-investimento`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(PROPOSTA);
+      expect(botao('Salvando')?.disabled).toBe(true);
+      req.flush({ ...PROPOSTA, id: 'p1', criadoEm: '2026-12-15T10:00:00Z' });
+      fixture.detectChanges();
+
+      expect(texto()).toContain('Plano salvo');
+      expect(el().querySelector('a[href="/app/planos-investimento"]')).not.toBeNull();
+      expect(botao('Salvar plano')).toBeUndefined();
+    });
+
+    it('não permite salvar duas vezes enquanto a primeira chamada está em andamento', () => {
+      comProposta();
+      const salvar = botao('Salvar plano')!;
+
+      salvar.click();
+      salvar.click();
+      fixture.detectChanges();
+
+      const reqs = http.match(`${apiConfig.apiUrl}/planos-investimento`);
+      expect(reqs.length).toBe(1);
+      reqs[0].flush({ ...PROPOSTA, id: 'p1', criadoEm: '2026-12-15T10:00:00Z' });
+    });
+
+    it('descartar remove o cartão sem criar plano', () => {
+      comProposta();
+
+      botao('Descartar')!.click();
+      fixture.detectChanges();
+
+      expect(cartao()).toBeNull();
+      http.expectNone(`${apiConfig.apiUrl}/planos-investimento`);
+    });
+
+    it('se o servidor recusar, mostra o erro e mantém o cartão para nova tentativa', () => {
+      comProposta();
+
+      botao('Salvar plano')!.click();
+      http
+        .expectOne(`${apiConfig.apiUrl}/planos-investimento`)
+        .flush({ message: 'Informe um prazo válido.' }, { status: 400, statusText: 'x' });
+      fixture.detectChanges();
+
+      expect(el().querySelector('.proposta [role=alert]')?.textContent).toContain(
+        'Informe um prazo válido.'
+      );
+      expect(botao('Salvar plano')?.disabled).toBe(false);
+    });
+
+    it('uma nova resposta sem proposta tira o cartão anterior', () => {
+      comProposta();
+
+      perguntar('Outra coisa');
+      http.expectOne(`${BASE}/chat`).flush(resposta('Claro.'));
+      fixture.detectChanges();
+
+      expect(cartao()).toBeNull();
+    });
+
+    it('apagar o histórico também remove o cartão', () => {
+      comProposta();
+
+      botao('Apagar histórico')!.click();
+      fixture.detectChanges();
+      (el().querySelector('app-confirm-dialog .btn-danger') as HTMLButtonElement).click();
+      http.expectOne(`${BASE}/chat/historico`).flush(null, { status: 204, statusText: 'x' });
+      fixture.detectChanges();
+
+      expect(cartao()).toBeNull();
+    });
   });
 });
