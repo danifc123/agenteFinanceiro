@@ -1,3 +1,4 @@
+import { dataLocal } from '../../shared/data-local/data-local';
 import { MascaraValorDirective } from '../../shared/mascara-valor/mascara-valor.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
@@ -136,7 +137,7 @@ export class ReceitasListComponent implements OnInit {
   abrirNova(): void {
     this.editandoId.set(null);
     this.mostrandoNovaCategoria.set(false);
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = dataLocal(new Date());
     this.form.reset({
       valor: '',
       data: hoje,
