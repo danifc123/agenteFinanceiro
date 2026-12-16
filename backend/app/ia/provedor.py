@@ -13,6 +13,12 @@ class MensagemIA:
     conteudo: str
 
 
+class TextoCortado(str):
+    """Texto que o provedor interrompeu por bater no limite de tokens da resposta."""
+
+    __slots__ = ()
+
+
 class ProvedorIA(Protocol):
     """Fronteira de I/O com um provedor de IA (Google, Anthropic, OpenAI ou genérico)."""
 

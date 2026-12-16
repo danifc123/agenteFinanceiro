@@ -12,12 +12,12 @@ import httpx
 from app.exceptions import ProvedorIndisponivel
 from app.ia.cliente_seguro import ClienteSeguro
 from app.ia.erros_http import verificar_resposta
-from app.ia.provedor import MensagemIA
+from app.ia.provedor import MensagemIA, TextoCortado
 
 URL_MENSAGENS = "https://api.anthropic.com/v1/messages"
 # Versão da API usada pelo SDK oficial atual; confirmar com a chave real (tarefa 6.1).
 VERSAO_API = "2026-10-21"
-_MAX_TOKENS_RESPOSTA = 1024
+_MAX_TOKENS_RESPOSTA = 4096
 _MAX_TOKENS_TESTE = 8
 _PRAZO_RESPOSTA_SEGUNDOS = 60
 _PRAZO_TESTE_SEGUNDOS = 10
@@ -34,7 +34,9 @@ class ProvedorAnthropic:
         resposta = await self._enviar(
             sistema, mensagens, _MAX_TOKENS_RESPOSTA, _PRAZO_RESPOSTA_SEGUNDOS
         )
-        return _extrair_texto(resposta)
+        texto = _extrair_texto(resposta)
+        cortada = resposta.json().get("stop_reason") == "max_tokens"
+        return TextoCortado(texto) if cortada else texto
 
     async def testar(self) -> None:
         """Chamada mínima (poucos tokens) só para saber se a chave é aceita.

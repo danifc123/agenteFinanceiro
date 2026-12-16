@@ -16,12 +16,12 @@ import httpx
 from app.exceptions import ProvedorIndisponivel
 from app.ia.cliente_seguro import ClienteSeguro
 from app.ia.erros_http import verificar_resposta
-from app.ia.provedor import MensagemIA
+from app.ia.provedor import MensagemIA, TextoCortado
 
 URL_OPENAI = "https://api.openai.com/v1/chat/completions"
 # Nome atual do limite na OpenAI; `max_tokens` é legado e modelos de raciocínio o recusam.
 PARAMETRO_LIMITE_OPENAI = "max_completion_tokens"
-_MAX_TOKENS_RESPOSTA = 1024
+_MAX_TOKENS_RESPOSTA = 4096
 # Folga para modelos de raciocínio, cujo limite inclui os tokens de raciocínio.
 _MAX_TOKENS_TESTE = 16
 _PRAZO_RESPOSTA_SEGUNDOS = 60
@@ -49,7 +49,9 @@ class ProvedorOpenAI:
         resposta = await self._enviar(
             sistema, mensagens, _MAX_TOKENS_RESPOSTA, _PRAZO_RESPOSTA_SEGUNDOS
         )
-        return _extrair_texto(resposta)
+        texto = _extrair_texto(resposta)
+        motivo = resposta.json()["choices"][0].get("finish_reason")
+        return TextoCortado(texto) if motivo == "length" else texto
 
     async def testar(self) -> None:
         """Chamada mínima só para saber se a chave é aceita.

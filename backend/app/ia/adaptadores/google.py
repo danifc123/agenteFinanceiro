@@ -16,7 +16,7 @@ import httpx
 from app.exceptions import ChaveRecusada, ErroNegocio, ProvedorIndisponivel
 from app.ia.cliente_seguro import ClienteSeguro
 from app.ia.erros_http import verificar_resposta
-from app.ia.provedor import FonteWeb, MensagemIA, ResultadoPesquisa
+from app.ia.provedor import FonteWeb, MensagemIA, ResultadoPesquisa, TextoCortado
 
 URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 _PREFIXO_MODELO = "models/"
@@ -25,8 +25,8 @@ _PREFIXO_MODELO = "models/"
 _MODELO_VALIDO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _MOTIVO_CHAVE_INVALIDA = "API_KEY_INVALID"
 _PAPEL_DA_API = {"user": "user", "assistant": "model"}
-_MAX_TOKENS_RESPOSTA = 1024
-_MAX_TOKENS_PESQUISA = 2048
+_MAX_TOKENS_RESPOSTA = 4096
+_MAX_TOKENS_PESQUISA = 4096
 _MAX_TOKENS_TESTE = 16
 _PRAZO_RESPOSTA_SEGUNDOS = 60
 _PRAZO_TESTE_SEGUNDOS = 10
@@ -63,7 +63,7 @@ class ProvedorGoogle:
         resposta = await self._enviar(
             sistema, mensagens, _MAX_TOKENS_RESPOSTA, _PRAZO_RESPOSTA_SEGUNDOS
         )
-        return _extrair_texto(resposta)
+        return _texto_da_resposta(resposta)
 
     async def pesquisar(self, *, sistema: str, pergunta: str) -> ResultadoPesquisa:
         """Responde a pergunta com a busca do Google ligada (Grounding with Google Search).
@@ -77,7 +77,7 @@ class ProvedorGoogle:
             _PRAZO_RESPOSTA_SEGUNDOS,
             ferramentas=_FERRAMENTA_DE_BUSCA,
         )
-        texto = _extrair_texto(resposta)
+        texto = _texto_da_resposta(resposta)
         metadados = _metadados_de_busca(resposta)
         return ResultadoPesquisa(
             texto=texto,
@@ -168,6 +168,13 @@ def _extrair_texto(resposta: httpx.Response) -> str:
     if not textos:
         raise ProvedorIndisponivel
     return "".join(textos)
+
+
+def _texto_da_resposta(resposta: httpx.Response) -> str:
+    """Texto da resposta, marcado como `TextoCortado` se ela bateu no limite de tokens."""
+    texto = _extrair_texto(resposta)
+    motivo = resposta.json()["candidates"][0].get("finishReason")
+    return TextoCortado(texto) if motivo == "MAX_TOKENS" else texto
 
 
 def _metadados_de_busca(resposta: httpx.Response) -> dict[str, Any]:

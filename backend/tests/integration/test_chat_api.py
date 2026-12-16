@@ -21,7 +21,7 @@ from app.dependencies import (
 from app.exceptions import ChaveRecusada, LimiteDoProvedor, ProvedorIndisponivel
 from app.ia.limite import LimitadorDeUso
 from app.ia.persona import PERSONA, PERSONA_PESQUISA
-from app.ia.provedor import FonteWeb, ResultadoPesquisa
+from app.ia.provedor import FonteWeb, ResultadoPesquisa, TextoCortado
 from app.models import ConfiguracaoIA, MensagemChat
 from app.models.enums import PapelChat
 from tests.fakes.provedor_ia import ProvedorIAFake, ProvedorIAFakeComPesquisa
@@ -643,6 +643,59 @@ async def test_periodo_considerado_aparece_uma_vez_mesmo_que_o_modelo_o_escreva(
 
     assert corpo["resposta"].count("Período considerado") == 1
     assert "Comece pela reserva." in corpo["resposta"]
+
+
+# --- resposta cortada pelo limite de tamanho ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "cortada",
+    [
+        "O principal risco é a inflação",
+        "O principal risco é a inflação\n\n<simulacao>Se você aplicar R$ 500 por",
+        'O principal risco é a inflação\n\n<plano>{"nome": "Meu plano", "objetivo": "apos',
+        "O principal risco é a inflação\n\nSua sobra foi de {{economi",
+    ],
+)
+async def test_resposta_cortada_exibe_o_que_chegou_e_avisa(
+    client: httpx.AsyncClient, ana_pronta: dict, fabrica: FabricaDeTeste, cortada: str
+) -> None:
+    fabrica.fake.resposta = TextoCortado(cortada)
+
+    corpo = (await _perguntar(client, ana_pronta["headers"], "O que seria bom investir?")).json()
+
+    assert corpo["verificada"] is True
+    assert "O principal risco é a inflação" in corpo["resposta"]
+    assert "ficou longa e foi cortada" in corpo["resposta"]
+    assert "continue" in corpo["resposta"]
+    for resto in ("<simulacao>", "<plano>", "{{", "R$ 500", "Não consegui montar"):
+        assert resto not in corpo["resposta"]
+
+
+async def test_resposta_completa_nao_leva_o_aviso_de_corte(
+    client: httpx.AsyncClient, ana_pronta: dict, fabrica: FabricaDeTeste
+) -> None:
+    fabrica.fake.resposta = "Resposta inteira."
+
+    corpo = (await _perguntar(client, ana_pronta["headers"], "Oi")).json()
+
+    assert "cortada" not in corpo["resposta"]
+
+
+async def test_pesquisa_cortada_leva_o_aviso_de_corte(
+    client: httpx.AsyncClient, ana_pesquisa: dict, fabrica_pesquisa: FabricaDeTeste
+) -> None:
+    fabrica_pesquisa.fake.resultado = ResultadoPesquisa(  # type: ignore[attr-defined]
+        texto=TextoCortado("As principais tendências são")
+    )
+
+    corpo = (await _perguntar(client, ana_pesquisa["headers"], "Tendências?")).json()
+
+    assert "ficou longa e foi cortada" in corpo["resposta"]
+
+
+def test_prazo_do_chat_e_de_60_segundos() -> None:
+    assert dependencias.PRAZO_CHAT_SEGUNDOS == 60
 
 
 # --- pesquisa automática na internet ------------------------------------------------------------
