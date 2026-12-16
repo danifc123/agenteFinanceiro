@@ -124,7 +124,7 @@
           </div>
           <div class="field">
             <label for="valor">Valor (R$)</label>
-            <input id="valor" type="text" formControlName="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" autofocus />
+            <input id="valor" type="text" appMascaraValor formControlName="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" autofocus />
             @if (form.controls.valor.touched && form.controls.valor.errors) {
               <span class="field-error">Valor obrigatório e maior que zero.</span>
             }

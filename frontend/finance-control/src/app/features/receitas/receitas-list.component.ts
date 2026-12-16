@@ -1,3 +1,4 @@
+import { MascaraValorDirective } from '../../shared/mascara-valor/mascara-valor.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ type FiltroTipo = 'todas' | 'fixas' | 'variaveis';
 @Component({
   selector: 'app-receitas-list',
   standalone: true,
-  imports: [IconComponent, CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent, ConfirmDialogComponent],
+  imports: [IconComponent, CommonModule, ReactiveFormsModule, MascaraValorDirective, NovaCategoriaDialogComponent, ConfirmDialogComponent],
   templateUrl: './receitas-list.component.html',
   styleUrl: './receitas-list.component.css',
 })
