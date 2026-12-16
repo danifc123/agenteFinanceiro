@@ -9,9 +9,15 @@ from datetime import date
 from app.exceptions import (
     ErroDominio,
     ErroNegocio,
-    LimiteDePesquisas,
     LimiteExcedido,
     ProvedorIndisponivel,
+)
+from app.ia.consulta import (
+    DadosPrivados,
+    coletar_dados_privados,
+    consulta_e_segura,
+    extrair_pedido,
+    sem_pedido,
 )
 from app.ia.contexto import PeriodoConsiderado
 from app.ia.criptografia import CofreDeChaves
@@ -41,9 +47,14 @@ _AVISO_PROPOSTA_INVALIDA = (
     "objetivo, prazo, aporte e perfil de risco."
 )
 _TEXTO_DA_PROPOSTA = "Preparei uma proposta de plano para você revisar."
-_SEM_BUSCA = (
-    "O seu provedor de IA não oferece pesquisa na internet. Pergunte sem a pesquisa ou "
-    "cadastre um provedor Google (Gemini), que oferece essa função."
+_CONSULTA_RECUSADA = (
+    "Eu quis pesquisar na internet, mas não consegui montar uma consulta que não repita dados "
+    "seus. Pergunte de novo com termos mais gerais (por exemplo, sem nomes, valores ou "
+    "descrições dos seus lançamentos)."
+)
+_LIMITE_DE_PESQUISAS = (
+    "Você atingiu o limite de {maximo} pesquisas na internet por dia. Posso responder com o que "
+    "já sei se você reformular a pergunta, ou você pode tentar de novo amanhã."
 )
 _SEM_PROVEDOR = (
     "É preciso cadastrar um provedor de IA antes de usar o chat. Cadastre-o na configuração de IA."
@@ -58,6 +69,7 @@ class RespostaDoChat:
     verificada: bool
     proposta: PropostaPlano | None = None
     pesquisou: bool = False
+    consulta: str | None = None
     fontes: tuple[FonteWeb, ...] | None = None
     sugestoes_html: str | None = None
 
@@ -123,9 +135,7 @@ class AssistenteService:
         self._mensagens = mensagens
         self._prazo = prazo_segundos
 
-    async def perguntar(
-        self, usuario_id: uuid.UUID, pergunta: str, *, pesquisar_na_internet: bool = False
-    ) -> RespostaDoChat:
+    async def perguntar(self, usuario_id: uuid.UUID, pergunta: str) -> RespostaDoChat:
         """Responde a pergunta do próprio usuário.
 
         Levanta ErroNegocio (sem provedor), LimiteExcedido (10 por minuto; o provedor não é
@@ -139,17 +149,27 @@ class AssistenteService:
         provedor = self._fabrica(
             configuracao, self._cofre.decifrar(configuracao.chave_criptografada)
         )
-        if pesquisar_na_internet:
-            return await self._pesquisar(usuario_id, pergunta, provedor)
         self._limitador.registrar(usuario_id)
         mes = detectar_mes(pergunta, self._hoje)
         contexto = await self._contexto.montar(usuario_id, mes)
         historico = await self._mensagens.ultimas(usuario_id, MENSAGENS_DE_HISTORICO)
+        com_busca = isinstance(provedor, ProvedorComPesquisa)
         bruta = await self._completar(
             provedor,
-            sistema=montar_sistema(contexto.json),
+            sistema=montar_sistema(contexto.json, com_pesquisa=com_busca),
             mensagens=[*janela_de_historico(historico), MensagemIA("user", pergunta)],
         )
+        pedido = extrair_pedido(bruta)
+        if pedido is not None and isinstance(provedor, ProvedorComPesquisa):
+            dados = coletar_dados_privados(contexto.json)
+            return await self._atender_pedido(
+                usuario_id, pergunta, provedor, pedido.consulta, dados
+            )
+        if pedido is not None:
+            # Provedor sem busca: o marcador não vale nada e sai do texto.
+            bruta = sem_pedido(bruta)
+            if not bruta.strip():
+                raise ProvedorIndisponivel
         extraida = extrair_proposta(bruta)
         texto = extraida.texto
         if extraida.proposta is not None and not texto.strip():
@@ -167,35 +187,49 @@ class AssistenteService:
         proposta = extraida.proposta if verificada.aprovado else None
         return RespostaDoChat(contexto.periodo, exibida, verificada.aprovado, proposta)
 
-    async def _pesquisar(
-        self, usuario_id: uuid.UUID, pergunta: str, provedor: ProvedorIA
+    async def _atender_pedido(
+        self,
+        usuario_id: uuid.UUID,
+        pergunta: str,
+        provedor: ProvedorComPesquisa,
+        consulta: str | None,
+        dados: DadosPrivados,
     ) -> RespostaDoChat:
-        """Pergunta com busca na internet: sem dados do usuário, sem histórico, sem proposta.
+        """O modelo pediu uma busca: valida a consulta e pesquisa sem dados do usuário.
 
-        A verificação de valores não se aplica: os números vêm da internet e a resposta leva o
-        aviso, a data e as fontes. Links escritos pelo modelo são removidos.
+        A busca recebe só a consulta (sem dados, sem histórico). Consulta fora do formato ou que
+        repete dado do usuário não é pesquisada. A verificação de valores não se aplica: os números
+        vêm da internet e a resposta leva o aviso, a data e as fontes. Links do modelo saem.
         """
-        if not isinstance(provedor, ProvedorComPesquisa):
-            raise ErroNegocio(_SEM_BUSCA)
-        self._limitador.registrar(usuario_id)
+        if consulta is None or not consulta_e_segura(consulta, dados):
+            return await self._responder_sem_busca(usuario_id, pergunta, _CONSULTA_RECUSADA)
         try:
             self._limitador_pesquisa.registrar(usuario_id)
         except LimiteExcedido:
-            raise LimiteDePesquisas(self._limitador_pesquisa.maximo) from None
-        resultado = await self._buscar(provedor, pergunta)
+            mensagem = _LIMITE_DE_PESQUISAS.format(maximo=self._limitador_pesquisa.maximo)
+            return await self._responder_sem_busca(usuario_id, pergunta, mensagem)
+        resultado = await self._buscar(provedor, consulta)
         texto = remover_links(extrair_proposta(resultado.texto).texto)
         if not texto:
             raise ProvedorIndisponivel
-        exibida = f"{texto}\n\n{montar_rodape(self._hoje, resultado.fontes)}"
+        rodape = montar_rodape(self._hoje, resultado.fontes)
+        exibida = f"Pesquisei: «{consulta}»\n\n{texto}\n\n{rodape}"
         await self._mensagens.adicionar_par(usuario_id, pergunta, exibida)
         return RespostaDoChat(
             periodo=None,
             texto=exibida,
             verificada=True,
             pesquisou=True,
+            consulta=consulta,
             fontes=resultado.fontes,
             sugestoes_html=resultado.sugestoes_html,
         )
+
+    async def _responder_sem_busca(
+        self, usuario_id: uuid.UUID, pergunta: str, mensagem: str
+    ) -> RespostaDoChat:
+        await self._mensagens.adicionar_par(usuario_id, pergunta, mensagem)
+        return RespostaDoChat(periodo=None, texto=mensagem, verificada=True)
 
     async def _buscar(self, provedor: ProvedorComPesquisa, pergunta: str) -> ResultadoPesquisa:
         try:

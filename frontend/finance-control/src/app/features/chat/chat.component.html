@@ -127,7 +127,7 @@
         </article>
         <div class="mensagem carregando" role="status">
           <span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>{{ pesquisando() ? 'Pesquisando na internet' : 'Pensando' }}</span>
+          <span>Pensando</span>
           @if (demorando()) {
             <span class="dica-demora">Isso pode levar alguns segundos</span>
           }
@@ -144,23 +144,6 @@
   }
 
   <form class="envio" [formGroup]="form" (ngSubmit)="enviar()">
-    <div class="pesquisa-linha">
-      <button
-        type="button"
-        class="chave-pesquisa"
-        [attr.aria-pressed]="pesquisar()"
-        [disabled]="!podePerguntar || pendente() !== null"
-        (click)="alternarPesquisa()"
-      >
-        <app-icon nome="pesquisar" />
-        Pesquisar na internet
-      </button>
-      @if (pesquisar()) {
-        <span class="ajuda-pesquisa">
-          Envia só a sua pergunta, e seus dados financeiros não são enviados.
-        </span>
-      }
-    </div>
     <label for="pergunta" class="so-leitor">Sua pergunta</label>
     <div class="campo">
       <textarea
