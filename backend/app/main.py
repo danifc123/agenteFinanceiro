@@ -16,7 +16,16 @@ from app.config import SENHA_ROOT_PADRAO, Settings, get_settings
 from app.database import get_engine, get_sessionmaker
 from app.exceptions import ErroDominio
 from app.ia.retencao import encerrar_retencao, iniciar_retencao
-from app.routers import auth, categorias, financeiro, ia, investimentos, meta, usuarios
+from app.routers import (
+    auth,
+    categorias,
+    financeiro,
+    ia,
+    importacao,
+    investimentos,
+    meta,
+    usuarios,
+)
 
 _log = logging.getLogger(__name__)
 
@@ -104,6 +113,7 @@ def create_app() -> FastAPI:
     api.include_router(financeiro.despesas)
     api.include_router(ia.chat)
     api.include_router(ia.provedor)
+    api.include_router(importacao.router)
     api.include_router(investimentos.investimentos)
     api.include_router(investimentos.planos)
     api.include_router(meta.router)

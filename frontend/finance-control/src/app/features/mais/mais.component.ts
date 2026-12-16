@@ -37,10 +37,16 @@ export class MaisComponent {
     if (this.root()) {
       conta.push(
         { rota: '/app/usuarios', rotulo: 'Usuários', detalhe: 'Todos os cadastros', icone: 'usuarios' },
-        { rota: '/app/conectar-banco', rotulo: 'Conectar banco', detalhe: 'Importar transações', icone: 'banco' }
+        { rota: '/app/conectar-banco', rotulo: 'Conectar banco', detalhe: 'Open Finance, em breve', icone: 'banco' }
       );
     }
     return [
+      {
+        titulo: 'Lançamentos',
+        itens: [
+          { rota: '/app/importar-extrato', rotulo: 'Importar extrato', detalhe: 'PDF do banco ou do cartão', icone: 'importar' },
+        ],
+      },
       {
         titulo: 'Inteligência',
         itens: [

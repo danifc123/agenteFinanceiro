@@ -23,6 +23,7 @@ const ABAS: Destino[] = [
 
 /** Destinos secundários: ficam na tela "Mais" no celular e na barra lateral no desktop. */
 const SECUNDARIOS: Destino[] = [
+  { rota: '/app/importar-extrato', rotulo: 'Importar extrato', icone: 'importar' },
   { rota: '/app/planos-investimento', rotulo: 'Planos de investimento', icone: 'planos' },
   { rota: '/app/meta', rotulo: 'Meta de aposentadoria', icone: 'meta' },
   { rota: '/app/chat', rotulo: 'Assistente', icone: 'chat' },

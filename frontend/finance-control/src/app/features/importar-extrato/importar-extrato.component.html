@@ -1,0 +1,152 @@
+<div class="pagina">
+  <header class="cabecalho">
+    <h1>Importar extrato</h1>
+    <p>Envie o PDF do banco ou do cartão. Você revisa tudo antes de salvar.</p>
+  </header>
+
+  @switch (etapa()) {
+    @case ('escolher') {
+      <form class="cartao" (submit)="$event.preventDefault(); ler()">
+        <fieldset class="origem">
+          <legend>O que você vai enviar?</legend>
+          <label [class.ativa]="origem() === 'conta'">
+            <input type="radio" name="origem" [checked]="origem() === 'conta'" (change)="origem.set('conta')" />
+            Extrato da conta
+          </label>
+          <label [class.ativa]="origem() === 'cartao'">
+            <input type="radio" name="origem" [checked]="origem() === 'cartao'" (change)="origem.set('cartao')" />
+            Fatura do cartão
+          </label>
+        </fieldset>
+
+        <label class="arquivo" [class.escolhido]="arquivo()">
+          <app-icon nome="importar" />
+          <span class="arquivo-nome">{{ arquivo()?.name ?? 'Escolher o PDF' }}</span>
+          <span class="arquivo-dica">Até 5 MB, sem senha. PDF de foto não funciona.</span>
+          <input type="file" accept="application/pdf,.pdf" (change)="aoEscolherArquivo($event)" />
+        </label>
+
+        <label class="consentimento">
+          <input type="checkbox" [checked]="consentimento()" (change)="consentimento.set($any($event.target).checked)" />
+          <span>
+            Autorizo enviar as movimentações desse PDF ao meu provedor de IA para organizá-las.
+            CPF, agência, conta e número do cartão são removidos antes quando reconhecidos, mas
+            nomes de lojas e de pessoas seguem, e o provedor pode usar esses dados conforme o plano dele.
+          </span>
+        </label>
+
+        @if (erro()) {
+          <div class="erro" role="alert">
+            <p>{{ erro() }}</p>
+            @if (faltaProvedor()) {
+              <a routerLink="/app/ia">Configurar a IA</a>
+            }
+          </div>
+        }
+
+        <button type="submit" class="botao" [disabled]="!arquivo() || !consentimento()">Ler o PDF</button>
+      </form>
+    }
+
+    @case ('lendo') {
+      <div class="cartao lendo" role="status">
+        <span class="giro" aria-hidden="true"></span>
+        <p><strong>Lendo o PDF...</strong></p>
+        <p class="suave">Pode levar até dois minutos. Não feche esta tela.</p>
+      </div>
+    }
+
+    @case ('revisar') {
+      <p class="instrucao">
+        Encontrei {{ linhas().length }} {{ linhas().length === 1 ? 'movimentação' : 'movimentações' }}.
+        Confira, ajuste o que precisar e desmarque o que não quer cadastrar.
+      </p>
+
+      <ul class="linhas">
+        @for (linha of linhas(); track $index; let i = $index) {
+          <li class="linha" [class.fora]="!linha.marcado">
+            <div class="linha-topo">
+              <label class="marcar">
+                <input type="checkbox" [checked]="linha.marcado" (change)="alterar(i, { marcado: $any($event.target).checked })" />
+                <span>{{ linha.marcado ? 'Importar' : 'Não importar' }}</span>
+              </label>
+              @if (textoDoSelo(linha); as selo) {
+                <span class="selo">{{ selo }}</span>
+              }
+            </div>
+
+            <div class="campos">
+              <label class="campo largo">
+                <span>Descrição</span>
+                <input type="text" maxlength="500" [ngModel]="linha.descricao" (ngModelChange)="alterar(i, { descricao: $event })" [disabled]="!linha.marcado" />
+              </label>
+              <label class="campo">
+                <span>Valor (R$)</span>
+                <input type="text" appMascaraValor inputmode="decimal" placeholder="0,00" [ngModel]="linha.valor" (ngModelChange)="alterar(i, { valor: $event })" [disabled]="!linha.marcado" />
+              </label>
+              <label class="campo">
+                <span>Data</span>
+                <input type="date" [ngModel]="linha.data" (ngModelChange)="alterar(i, { data: $event })" [disabled]="!linha.marcado" />
+              </label>
+              <label class="campo">
+                <span>Entra como</span>
+                <select [ngModel]="linha.natureza" (ngModelChange)="mudarNatureza(i, $event)" [disabled]="!linha.marcado">
+                  <option value="despesa">Despesa</option>
+                  <option value="receita">Receita</option>
+                </select>
+              </label>
+              <label class="campo">
+                <span>Tipo</span>
+                <select [ngModel]="linha.tipo" (ngModelChange)="alterar(i, { tipo: $event })" [disabled]="!linha.marcado">
+                  <option [ngValue]="Tipo.Variavel">Variável</option>
+                  <option [ngValue]="Tipo.Fixo">Fixa</option>
+                </select>
+              </label>
+              <label class="campo largo">
+                <span>Categoria</span>
+                <select [ngModel]="linha.categoriaId" (ngModelChange)="alterar(i, { categoriaId: $event })" [disabled]="!linha.marcado">
+                  <option [ngValue]="null">Nenhuma</option>
+                  @for (c of categoriasDe(linha.natureza); track c.id) {
+                    <option [ngValue]="c.id">{{ c.nome }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="fechamento">
+        <p class="totais">
+          <span>Despesas <strong>{{ totais().despesas }}</strong></span>
+          <span>Receitas <strong>{{ totais().receitas }}</strong></span>
+        </p>
+        @if (erro()) {
+          <div class="erro" role="alert"><p>{{ erro() }}</p></div>
+        }
+        <div class="acoes">
+          <button type="button" class="botao secundario" (click)="recomecar()" [disabled]="salvando()">Cancelar</button>
+          <button type="button" class="botao" (click)="importar()" [disabled]="salvando() || marcadas().length === 0">
+            {{ salvando() ? 'Importando...' : 'Importar ' + marcadas().length }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @case ('pronto') {
+      <div class="cartao pronto" role="status">
+        <p><strong>Importação concluída.</strong></p>
+        <p class="suave">
+          {{ resultado().despesas }} {{ resultado().despesas === 1 ? 'despesa' : 'despesas' }} e
+          {{ resultado().receitas }} {{ resultado().receitas === 1 ? 'receita' : 'receitas' }} cadastradas.
+          Se o extrato é de outro mês, use o filtro de período para vê-las.
+        </p>
+        <div class="acoes">
+          <a class="botao secundario" routerLink="/app/receitas">Ver receitas</a>
+          <a class="botao" routerLink="/app/despesas">Ver despesas</a>
+        </div>
+        <button type="button" class="botao secundario" (click)="recomecar()">Importar outro PDF</button>
+      </div>
+    }
+  }
+</div>

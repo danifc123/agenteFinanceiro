@@ -47,6 +47,7 @@ export const routes: Routes = [
       { path: 'ia', loadComponent: () => import('./features/ia/provedor-ia.component').then(m => m.ProvedorIAComponent) },
       { path: 'chat', loadComponent: () => import('./features/chat/chat.component').then(m => m.ChatComponent) },
       { path: 'meta', loadComponent: () => import('./features/meta/meta-aposentadoria.component').then(m => m.MetaAposentadoriaComponent) },
+      { path: 'importar-extrato', loadComponent: () => import('./features/importar-extrato/importar-extrato.component').then(m => m.ImportarExtratoComponent) },
       { path: 'conectar-banco', component: ConectarBancoComponent, canActivate: [rootGuard] },
     ],
   },

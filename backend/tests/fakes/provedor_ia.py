@@ -23,9 +23,13 @@ class ProvedorIAFake:
     # Segundos que `completar` demora antes de responder (simula provedor lento).
     atraso_segundos: float = 0
     chamadas: list[ChamadaRegistrada] = field(default_factory=list)
+    respostas_longas: list[bool] = field(default_factory=list)
     testes: int = 0
 
-    async def completar(self, *, sistema: str, mensagens: Sequence[MensagemIA]) -> str:
+    async def completar(
+        self, *, sistema: str, mensagens: Sequence[MensagemIA], resposta_longa: bool = False
+    ) -> str:
+        self.respostas_longas.append(resposta_longa)
         self.chamadas.append(ChamadaRegistrada(sistema=sistema, mensagens=list(mensagens)))
         if self.atraso_segundos:
             await asyncio.sleep(self.atraso_segundos)
