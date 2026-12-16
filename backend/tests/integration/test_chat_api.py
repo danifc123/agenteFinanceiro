@@ -620,6 +620,31 @@ async def test_resposta_so_com_o_bloco_ganha_um_texto_curto_em_vez_de_ser_bloque
     assert "proposta de plano" in corpo["resposta"]
 
 
+# --- período exibido uma vez --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "resposta_do_modelo",
+    [
+        "Comece pela reserva.\n\nPeríodo considerado: últimos 3 meses (de 14/09 a 14/12).",
+        "Comece pela reserva.\n\n**Período considerado:** últimos 3 meses.\n",
+        "Período considerado: últimos 3 meses.\nComece pela reserva.\nPeríodo considerado: x.",
+    ],
+)
+async def test_periodo_considerado_aparece_uma_vez_mesmo_que_o_modelo_o_escreva(
+    client: httpx.AsyncClient,
+    ana_pronta: dict,
+    fabrica: FabricaDeTeste,
+    resposta_do_modelo: str,
+) -> None:
+    fabrica.fake.resposta = resposta_do_modelo
+
+    corpo = (await _perguntar(client, ana_pronta["headers"], "Por onde começo?")).json()
+
+    assert corpo["resposta"].count("Período considerado") == 1
+    assert "Comece pela reserva." in corpo["resposta"]
+
+
 # --- pesquisa automática na internet ------------------------------------------------------------
 
 _PEDIDO = "<pesquisar>investimentos de renda fixa mais comuns entre jovens de 20 anos</pesquisar>"
