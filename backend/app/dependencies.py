@@ -1,6 +1,6 @@
 """Dependências do FastAPI: sessão, autenticação/autorização e montagem dos services."""
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Annotated
 
@@ -84,9 +84,19 @@ def get_categoria_service(session: SessionDep) -> CategoriaService:
     return CategoriaService(CategoriaRepository(session))
 
 
+# São Paulo é UTC-3 o ano todo desde o fim do horário de verão (2019). Deslocamento fixo para não
+# depender da base de fusos do sistema, que não existe no Windows sem o pacote `tzdata`.
+_FUSO_DE_SAO_PAULO = timezone(timedelta(hours=-3), "America/Sao_Paulo")
+
+
+def data_local(agora: datetime) -> date:
+    """Dia do calendário em São Paulo para um instante com fuso."""
+    return agora.astimezone(_FUSO_DE_SAO_PAULO).date()
+
+
 def get_hoje() -> date:
-    """Data de hoje; dependência à parte para os testes fixarem a data."""
-    return date.today()
+    """Data de hoje em São Paulo; dependência à parte para os testes fixarem a data."""
+    return data_local(datetime.now(UTC))
 
 
 def get_configuracao_ia_service(

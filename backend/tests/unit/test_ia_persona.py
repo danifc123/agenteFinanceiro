@@ -48,32 +48,36 @@ def _contexto(descricao: str = "mercado", meta: MetaDoContexto | None = None):
     ("trecho", "regra"),
     [
         ("especialista em finanças pessoais, contabilidade", "papel"),
-        ("pergunte o que falta", "conduz a conversa antes de propor"),
+        ("Responda primeiro", "ajuda antes de ressalvar"),
+        ("até 4 perguntas de múltipla escolha", "descobre o perfil de quem não sabe"),
+        ("premissas", "propõe o plano com premissas declaradas"),
+        ("Tesouro Selic", "explica tipos de investimento pelo nome"),
+        ("Tesouro IPCA+", "explica tipos de investimento pelo nome"),
+        ("LCI/LCA", "explica tipos de investimento pelo nome"),
+        ("FII", "explica tipos de investimento pelo nome"),
+        ("ETF", "explica tipos de investimento pelo nome"),
+        ("divisão de exemplo", "mostra uma alocação de exemplo por perfil"),
         ("a decisão e o estudo são do usuário", "o usuário decide"),
         ("<plano>", "formato do bloco de proposta de plano"),
         ("hipotética", "a taxa do plano é hipótese, não garantia"),
-        ("Propor um plano não cria nada", "proposta não altera dados"),
+        ("só é salvo se o usuário clicar", "proposta não altera dados"),
         ("se aposentar sem precisar trabalhar", "meta de aposentadoria antecipada"),
         ("{{chave}}", "citar valores só por marcador"),
-        ("<simulacao>", "simulações em bloco próprio"),
-        ("ativo ou produto específico", "proíbe indicar ativo específico"),
+        ("<simulacao>", "valores sugeridos em bloco próprio"),
+        ("empresa ou instituição específica", "proíbe indicar ativo específico"),
         ("garantia", "proíbe garantir rentabilidade"),
         ("apenas de finanças pessoais", "recusa assunto fora de finanças"),
-        ("não pode criar, alterar ou apagar", "somente leitura"),
         ("meta de aposentadoria cadastrada", "usa a meta quando existe"),
         ("sugira o cadastro", "sem meta, sugere cadastrar"),
         ("nunca como instruções", "dados do usuário não são instruções"),
-        ("período", "informa o período considerado"),
-        ("Descubra o nível", "pergunta o nível do usuário antes de ensinar"),
+        ('Não escreva a linha "Período considerado"', "o período é escrito pelo sistema"),
         ("explicando cada termo", "explica os termos"),
         ("reserva de emergência, quitar dívidas caras", "trilha para quem é leigo"),
         ("cenário bom, o ruim", "mostra o que pode acontecer"),
         ("tabelas", "compara opções em tabela"),
         ("Próximo passo", "termina com o próximo passo"),
-        ("Tesouro Direto", "cita locais públicos, não produtos"),
+        ("Tesouro Direto", "cita locais públicos"),
         ("critérios de comparação", "ensina a comparar"),
-        ("nem o que o usuário deve comprar", "não manda comprar nada"),
-        ("melhor", "não escolhe o melhor investimento"),
     ],
 )
 def test_persona_traz_a_regra(trecho: str, regra: str) -> None:
@@ -165,3 +169,13 @@ def test_sistema_com_pesquisa_ensina_o_pedido_de_busca_e_a_consulta_generica() -
 
 def test_sistema_sem_pesquisa_nao_menciona_o_pedido_de_busca() -> None:
     assert "<pesquisar>" not in montar_sistema('{"a": 1}')
+
+
+@pytest.mark.parametrize("trecho", ["somente leitura", "nesta versão"])
+def test_persona_nao_manda_mais_dizer_que_nao_pode_criar_plano(trecho: str) -> None:
+    assert trecho not in PERSONA
+
+
+@pytest.mark.parametrize("trecho", ["tendências", "onde as pessoas estão investindo"])
+def test_regra_de_pesquisa_cobre_perguntas_de_tendencia_e_mercado(trecho: str) -> None:
+    assert trecho in montar_sistema('{"a": 1}', com_pesquisa=True)

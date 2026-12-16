@@ -3,9 +3,10 @@
 Regras, nesta ordem:
 1. `{{chave}}` é trocado pelo valor que o servidor calculou (certo por construção). Chave que
    não existe bloqueia a resposta.
-2. Fora de `<simulacao>...</simulacao>`, todo valor em reais e todo percentual solto precisa ser
-   igual (em módulo, por tipo) a um valor calculado pelo servidor ou a um valor da própria
-   pergunta; senão a resposta é bloqueada.
+2. Fora de `<simulacao>...</simulacao>`, todo valor em reais solto precisa ser igual (em módulo) a
+   um valor calculado pelo servidor ou a um valor da própria pergunta; senão a resposta é
+   bloqueada. Percentuais soltos não bloqueiam: são comuns em explicações ("100% em renda fixa",
+   "IR de 15%") e bloqueá-los escondia respostas educativas inteiras.
 3. Dentro de `<simulacao>` os valores são hipotéticos: não são verificados e a exibição leva
    um rótulo.
 Marcação malformada (chaves ou tags soltas, simulação aninhada) bloqueia: falha fechada.
@@ -138,7 +139,7 @@ def verificar_valores(
     fora_de_simulacao = _SIMULACAO.sub(" ", resposta)
     sem_marcadores = _MARCADOR.sub(" ", fora_de_simulacao)
     for literal in _literais(sem_marcadores):
-        if (literal.tipo, abs(literal.valor)) not in permitidos:
+        if literal.tipo is _Tipo.REAIS and (literal.tipo, abs(literal.valor)) not in permitidos:
             divergentes.append(_normalizar_exibicao(literal))
 
     def rotular(achado: re.Match[str]) -> str:

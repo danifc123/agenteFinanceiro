@@ -125,9 +125,9 @@ def test_valor_da_pergunta_nao_autoriza_outros_valores() -> None:
         ("Sua taxa de poupança é de 8,00%.", True),
         ("Sua taxa de poupança é de 8 por cento.", True),
         ("Sua taxa de poupança é de {{taxa_poupanca_2026_12}}.", True),
-        ("Sua taxa de poupança é de 12%.", False),
-        ("Sua taxa de poupança é de 12,5 por cento.", False),
-        ("Você tem 150% do que precisa.", False),  # 150 existe, mas como reais, não percentual
+        ("Sua taxa de poupança é de 12%.", True),
+        ("Sua taxa de poupança é de 12,5 por cento.", True),
+        ("Você pode começar com 100% em renda fixa.", True),  # percentual educativo
     ],
 )
 def test_percentuais_sao_verificados_separadamente_dos_valores_em_reais(
@@ -210,3 +210,10 @@ def test_varios_valores_um_divergente_basta_para_bloquear() -> None:
 
 def test_resposta_vazia_do_modelo_nao_e_aprovada_como_resposta() -> None:
     assert not _verificar("   ").aprovado
+
+
+def test_percentual_solto_nao_libera_valor_em_reais_inventado_na_mesma_resposta() -> None:
+    resultado = _verificar("Coloque 100% em renda fixa. Você gastou R$ 987.654,32 este mês.")
+
+    assert not resultado.aprovado
+    assert resultado.divergentes == ("R$ 987.654,32",)

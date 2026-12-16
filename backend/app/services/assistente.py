@@ -1,6 +1,7 @@
 """Chat com o assistente: orquestra contexto, provedor, verificação de valores e histórico."""
 
 import asyncio
+import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -55,6 +56,10 @@ _CONSULTA_RECUSADA = (
 _LIMITE_DE_PESQUISAS = (
     "Você atingiu o limite de {maximo} pesquisas na internet por dia. Posso responder com o que "
     "já sei se você reformular a pergunta, ou você pode tentar de novo amanhã."
+)
+# A linha do período é escrita pelo sistema; o modelo tende a copiá-la do histórico.
+_LINHA_DE_PERIODO = re.compile(
+    r"^[ \t]*[*_]*Período considerado\b.*(?:\n|$)", re.IGNORECASE | re.MULTILINE
 )
 _SEM_PROVEDOR = (
     "É preciso cadastrar um provedor de IA antes de usar o chat. Cadastre-o na configuração de IA."
@@ -176,7 +181,7 @@ class AssistenteService:
             texto = _TEXTO_DA_PROPOSTA
         verificada = verificar_valores(texto, pergunta, contexto.valores)
         if verificada.aprovado:
-            exibida = verificada.texto.strip()
+            exibida = _LINHA_DE_PERIODO.sub("", verificada.texto).strip()
             if extraida.descartada:
                 exibida = f"{exibida}\n\n{_AVISO_PROPOSTA_INVALIDA}"
         else:
