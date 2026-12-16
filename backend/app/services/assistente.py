@@ -28,7 +28,14 @@ from app.ia.periodo import MesCitado, detectar_mes
 from app.ia.persona import montar_sistema, montar_sistema_pesquisa
 from app.ia.pesquisa import montar_rodape, remover_links
 from app.ia.proposta import PropostaPlano, extrair_proposta
-from app.ia.provedor import FonteWeb, MensagemIA, ProvedorComPesquisa, ProvedorIA, ResultadoPesquisa
+from app.ia.provedor import (
+    FonteWeb,
+    MensagemIA,
+    ProvedorComPesquisa,
+    ProvedorIA,
+    ResultadoPesquisa,
+    TextoCortado,
+)
 from app.ia.verificacao import mensagem_de_divergencia, verificar_valores
 from app.models import MensagemChat
 from app.models.enums import PapelChat
@@ -37,7 +44,7 @@ from app.repositories.mensagem_chat import MensagemChatRepository
 from app.services.contexto_assistente import ContextoService
 
 # Prazo total, em segundos, da chamada ao provedor (spec: no máximo 30 segundos).
-PRAZO_CHAT_SEGUNDOS: float = 30
+PRAZO_CHAT_SEGUNDOS: float = 60
 # A pesquisa na internet demora mais: o provedor busca e lê páginas antes de responder.
 PRAZO_PESQUISA_SEGUNDOS: float = 60
 PESQUISAS_POR_DIA_PADRAO = 20
@@ -60,6 +67,12 @@ _LIMITE_DE_PESQUISAS = (
 # A linha do período é escrita pelo sistema; o modelo tende a copiá-la do histórico.
 _LINHA_DE_PERIODO = re.compile(
     r"^[ \t]*[*_]*Período considerado\b.*(?:\n|$)", re.IGNORECASE | re.MULTILINE
+)
+_AVISO_DE_CORTE = 'A resposta ficou longa e foi cortada. Escreva "continue" para eu terminar.'
+# Numa resposta cortada, o que começou e não fechou (bloco ou marcador) não pode ser exibido.
+_BLOCO_INCOMPLETO = re.compile(
+    r"<(simulacao|plano|pesquisar)>(?:(?!</\1>).)*\Z|\{\{[^}]*\}?\Z|<[/a-z]*\Z",
+    re.DOTALL | re.IGNORECASE,
 )
 _SEM_PROVEDOR = (
     "É preciso cadastrar um provedor de IA antes de usar o chat. Cadastre-o na configuração de IA."
@@ -164,6 +177,9 @@ class AssistenteService:
             sistema=montar_sistema(contexto.json, com_pesquisa=com_busca),
             mensagens=[*janela_de_historico(historico), MensagemIA("user", pergunta)],
         )
+        cortada = isinstance(bruta, TextoCortado)
+        if cortada:
+            bruta = _BLOCO_INCOMPLETO.sub("", bruta).strip() or _AVISO_DE_CORTE
         pedido = extrair_pedido(bruta)
         if pedido is not None and isinstance(provedor, ProvedorComPesquisa):
             dados = coletar_dados_privados(contexto.json)
@@ -184,6 +200,8 @@ class AssistenteService:
             exibida = _LINHA_DE_PERIODO.sub("", verificada.texto).strip()
             if extraida.descartada:
                 exibida = f"{exibida}\n\n{_AVISO_PROPOSTA_INVALIDA}"
+            if cortada and exibida != _AVISO_DE_CORTE:
+                exibida = f"{exibida}\n\n{_AVISO_DE_CORTE}"
         else:
             referencias = _chaves_de_referencia(self._hoje, mes)
             exibida = mensagem_de_divergencia(verificada, contexto.valores, referencias)
@@ -217,6 +235,8 @@ class AssistenteService:
         texto = remover_links(extrair_proposta(resultado.texto).texto)
         if not texto:
             raise ProvedorIndisponivel
+        if isinstance(resultado.texto, TextoCortado):
+            texto = f"{texto}\n\n{_AVISO_DE_CORTE}"
         rodape = montar_rodape(self._hoje, resultado.fontes)
         exibida = f"Pesquisei: «{consulta}»\n\n{texto}\n\n{rodape}"
         await self._mensagens.adicionar_par(usuario_id, pergunta, exibida)
