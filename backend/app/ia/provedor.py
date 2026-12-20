@@ -22,8 +22,14 @@ class TextoCortado(str):
 class ProvedorIA(Protocol):
     """Fronteira de I/O com um provedor de IA (Google, Anthropic, OpenAI ou genérico)."""
 
-    async def completar(self, *, sistema: str, mensagens: Sequence[MensagemIA]) -> str:
-        """Devolve o texto da resposta. Falhas viram erros de domínio (ChaveRecusada etc.)."""
+    async def completar(
+        self, *, sistema: str, mensagens: Sequence[MensagemIA], resposta_longa: bool = False
+    ) -> str:
+        """Devolve o texto da resposta. Falhas viram erros de domínio (ChaveRecusada etc.).
+
+        `resposta_longa` amplia o limite de tokens e o prazo, para saídas extensas como a leitura
+        de um extrato inteiro.
+        """
         ...
 
     async def testar(self) -> None:

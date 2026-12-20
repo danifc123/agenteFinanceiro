@@ -110,12 +110,21 @@
     }
   </section>
 
+  <a routerLink="/app/importar-extrato" class="banco-banner">
+    <span class="banco-banner-icon"><app-icon nome="importar" /></span>
+    <span class="banco-banner-text">
+      <strong>Importar extrato</strong>
+      <span>Cadastre seus gastos pelo PDF do banco ou do cartão</span>
+    </span>
+    <app-icon nome="seta" />
+  </a>
+
   @if (isRoot()) {
   <a routerLink="/app/conectar-banco" class="banco-banner">
     <span class="banco-banner-icon"><app-icon nome="banco" /></span>
     <span class="banco-banner-text">
       <strong>Conecte seu banco</strong>
-      <span>Importe transações via Open Finance</span>
+      <span>Conexão via Open Finance, em breve</span>
     </span>
     <app-icon nome="seta" />
   </a>

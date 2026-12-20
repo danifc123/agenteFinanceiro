@@ -19,6 +19,7 @@ from app.repositories.categoria import CategoriaRepository
 from app.repositories.configuracao_ia import ConfiguracaoIARepository
 from app.repositories.conta import ContaRepository
 from app.repositories.financeiro import LancamentoRepository
+from app.repositories.importacao import ImportacaoRepository
 from app.repositories.investimento import CarteiraModeloRepository, PlanoInvestimentoRepository
 from app.repositories.mensagem_chat import MensagemChatRepository
 from app.repositories.meta import MetaRepository
@@ -31,6 +32,7 @@ from app.services.exclusao_conta import ExclusaoContaService
 from app.services.financeiro import DashboardService, LancamentoService
 from app.services.historico_chat import HistoricoChatService
 from app.services.ia import ConfiguracaoIAService, TesteChaveService
+from app.services.importacao import ImportacaoService
 from app.services.investimento import InvestimentoService, PlanoInvestimentoService
 from app.services.meta import MetaService
 from app.services.usuario import UsuarioService
@@ -40,6 +42,7 @@ _TESTES_DE_CHAVE_POR_MINUTO = 5
 _PERGUNTAS_POR_MINUTO = 10
 _PESQUISAS_POR_DIA = 20
 _SEGUNDOS_POR_DIA = 24 * 60 * 60
+_IMPORTACOES_POR_DIA = 10
 _TENTATIVAS_DE_EXCLUSAO_POR_MINUTO = 5
 _TENTATIVAS_DE_LOGIN_POR_MINUTO = 10
 
@@ -187,6 +190,35 @@ def get_assistente_service(  # noqa: PLR0913 - composição de dependências do 
     )
 
 
+@lru_cache
+def get_limitador_importacao() -> LimitadorDeUso:
+    """Limitador único do processo: 10 leituras de extrato por usuário por dia."""
+    return LimitadorDeUso(maximo=_IMPORTACOES_POR_DIA, janela_segundos=_SEGUNDOS_POR_DIA)
+
+
+def get_importacao_service(
+    session: SessionDep,
+    settings: SettingsDep,
+    fabrica: Annotated[FabricaDeProvedor, Depends(get_fabrica_provedor)],
+    limitador: Annotated[LimitadorDeUso, Depends(get_limitador_importacao)],
+    hoje: Annotated[date, Depends(get_hoje)],
+) -> ImportacaoService:
+    if not settings.ia_habilitada:
+        raise IAIndisponivel
+    return ImportacaoService(
+        ConfiguracaoIARepository(session),
+        CofreDeChaves(settings.ia_chaves),
+        fabrica,
+        limitador,
+        UsuarioRepository(session),
+        CategoriaRepository(session),
+        LancamentoRepository(session, Receita),
+        LancamentoRepository(session, Despesa),
+        ImportacaoRepository(session),
+        hoje,
+    )
+
+
 def get_historico_chat_service(session: SessionDep) -> HistoricoChatService:
     """Não exige a IA ligada: o usuário sempre pode ver e apagar o próprio histórico."""
     return HistoricoChatService(MensagemChatRepository(session))
@@ -233,6 +265,7 @@ def get_usuario_service(
 
 
 AssistenteServiceDep = Annotated[AssistenteService, Depends(get_assistente_service)]
+ImportacaoServiceDep = Annotated[ImportacaoService, Depends(get_importacao_service)]
 CategoriaServiceDep = Annotated[CategoriaService, Depends(get_categoria_service)]
 ConfiguracaoIAServiceDep = Annotated[ConfiguracaoIAService, Depends(get_configuracao_ia_service)]
 TesteChaveServiceDep = Annotated[TesteChaveService, Depends(get_teste_chave_service)]

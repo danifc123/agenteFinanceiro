@@ -1,3 +1,5 @@
+import { dataLocal } from '../../shared/data-local/data-local';
+import { MascaraValorDirective } from '../../shared/mascara-valor/mascara-valor.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +14,7 @@ type FiltroTipo = 'todas' | 'fixas' | 'variaveis';
 @Component({
   selector: 'app-receitas-list',
   standalone: true,
-  imports: [IconComponent, CommonModule, ReactiveFormsModule, NovaCategoriaDialogComponent, ConfirmDialogComponent],
+  imports: [IconComponent, CommonModule, ReactiveFormsModule, MascaraValorDirective, NovaCategoriaDialogComponent, ConfirmDialogComponent],
   templateUrl: './receitas-list.component.html',
   styleUrl: './receitas-list.component.css',
 })
@@ -135,7 +137,7 @@ export class ReceitasListComponent implements OnInit {
   abrirNova(): void {
     this.editandoId.set(null);
     this.mostrandoNovaCategoria.set(false);
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = dataLocal(new Date());
     this.form.reset({
       valor: '',
       data: hoje,

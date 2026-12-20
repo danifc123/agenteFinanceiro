@@ -30,6 +30,9 @@ _MAX_TOKENS_PESQUISA = 4096
 _MAX_TOKENS_TESTE = 16
 _PRAZO_RESPOSTA_SEGUNDOS = 60
 _PRAZO_TESTE_SEGUNDOS = 10
+# (tokens, segundos) de uma resposta comum e de uma longa, como a leitura de um extrato.
+_LIMITES_PADRAO = (_MAX_TOKENS_RESPOSTA, _PRAZO_RESPOSTA_SEGUNDOS)
+_LIMITES_LONGOS = (16_384, 120)
 _FERRAMENTA_DE_BUSCA = [{"google_search": {}}]
 _MAXIMO_DE_FONTES = 10
 _TAMANHO_MAXIMO_TITULO = 120
@@ -58,10 +61,12 @@ class ProvedorGoogle:
         self._chave = chave
         self._modelo = modelo
 
-    async def completar(self, *, sistema: str, mensagens: Sequence[MensagemIA]) -> str:
+    async def completar(
+        self, *, sistema: str, mensagens: Sequence[MensagemIA], resposta_longa: bool = False
+    ) -> str:
         """Envia a conversa e devolve o texto da resposta."""
         resposta = await self._enviar(
-            sistema, mensagens, _MAX_TOKENS_RESPOSTA, _PRAZO_RESPOSTA_SEGUNDOS
+            sistema, mensagens, *(_LIMITES_LONGOS if resposta_longa else _LIMITES_PADRAO)
         )
         return _texto_da_resposta(resposta)
 
