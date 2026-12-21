@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" role="img" aria-labelledby="t d">
+<title id="t">Fluxo de desenvolvimento</title><desc id="d">Mudança de comportamento começa por uma spec aprovada em openspec, depois testes, código, commit na branch dev com Conventional Commits em inglês, pull request de dev para main e deploy. Hoje a dev está três commits à frente da main.</desc>
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#131A2A}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:15.5px;font-weight:650}
+.t{font-size:14.5px;font-weight:650}
+.s{font-size:12px;fill:#55607A}
+.xs{font-size:10.5px;fill:#55607A}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;letter-spacing:.22em;fill:#0A8763;font-weight:600}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;font-weight:700;fill:#7B869C}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.bold{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.nd{opacity:1!important}[class~="mid"][class*="cap"],[class*=" cap"]{opacity:0}[class^="sq"]{opacity:1}}
+
+.flow{animation:dash 2s linear infinite}
+@keyframes dash{from{stroke-dashoffset:25.2}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+
+</style><defs><marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#1F6F94"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#0A8763"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#946200"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#55607A"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#C43A2F"/></marker><marker id="ar-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#7B869C"/></marker><marker id="ar-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#5A4FD3"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#DDE2EC"/></pattern><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F4F8"/><stop offset="1" stop-color="#E8ECF3"/></linearGradient></defs>
+<rect width="1180" height="640" rx="20" fill="url(#gbg)"/><rect width="1180" height="640" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1178.5" height="638.5" rx="19.5" fill="none" stroke="#CDD4E1" stroke-width="1.5"/>
+<text x="40" y="50" class="eyebrow" >DESENVOLVIMENTO</text>
+<text x="40" y="84" class="h1" >Spec, teste, código, dev, main</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">Nunca se commita na main; a dev é o dia a dia.</text>
+<g><rect class="box" x="40" y="140" width="170" height="140" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/><rect class="tile" x="54" y="154" width="40" height="40" rx="11" fill="#946200" fill-opacity="0.1" stroke="#946200" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(62 162) scale(1.000)" fill="none" stroke="#946200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.3 4.5a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14.3 6.5l3 3"/></g>
+<text x="196" y="168" class="num end" >01</text>
+<text x="56" y="216" class="t" >Spec aprovada</text>
+<text x="56" y="232" class="s" >openspec/changes/</text>
+<text x="56" y="247" class="s" >proposal e design</text>
+</g>
+<g><rect class="box" x="226" y="140" width="170" height="140" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/><rect class="tile" x="240" y="154" width="40" height="40" rx="11" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(248 162) scale(1.000)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L5.3 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.7-2.9L14 9.2V3"/><path d="M8 14.5h8"/></g>
+<text x="382" y="168" class="num end" >02</text>
+<text x="242" y="216" class="t" >Testes</text>
+<text x="242" y="232" class="s" >pytest (backend)</text>
+<text x="242" y="247" class="s" >Vitest (frontend)</text>
+</g>
+<path d="M211 210 H224" pathLength="100" fill="none" stroke="#0A8763" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<g><rect class="box" x="412" y="140" width="170" height="140" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/><rect class="tile" x="426" y="154" width="40" height="40" rx="11" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(434 162) scale(1.000)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5.5C6.5 5.5 6 6.7 6 8v2c0 1.3-.7 2-2 2 1.3 0 2 .7 2 2v2c0 1.3.5 2.5 2.5 2.5M15.5 5.5c2 0 2.5 1.2 2.5 2.5v2c0 1.3.7 2 2 2-1.3 0-2 .7-2 2v2c0 1.3-.5 2.5-2.5 2.5"/><path d="M12 9v6M9.5 10.5h5M9.5 13.5h5"/></g>
+<text x="568" y="168" class="num end" >03</text>
+<text x="428" y="216" class="t" >Código</text>
+<text x="428" y="232" class="s" >router → service →</text>
+<text x="428" y="247" class="s" >repository → model</text>
+</g>
+<path d="M397 210 H410" pathLength="100" fill="none" stroke="#0A8763" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<g><rect class="box" x="598" y="140" width="170" height="140" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/><rect class="tile" x="612" y="154" width="40" height="40" rx="11" fill="#1F6F94" fill-opacity="0.1" stroke="#1F6F94" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(620 162) scale(1.000)" fill="none" stroke="#1F6F94" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g>
+<text x="754" y="168" class="num end" >04</text>
+<text x="614" y="216" class="t" >Commit na dev</text>
+<text x="614" y="232" class="s" >Conventional Commits</text>
+<text x="614" y="247" class="s" >em inglês</text>
+</g>
+<path d="M583 210 H596" pathLength="100" fill="none" stroke="#0A8763" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<g><rect class="box" x="784" y="140" width="170" height="140" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/><rect class="tile" x="798" y="154" width="40" height="40" rx="11" fill="#1F6F94" fill-opacity="0.1" stroke="#1F6F94" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(806 162) scale(1.000)" fill="none" stroke="#1F6F94" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5h11.5l-2.3 3.8 2.3 3.7H5"/></g>
+<text x="940" y="168" class="num end" >05</text>
+<text x="800" y="216" class="t" >Pull request</text>
+<text x="800" y="232" class="s" >dev → main</text>
+<text x="800" y="247" class="s" >main = produção</text>
+</g>
+<path d="M769 210 H782" pathLength="100" fill="none" stroke="#0A8763" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<g><rect class="box" x="970" y="140" width="170" height="140" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/><rect class="tile" x="984" y="154" width="40" height="40" rx="11" fill="#C43A2F" fill-opacity="0.1" stroke="#C43A2F" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(992 162) scale(1.000)" fill="none" stroke="#C43A2F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5a4.5 4.5 0 0 1-.9-8.9 6 6 0 0 1 11.2 1.5 3.8 3.8 0 0 1-.8 7.4z"/></g>
+<text x="1126" y="168" class="num end" >06</text>
+<text x="986" y="216" class="t" >Deploy</text>
+<text x="986" y="232" class="s" >Render e Netlify</text>
+<text x="986" y="247" class="s" >gatilho: a definir</text>
+</g>
+<path d="M955 210 H968" pathLength="100" fill="none" stroke="#0A8763" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<text x="40" y="330" class="eyebrow" style="fill:#55607A;letter-spacing:.16em">BRANCHES · ESTADO ATUAL</text>
+<path d="M150 400 H1140" stroke="#0A8763" stroke-width="3" stroke-linecap="round"/>
+<path d="M150 520 H1140" stroke="#1F6F94" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(40 388) scale(1.000)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g>
+<text x="72" y="405" class="t" >main</text>
+<text x="72" y="424" class="xs" >produção</text>
+<g transform="translate(40 508) scale(1.000)" fill="none" stroke="#1F6F94" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g>
+<text x="72" y="525" class="t" >dev</text>
+<text x="72" y="544" class="xs" >dia a dia</text>
+<path d="M330 520 C330 470, 400 450, 400 400" fill="none" stroke="#946200" stroke-width="2.4"/>
+<circle cx="400" cy="400" r="9" fill="#FFFFFF" stroke="#946200" stroke-width="3"/>
+<text x="400" y="380" class="s mid" style="font-weight:650">PR #12 · merge dev → main</text>
+<text x="400" y="434" class="xs mid" >última entrega em produção</text>
+<circle cx="330" cy="520" r="7" fill="#FFFFFF" stroke="#1F6F94" stroke-width="3"/>
+<circle cx="560" cy="520" r="9" fill="#FFFFFF" stroke="#1F6F94" stroke-width="3"/>
+<text x="560" y="554" class="mono mid" style="font-size:12px;font-weight:700;fill:#1F6F94">feat(finance)</text>
+<text x="560" y="572" class="xs mid" >máscara de valor</text>
+<circle cx="780" cy="520" r="9" fill="#FFFFFF" stroke="#1F6F94" stroke-width="3"/>
+<text x="780" y="554" class="mono mid" style="font-size:12px;font-weight:700;fill:#1F6F94">feat(import)</text>
+<text x="780" y="572" class="xs mid" >extrato e fatura em PDF</text>
+<circle cx="1000" cy="520" r="9" fill="#FFFFFF" stroke="#1F6F94" stroke-width="3"/>
+<text x="1000" y="554" class="mono mid" style="font-size:12px;font-weight:700;fill:#1F6F94">fix(finance)</text>
+<text x="1000" y="572" class="xs mid" >data local nos lançamentos</text>
+<path d="M545 492 H1015" stroke="#946200" stroke-width="1.8" stroke-dasharray="5 5"/>
+<path d="M545 486 V498 M1015 486 V498" stroke="#946200" stroke-width="1.8"/>
+<rect x="710" y="458" width="178" height="22" rx="11" fill="#946200" fill-opacity=".14" stroke="#946200" stroke-opacity=".6"/>
+<text x="798.9" y="473" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#946200">3 commits à frente da main</text>
+</svg>
