@@ -82,9 +82,7 @@ class LancamentoRepository[T: Lancamento]:
             .group_by(ano, mes)
         )
         if tipo is TipoLancamento.Variavel:
-            consulta = consulta.where(
-                (self._modelo.tipo == tipo) | (self._modelo.tipo.is_(None))
-            )
+            consulta = consulta.where((self._modelo.tipo == tipo) | (self._modelo.tipo.is_(None)))
         elif tipo is not None:
             consulta = consulta.where(self._modelo.tipo == tipo)
         resultado = await self._session.execute(consulta)

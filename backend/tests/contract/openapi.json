@@ -1,0 +1,3342 @@
+{
+  "components": {
+    "schemas": {
+      "CarteiraClasseResponse": {
+        "properties": {
+          "classeAtivo": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "descricaoClasse": {
+            "title": "Descricaoclasse",
+            "type": "string"
+          },
+          "percentual": {
+            "title": "Percentual",
+            "type": "number"
+          }
+        },
+        "required": [
+          "classeAtivo",
+          "descricaoClasse",
+          "percentual"
+        ],
+        "title": "CarteiraClasseResponse",
+        "type": "object"
+      },
+      "CategoriaCreateRequest": {
+        "properties": {
+          "nome": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoCategoria"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo"
+        ],
+        "title": "CategoriaCreateRequest",
+        "type": "object"
+      },
+      "CategoriaResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoCategoria"
+          },
+          "usuarioId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usuarioid"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "usuarioId"
+        ],
+        "title": "CategoriaResponse",
+        "type": "object"
+      },
+      "CategoriaUpdateRequest": {
+        "properties": {
+          "nome": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "CategoriaUpdateRequest",
+        "type": "object"
+      },
+      "ClasseAtivo": {
+        "description": "Classes de ativos usadas na composição das carteiras modelo.",
+        "enum": [
+          5,
+          6,
+          0,
+          7,
+          3,
+          1,
+          2,
+          4
+        ],
+        "title": "ClasseAtivo",
+        "type": "integer"
+      },
+      "ConfiguracaoIARequest": {
+        "description": "Cadastro ou substituição da configuração de IA.\n\n`hide_input_in_errors` evita que o texto de um erro de validação ecoe o corpo da requisição,\nque contém a chave de API. Endereço seguro (HTTPS, rede pública) é checado no service, pois\nexige consulta de DNS.",
+        "properties": {
+          "chaveApi": {
+            "format": "password",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Chaveapi",
+            "type": "string",
+            "writeOnly": true
+          },
+          "consentimento": {
+            "title": "Consentimento",
+            "type": "boolean"
+          },
+          "enderecoBase": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enderecobase"
+          },
+          "modelo": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Modelo",
+            "type": "string"
+          },
+          "provedor": {
+            "$ref": "#/components/schemas/TipoProvedorIA"
+          }
+        },
+        "required": [
+          "chaveApi",
+          "consentimento",
+          "modelo",
+          "provedor"
+        ],
+        "title": "ConfiguracaoIARequest",
+        "type": "object"
+      },
+      "ConfiguracaoIAResponse": {
+        "description": "Configuração do usuário sem a chave: só os 4 últimos caracteres para reconhecê-la.",
+        "properties": {
+          "atualizadoEm": {
+            "format": "date-time",
+            "title": "Atualizadoem",
+            "type": "string"
+          },
+          "chaveFinal4": {
+            "title": "Chavefinal4",
+            "type": "string"
+          },
+          "consentimentoEm": {
+            "format": "date-time",
+            "title": "Consentimentoem",
+            "type": "string"
+          },
+          "enderecoBase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enderecobase"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "provedor": {
+            "$ref": "#/components/schemas/TipoProvedorIA"
+          }
+        },
+        "required": [
+          "atualizadoEm",
+          "chaveFinal4",
+          "consentimentoEm",
+          "enderecoBase",
+          "modelo",
+          "provedor"
+        ],
+        "title": "ConfiguracaoIAResponse",
+        "type": "object"
+      },
+      "ConfirmacaoRequest": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemConfirmadoRequest"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "title": "Itens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "title": "ConfirmacaoRequest",
+        "type": "object"
+      },
+      "ConfirmacaoResponse": {
+        "properties": {
+          "despesas": {
+            "title": "Despesas",
+            "type": "integer"
+          },
+          "receitas": {
+            "title": "Receitas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "despesas",
+          "receitas"
+        ],
+        "title": "ConfirmacaoResponse",
+        "type": "object"
+      },
+      "EsqueciSenhaRequest": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "EsqueciSenhaRequest",
+        "type": "object"
+      },
+      "ExclusaoContaRequest": {
+        "description": "Confirmação da exclusão: a senha atual. Não ecoa o valor em erros de validação.",
+        "properties": {
+          "senha": {
+            "format": "password",
+            "minLength": 1,
+            "title": "Senha",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "senha"
+        ],
+        "title": "ExclusaoContaRequest",
+        "type": "object"
+      },
+      "FonteWebResponse": {
+        "description": "Página consultada pela pesquisa na internet (só http ou https).",
+        "properties": {
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo",
+          "url"
+        ],
+        "title": "FonteWebResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ItemConfirmadoRequest": {
+        "properties": {
+          "categoriaId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoriaid"
+          },
+          "data": {
+            "format": "date",
+            "title": "Data",
+            "type": "string"
+          },
+          "descricao": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "natureza": {
+            "enum": [
+              "despesa",
+              "receita"
+            ],
+            "title": "Natureza",
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoLancamento"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "data",
+          "descricao",
+          "natureza",
+          "tipo",
+          "valor"
+        ],
+        "title": "ItemConfirmadoRequest",
+        "type": "object"
+      },
+      "ItemDaPreviaResponse": {
+        "properties": {
+          "categoriaId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoriaid"
+          },
+          "data": {
+            "format": "date",
+            "title": "Data",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "marcado": {
+            "title": "Marcado",
+            "type": "boolean"
+          },
+          "natureza": {
+            "enum": [
+              "despesa",
+              "receita"
+            ],
+            "title": "Natureza",
+            "type": "string"
+          },
+          "possivelRepetido": {
+            "title": "Possivelrepetido",
+            "type": "boolean"
+          },
+          "selo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selo"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoLancamento"
+          },
+          "valor": {
+            "title": "Valor",
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoriaId",
+          "data",
+          "descricao",
+          "marcado",
+          "natureza",
+          "possivelRepetido",
+          "selo",
+          "tipo",
+          "valor"
+        ],
+        "title": "ItemDaPreviaResponse",
+        "type": "object"
+      },
+      "LancamentoRequest": {
+        "properties": {
+          "categoriaId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoriaid"
+          },
+          "data": {
+            "format": "date-time",
+            "title": "Data",
+            "type": "string"
+          },
+          "descricao": {
+            "maxLength": 500,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TipoLancamento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "data",
+          "descricao",
+          "valor"
+        ],
+        "title": "LancamentoRequest",
+        "type": "object"
+      },
+      "LancamentoResponse": {
+        "properties": {
+          "categoriaId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoriaid"
+          },
+          "categoriaNome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categorianome"
+          },
+          "data": {
+            "format": "date-time",
+            "title": "Data",
+            "type": "string"
+          },
+          "dataCriacao": {
+            "format": "date-time",
+            "title": "Datacriacao",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TipoLancamento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usuarioId": {
+            "format": "uuid",
+            "title": "Usuarioid",
+            "type": "string"
+          },
+          "valor": {
+            "title": "Valor",
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoriaId",
+          "categoriaNome",
+          "data",
+          "dataCriacao",
+          "descricao",
+          "id",
+          "tipo",
+          "usuarioId",
+          "valor"
+        ],
+        "title": "LancamentoResponse",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "senha": {
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "LoginResponse": {
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioResponse"
+          }
+        },
+        "required": [
+          "token",
+          "usuario"
+        ],
+        "title": "LoginResponse",
+        "type": "object"
+      },
+      "MensagemChatResponse": {
+        "properties": {
+          "conteudo": {
+            "title": "Conteudo",
+            "type": "string"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "title": "Criadoem",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "papel": {
+            "$ref": "#/components/schemas/PapelChat"
+          }
+        },
+        "required": [
+          "conteudo",
+          "criadoEm",
+          "id",
+          "papel"
+        ],
+        "title": "MensagemChatResponse",
+        "type": "object"
+      },
+      "MetaAposentadoriaRequest": {
+        "properties": {
+          "dataNascimento": {
+            "format": "date",
+            "title": "Datanascimento",
+            "type": "string"
+          },
+          "idadeDesejada": {
+            "title": "Idadedesejada",
+            "type": "integer"
+          },
+          "rendaMensalDesejada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rendamensaldesejada"
+          }
+        },
+        "required": [
+          "dataNascimento",
+          "idadeDesejada",
+          "rendaMensalDesejada"
+        ],
+        "title": "MetaAposentadoriaRequest",
+        "type": "object"
+      },
+      "MetaAposentadoriaResponse": {
+        "properties": {
+          "atualizadoEm": {
+            "format": "date-time",
+            "title": "Atualizadoem",
+            "type": "string"
+          },
+          "dataNascimento": {
+            "format": "date",
+            "title": "Datanascimento",
+            "type": "string"
+          },
+          "idadeAtual": {
+            "title": "Idadeatual",
+            "type": "integer"
+          },
+          "idadeDesejada": {
+            "title": "Idadedesejada",
+            "type": "integer"
+          },
+          "rendaMensalDesejada": {
+            "title": "Rendamensaldesejada",
+            "type": "number"
+          }
+        },
+        "required": [
+          "atualizadoEm",
+          "dataNascimento",
+          "idadeAtual",
+          "idadeDesejada",
+          "rendaMensalDesejada"
+        ],
+        "title": "MetaAposentadoriaResponse",
+        "type": "object"
+      },
+      "ObjetivoInvestimento": {
+        "description": "Objetivo principal do investimento.",
+        "enum": [
+          2,
+          1,
+          0
+        ],
+        "title": "ObjetivoInvestimento",
+        "type": "integer"
+      },
+      "Origem": {
+        "enum": [
+          "cartao",
+          "conta"
+        ],
+        "title": "Origem",
+        "type": "string"
+      },
+      "PapelChat": {
+        "description": "Quem escreveu a mensagem do chat.",
+        "enum": [
+          1,
+          0
+        ],
+        "title": "PapelChat",
+        "type": "integer"
+      },
+      "PerfilRisco": {
+        "description": "Perfil de risco do investidor para fins de sugestão de carteira.",
+        "enum": [
+          2,
+          0,
+          1
+        ],
+        "title": "PerfilRisco",
+        "type": "integer"
+      },
+      "PerguntaRequest": {
+        "properties": {
+          "pergunta": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Pergunta",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pergunta"
+        ],
+        "title": "PerguntaRequest",
+        "type": "object"
+      },
+      "PeriodoResponse": {
+        "description": "Janela dos lançamentos detalhados que o assistente efetivamente recebeu.",
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "fim": {
+            "format": "date",
+            "title": "Fim",
+            "type": "string"
+          },
+          "inicio": {
+            "format": "date",
+            "title": "Inicio",
+            "type": "string"
+          },
+          "truncado": {
+            "title": "Truncado",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "descricao",
+          "fim",
+          "inicio",
+          "truncado"
+        ],
+        "title": "PeriodoResponse",
+        "type": "object"
+      },
+      "PlanoInvestimentoCreateRequest": {
+        "properties": {
+          "aporteMensal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Aportemensal"
+          },
+          "nome": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Nome",
+            "type": "string"
+          },
+          "objetivo": {
+            "$ref": "#/components/schemas/ObjetivoInvestimento"
+          },
+          "perfilRisco": {
+            "$ref": "#/components/schemas/PerfilRisco"
+          },
+          "prazoAnos": {
+            "title": "Prazoanos",
+            "type": "integer"
+          },
+          "taxaAnual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Taxaanual"
+          },
+          "valorInicial": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valorinicial"
+          }
+        },
+        "required": [
+          "aporteMensal",
+          "objetivo",
+          "perfilRisco",
+          "prazoAnos",
+          "taxaAnual",
+          "valorInicial"
+        ],
+        "title": "PlanoInvestimentoCreateRequest",
+        "type": "object"
+      },
+      "PlanoInvestimentoResponse": {
+        "properties": {
+          "aporteMensal": {
+            "title": "Aportemensal",
+            "type": "number"
+          },
+          "criadoEm": {
+            "format": "date-time",
+            "title": "Criadoem",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "objetivo": {
+            "$ref": "#/components/schemas/ObjetivoInvestimento"
+          },
+          "perfilRisco": {
+            "$ref": "#/components/schemas/PerfilRisco"
+          },
+          "prazoAnos": {
+            "title": "Prazoanos",
+            "type": "integer"
+          },
+          "taxaAnual": {
+            "title": "Taxaanual",
+            "type": "number"
+          },
+          "valorInicial": {
+            "title": "Valorinicial",
+            "type": "number"
+          }
+        },
+        "required": [
+          "aporteMensal",
+          "criadoEm",
+          "id",
+          "nome",
+          "objetivo",
+          "perfilRisco",
+          "prazoAnos",
+          "taxaAnual",
+          "valorInicial"
+        ],
+        "title": "PlanoInvestimentoResponse",
+        "type": "object"
+      },
+      "PreviaResponse": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDaPreviaResponse"
+            },
+            "title": "Itens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "title": "PreviaResponse",
+        "type": "object"
+      },
+      "PropostaPlanoResponse": {
+        "description": "Proposta de plano do assistente: dado para o usuário revisar; nada é salvo por ela.",
+        "properties": {
+          "aporteMensal": {
+            "title": "Aportemensal",
+            "type": "number"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "objetivo": {
+            "$ref": "#/components/schemas/ObjetivoInvestimento"
+          },
+          "perfilRisco": {
+            "$ref": "#/components/schemas/PerfilRisco"
+          },
+          "prazoAnos": {
+            "title": "Prazoanos",
+            "type": "integer"
+          },
+          "taxaAnual": {
+            "title": "Taxaanual",
+            "type": "number"
+          },
+          "valorInicial": {
+            "title": "Valorinicial",
+            "type": "number"
+          }
+        },
+        "required": [
+          "aporteMensal",
+          "nome",
+          "objetivo",
+          "perfilRisco",
+          "prazoAnos",
+          "taxaAnual",
+          "valorInicial"
+        ],
+        "title": "PropostaPlanoResponse",
+        "type": "object"
+      },
+      "RecomendacaoRequest": {
+        "properties": {
+          "aporteMensal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Aportemensal"
+          },
+          "objetivo": {
+            "$ref": "#/components/schemas/ObjetivoInvestimento"
+          },
+          "perfilRisco": {
+            "$ref": "#/components/schemas/PerfilRisco"
+          },
+          "prazoAnos": {
+            "title": "Prazoanos",
+            "type": "integer"
+          },
+          "valorInicial": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valorinicial"
+          }
+        },
+        "required": [
+          "aporteMensal",
+          "objetivo",
+          "perfilRisco",
+          "prazoAnos",
+          "valorInicial"
+        ],
+        "title": "RecomendacaoRequest",
+        "type": "object"
+      },
+      "RecomendacaoResponse": {
+        "properties": {
+          "alocacoes": {
+            "items": {
+              "$ref": "#/components/schemas/CarteiraClasseResponse"
+            },
+            "title": "Alocacoes",
+            "type": "array"
+          },
+          "carteiraDescricao": {
+            "title": "Carteiradescricao",
+            "type": "string"
+          },
+          "carteiraNome": {
+            "title": "Carteiranome",
+            "type": "string"
+          },
+          "objetivo": {
+            "$ref": "#/components/schemas/ObjetivoInvestimento"
+          },
+          "perfilRisco": {
+            "$ref": "#/components/schemas/PerfilRisco"
+          },
+          "prazoSugeridoMaxAnos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prazosugeridomaxanos"
+          },
+          "prazoSugeridoMinAnos": {
+            "title": "Prazosugeridominanos",
+            "type": "integer"
+          },
+          "resumoTexto": {
+            "title": "Resumotexto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alocacoes",
+          "carteiraDescricao",
+          "carteiraNome",
+          "objetivo",
+          "perfilRisco",
+          "prazoSugeridoMaxAnos",
+          "prazoSugeridoMinAnos",
+          "resumoTexto"
+        ],
+        "title": "RecomendacaoResponse",
+        "type": "object"
+      },
+      "RespostaChatResponse": {
+        "properties": {
+          "consultaPesquisada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consultapesquisada"
+          },
+          "fontes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FonteWebResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fontes"
+          },
+          "periodo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodoResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pesquisaNaInternet": {
+            "default": false,
+            "title": "Pesquisanainternet",
+            "type": "boolean"
+          },
+          "propostaPlano": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropostaPlanoResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resposta": {
+            "title": "Resposta",
+            "type": "string"
+          },
+          "sugestoesBusca": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sugestoesbusca"
+          },
+          "verificada": {
+            "title": "Verificada",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "periodo",
+          "resposta",
+          "verificada"
+        ],
+        "title": "RespostaChatResponse",
+        "type": "object"
+      },
+      "ResumoMensalResponse": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "economizado": {
+            "title": "Economizado",
+            "type": "number"
+          },
+          "mes": {
+            "title": "Mes",
+            "type": "integer"
+          },
+          "totalDespesas": {
+            "title": "Totaldespesas",
+            "type": "number"
+          },
+          "totalDespesasFixas": {
+            "title": "Totaldespesasfixas",
+            "type": "number"
+          },
+          "totalDespesasVariaveis": {
+            "title": "Totaldespesasvariaveis",
+            "type": "number"
+          },
+          "totalReceitas": {
+            "title": "Totalreceitas",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ano",
+          "economizado",
+          "mes",
+          "totalDespesas",
+          "totalDespesasFixas",
+          "totalDespesasVariaveis",
+          "totalReceitas"
+        ],
+        "title": "ResumoMensalResponse",
+        "type": "object"
+      },
+      "TesteChaveResponse": {
+        "description": "Resultado de um teste de chave bem-sucedido (falhas viram erro HTTP com `message`).",
+        "properties": {
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          },
+          "sucesso": {
+            "title": "Sucesso",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mensagem",
+          "sucesso"
+        ],
+        "title": "TesteChaveResponse",
+        "type": "object"
+      },
+      "TipoCategoria": {
+        "description": "Natureza da categoria: classifica receitas ou despesas.",
+        "enum": [
+          1,
+          0
+        ],
+        "title": "TipoCategoria",
+        "type": "integer"
+      },
+      "TipoLancamento": {
+        "description": "Natureza do lançamento (receita ou despesa) quanto à recorrência.",
+        "enum": [
+          0,
+          1
+        ],
+        "title": "TipoLancamento",
+        "type": "integer"
+      },
+      "TipoProvedorIA": {
+        "description": "Provedor de IA escolhido pelo usuário. Generico fala o formato OpenAI em endereço próprio.",
+        "enum": [
+          0,
+          3,
+          1,
+          2
+        ],
+        "title": "TipoProvedorIA",
+        "type": "integer"
+      },
+      "TipoUsuario": {
+        "description": "Normal (cliente) ou Root (administrador, sem acesso aos dados financeiros dos clientes).",
+        "enum": [
+          0,
+          1
+        ],
+        "title": "TipoUsuario",
+        "type": "integer"
+      },
+      "UsuarioCreateRequest": {
+        "properties": {
+          "email": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Email",
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "senha": {
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "nome",
+          "senha"
+        ],
+        "title": "UsuarioCreateRequest",
+        "type": "object"
+      },
+      "UsuarioResponse": {
+        "properties": {
+          "dataCriacao": {
+            "format": "date-time",
+            "title": "Datacriacao",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipoUsuario": {
+            "$ref": "#/components/schemas/TipoUsuario"
+          }
+        },
+        "required": [
+          "dataCriacao",
+          "email",
+          "id",
+          "nome",
+          "tipoUsuario"
+        ],
+        "title": "UsuarioResponse",
+        "type": "object"
+      },
+      "UsuarioUpdateRequest": {
+        "properties": {
+          "nome": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "UsuarioUpdateRequest",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Finance Control API",
+    "version": "2.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/auth/esqueci-senha": {
+      "post": {
+        "description": "Inicia a recuperação de senha.\n\nPor segurança, a resposta é sempre a mesma, exista ou não a conta. O envio do e-mail de\nredefinição (token + link) ainda não está implementado.",
+        "operationId": "esqueci_senha_api_auth_esqueci_senha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EsqueciSenhaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Esqueci Senha Api Auth Esqueci Senha Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Esqueci Senha",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "Autentica e devolve o token JWT com os dados do usuário.",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/registro": {
+      "post": {
+        "description": "Registra um novo usuário (sempre Normal) e já devolve o token.",
+        "operationId": "registro_api_auth_registro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registro",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/categorias": {
+      "post": {
+        "operationId": "criar_api_categorias_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Criar",
+        "tags": [
+          "categorias"
+        ]
+      }
+    },
+    "/api/categorias/minhas": {
+      "get": {
+        "description": "Categorias personalizadas do usuário logado.",
+        "operationId": "listar_minhas_api_categorias_minhas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TipoCategoria"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaResponse"
+                  },
+                  "title": "Response Listar Minhas Api Categorias Minhas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar Minhas",
+        "tags": [
+          "categorias"
+        ]
+      }
+    },
+    "/api/categorias/sistema": {
+      "get": {
+        "description": "Categorias padrão do sistema (disponíveis a todos).",
+        "operationId": "listar_sistema_api_categorias_sistema_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TipoCategoria"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaResponse"
+                  },
+                  "title": "Response Listar Sistema Api Categorias Sistema Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar Sistema",
+        "tags": [
+          "categorias"
+        ]
+      }
+    },
+    "/api/categorias/{id}": {
+      "delete": {
+        "operationId": "excluir_api_categorias__id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Excluir",
+        "tags": [
+          "categorias"
+        ]
+      },
+      "get": {
+        "operationId": "obter_categoria_api_categorias__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter Categoria",
+        "tags": [
+          "categorias"
+        ]
+      },
+      "put": {
+        "operationId": "atualizar_api_categorias__id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar",
+        "tags": [
+          "categorias"
+        ]
+      }
+    },
+    "/api/dashboard/resumo-mensal": {
+      "get": {
+        "description": "Receitas, despesas e economia por mês nos últimos N meses (padrão: 12).",
+        "operationId": "resumo_mensal_api_dashboard_resumo_mensal_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ultimosMeses",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 120,
+              "minimum": 1,
+              "title": "Ultimosmeses",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResumoMensalResponse"
+                  },
+                  "title": "Response Resumo Mensal Api Dashboard Resumo Mensal Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resumo Mensal",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/despesas": {
+      "get": {
+        "operationId": "listar_api_despesas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataInicio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Datainicio"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dataFim",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Datafim"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LancamentoResponse"
+                  },
+                  "title": "Response Listar Api Despesas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "despesas"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_despesas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancamentoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Criar",
+        "tags": [
+          "despesas"
+        ]
+      }
+    },
+    "/api/despesas/{id}": {
+      "delete": {
+        "operationId": "excluir_api_despesas__id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Excluir",
+        "tags": [
+          "despesas"
+        ]
+      },
+      "get": {
+        "operationId": "obter_despesas_api_despesas__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter Despesas",
+        "tags": [
+          "despesas"
+        ]
+      },
+      "put": {
+        "operationId": "atualizar_api_despesas__id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancamentoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar",
+        "tags": [
+          "despesas"
+        ]
+      }
+    },
+    "/api/ia/chat": {
+      "post": {
+        "description": "Pergunta ao assistente usando o provedor do próprio usuário (10 por minuto).",
+        "operationId": "perguntar_api_ia_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Perguntar",
+        "tags": [
+          "ia"
+        ]
+      }
+    },
+    "/api/ia/chat/historico": {
+      "delete": {
+        "description": "Apaga todo o histórico de conversas do usuário logado.",
+        "operationId": "apagar_historico_api_ia_chat_historico_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apagar Historico",
+        "tags": [
+          "ia"
+        ]
+      },
+      "get": {
+        "description": "Mensagens mais recentes do usuário logado, em ordem cronológica.",
+        "operationId": "historico_api_ia_chat_historico_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MensagemChatResponse"
+                  },
+                  "title": "Response Historico Api Ia Chat Historico Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Historico",
+        "tags": [
+          "ia"
+        ]
+      }
+    },
+    "/api/ia/provedor": {
+      "delete": {
+        "description": "Remove a configuração e apaga a chave cifrada (revoga o consentimento).",
+        "operationId": "remover_api_ia_provedor_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remover",
+        "tags": [
+          "ia"
+        ]
+      },
+      "get": {
+        "description": "Configuração do usuário logado, sem a chave (só os 4 últimos caracteres).",
+        "operationId": "obter_api_ia_provedor_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoIAResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter",
+        "tags": [
+          "ia"
+        ]
+      },
+      "post": {
+        "description": "Cadastra a configuração. Só uma por usuário; exige o consentimento.",
+        "operationId": "cadastrar_api_ia_provedor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoIARequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoIAResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cadastrar",
+        "tags": [
+          "ia"
+        ]
+      },
+      "put": {
+        "description": "Substitui todos os campos; exige o consentimento de novo.",
+        "operationId": "substituir_api_ia_provedor_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoIARequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoIAResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Substituir",
+        "tags": [
+          "ia"
+        ]
+      }
+    },
+    "/api/ia/provedor/teste": {
+      "post": {
+        "description": "Testa a chave cadastrada (até 10 s; 5 testes por minuto).",
+        "operationId": "testar_chave_api_ia_provedor_teste_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TesteChaveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Testar Chave",
+        "tags": [
+          "ia"
+        ]
+      }
+    },
+    "/api/importacao/confirmar": {
+      "post": {
+        "description": "Grava os itens revisados como receitas e despesas, todos ou nenhum.",
+        "operationId": "confirmar_api_importacao_confirmar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmacaoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirmar",
+        "tags": [
+          "importacao"
+        ]
+      }
+    },
+    "/api/importacao/extrato": {
+      "post": {
+        "description": "Lê o PDF (corpo da requisição) e devolve as movimentações para revisão. Não grava nada.",
+        "operationId": "prever_api_importacao_extrato_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "origem",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Origem"
+            }
+          },
+          {
+            "in": "query",
+            "name": "consentimento",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Consentimento",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Prever",
+        "tags": [
+          "importacao"
+        ]
+      }
+    },
+    "/api/investimentos/recomendacao": {
+      "post": {
+        "description": "Carteira modelo para perfil de risco, objetivo e prazo informados.",
+        "operationId": "gerar_recomendacao_api_investimentos_recomendacao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecomendacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecomendacaoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gerar Recomendacao",
+        "tags": [
+          "investimentos"
+        ]
+      }
+    },
+    "/api/meta-aposentadoria": {
+      "delete": {
+        "operationId": "apagar_api_meta_aposentadoria_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "meta-aposentadoria"
+        ]
+      },
+      "get": {
+        "description": "Meta do usuário logado, com a idade atual calculada hoje.",
+        "operationId": "obter_api_meta_aposentadoria_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaAposentadoriaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter",
+        "tags": [
+          "meta-aposentadoria"
+        ]
+      },
+      "post": {
+        "operationId": "cadastrar_api_meta_aposentadoria_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaAposentadoriaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaAposentadoriaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cadastrar",
+        "tags": [
+          "meta-aposentadoria"
+        ]
+      },
+      "put": {
+        "operationId": "atualizar_api_meta_aposentadoria_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaAposentadoriaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaAposentadoriaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar",
+        "tags": [
+          "meta-aposentadoria"
+        ]
+      }
+    },
+    "/api/planos-investimento": {
+      "get": {
+        "operationId": "listar_api_planos_investimento_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanoInvestimentoResponse"
+                  },
+                  "title": "Response Listar Api Planos Investimento Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "planos-investimento"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_planos_investimento_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanoInvestimentoCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoInvestimentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Criar",
+        "tags": [
+          "planos-investimento"
+        ]
+      }
+    },
+    "/api/planos-investimento/{id}": {
+      "get": {
+        "operationId": "obter_plano_api_planos_investimento__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoInvestimentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter Plano",
+        "tags": [
+          "planos-investimento"
+        ]
+      }
+    },
+    "/api/planos-investimento/{id}/recomendacao": {
+      "get": {
+        "description": "Recomendação de carteira para um plano salvo.",
+        "operationId": "recomendar_api_planos_investimento__id__recomendacao_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecomendacaoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recomendar",
+        "tags": [
+          "planos-investimento"
+        ]
+      }
+    },
+    "/api/receitas": {
+      "get": {
+        "operationId": "listar_api_receitas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataInicio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Datainicio"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dataFim",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Datafim"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LancamentoResponse"
+                  },
+                  "title": "Response Listar Api Receitas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "receitas"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_receitas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancamentoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Criar",
+        "tags": [
+          "receitas"
+        ]
+      }
+    },
+    "/api/receitas/{id}": {
+      "delete": {
+        "operationId": "excluir_api_receitas__id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Excluir",
+        "tags": [
+          "receitas"
+        ]
+      },
+      "get": {
+        "operationId": "obter_receitas_api_receitas__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter Receitas",
+        "tags": [
+          "receitas"
+        ]
+      },
+      "put": {
+        "operationId": "atualizar_api_receitas__id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancamentoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar",
+        "tags": [
+          "receitas"
+        ]
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "description": "Lista todos os usuários. Apenas Root.",
+        "operationId": "listar_api_usuarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioResponse"
+                  },
+                  "title": "Response Listar Api Usuarios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "usuarios"
+        ]
+      }
+    },
+    "/api/usuarios/{id}": {
+      "delete": {
+        "description": "Exclui a própria conta e todos os dados dela, confirmando com a senha (irreversível).\n\nSó o próprio usuário; nem o Root exclui a conta de outro, e a conta Root não se exclui.",
+        "operationId": "excluir_api_usuarios__id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExclusaoContaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Excluir",
+        "tags": [
+          "usuarios"
+        ]
+      },
+      "get": {
+        "description": "Obtém um usuário. Próprio usuário ou Root.",
+        "operationId": "obter_api_usuarios__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obter",
+        "tags": [
+          "usuarios"
+        ]
+      },
+      "put": {
+        "description": "Atualiza o cadastro. Próprio usuário ou Root (que não acessa dados financeiros).",
+        "operationId": "atualizar_api_usuarios__id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar",
+        "tags": [
+          "usuarios"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "infra"
+        ]
+      }
+    }
+  }
+}
