@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 972" width="1080" height="972" role="img" aria-labelledby="t d">
+<title id="t">Pesquisa na internet decidida pela IA, sem dados do usuário</title><desc id="d">Sequência: a IA responde à pergunta com um pedido de busca; o servidor valida a consulta, recusa se repetir dado do usuário, confere o limite de 20 por dia e faz uma segunda chamada ao Google só com a consulta; remove links do texto, acrescenta data e fontes e devolve a resposta sem verificação de valores, com aviso.</desc>
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#131A2A}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:15.5px;font-weight:650}
+.t{font-size:14.5px;font-weight:650}
+.s{font-size:12px;fill:#55607A}
+.xs{font-size:10.5px;fill:#55607A}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;letter-spacing:.22em;fill:#0A8763;font-weight:600}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;font-weight:700;fill:#7B869C}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.bold{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.nd{opacity:1!important}[class~="mid"][class*="cap"],[class*=" cap"]{opacity:0}[class^="sq"]{opacity:1}}
+
+.flow{animation:dash 2s linear infinite}
+@keyframes dash{from{stroke-dashoffset:25.2}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+
+.cap{opacity:0}.lifeline{stroke-dasharray:3 7}
+.g0{animation:g0 21.30s linear infinite}
+.c0{animation:c0 21.30s linear infinite}
+.d0{stroke-dasharray:100;animation:d0 21.30s linear infinite}.h0{animation:h0 21.30s linear infinite}.p0{animation:p0 21.30s linear infinite}
+.g1{animation:g1 21.30s linear infinite}
+.c1{animation:c1 21.30s linear infinite}
+.d1{stroke-dasharray:100;animation:d1 21.30s linear infinite}.h1{animation:h1 21.30s linear infinite}.p1{animation:p1 21.30s linear infinite}
+.g2{animation:g2 21.30s linear infinite}
+.c2{animation:c2 21.30s linear infinite}
+.d2{stroke-dasharray:7 6;animation:d2 21.30s linear infinite}.h2{animation:h2 21.30s linear infinite}.p2{animation:p2 21.30s linear infinite}
+.g3{animation:g3 21.30s linear infinite}
+.c3{animation:c3 21.30s linear infinite}
+.g4{animation:g4 21.30s linear infinite}
+.c4{animation:c4 21.30s linear infinite}
+.g5{animation:g5 21.30s linear infinite}
+.c5{animation:c5 21.30s linear infinite}
+.d5{stroke-dasharray:100;animation:d5 21.30s linear infinite}.h5{animation:h5 21.30s linear infinite}.p5{animation:p5 21.30s linear infinite}
+.g6{animation:g6 21.30s linear infinite}
+.c6{animation:c6 21.30s linear infinite}
+.d6{stroke-dasharray:7 6;animation:d6 21.30s linear infinite}.h6{animation:h6 21.30s linear infinite}.p6{animation:p6 21.30s linear infinite}
+.g7{animation:g7 21.30s linear infinite}
+.c7{animation:c7 21.30s linear infinite}
+.g8{animation:g8 21.30s linear infinite}
+.c8{animation:c8 21.30s linear infinite}
+.d8{stroke-dasharray:100;animation:d8 21.30s linear infinite}.h8{animation:h8 21.30s linear infinite}.p8{animation:p8 21.30s linear infinite}
+.g9{animation:g9 21.30s linear infinite}
+.c9{animation:c9 21.30s linear infinite}
+.d9{stroke-dasharray:7 6;animation:d9 21.30s linear infinite}.h9{animation:h9 21.30s linear infinite}.p9{animation:p9 21.30s linear infinite}
+@keyframes g0{0%,7.50%{opacity:0}7.91%,15.73%{opacity:1}16.33%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c0{0%,7.50%{opacity:0}7.91%,15.33%{opacity:1}15.73%,100%{opacity:0}}
+@keyframes d0{0%,7.50%{stroke-dashoffset:100}11.62%,100%{stroke-dashoffset:0}}
+@keyframes h0{0%,11.32%{opacity:0}11.62%,100%{opacity:1}}
+@keyframes p0{0%,7.50%{transform:translateX(0);opacity:0}7.61%{transform:translateX(0);opacity:1}11.62%{transform:translateX(274.0px);opacity:1}12.22%,100%{transform:translateX(274.0px);opacity:0}}
+@keyframes g1{0%,15.72%{opacity:0}16.13%,23.94%{opacity:1}24.54%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c1{0%,15.72%{opacity:0}16.13%,23.54%{opacity:1}23.94%,100%{opacity:0}}
+@keyframes d1{0%,15.72%{stroke-dashoffset:100}19.84%,100%{stroke-dashoffset:0}}
+@keyframes h1{0%,19.54%{opacity:0}19.84%,100%{opacity:1}}
+@keyframes p1{0%,15.72%{transform:translateX(0);opacity:0}15.83%{transform:translateX(0);opacity:1}19.84%{transform:translateX(554.0px);opacity:1}20.44%,100%{transform:translateX(554.0px);opacity:0}}
+@keyframes g2{0%,23.93%{opacity:0}24.34%,32.16%{opacity:1}32.76%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c2{0%,23.93%{opacity:0}24.34%,31.76%{opacity:1}32.16%,100%{opacity:0}}
+@keyframes d2{0%,23.93%{opacity:0}28.05%,100%{opacity:1}}
+@keyframes h2{0%,27.75%{opacity:0}28.05%,100%{opacity:1}}
+@keyframes p2{0%,23.93%{transform:translateX(0);opacity:0}24.04%{transform:translateX(0);opacity:1}28.05%{transform:translateX(-554.0px);opacity:1}28.65%,100%{transform:translateX(-554.0px);opacity:0}}
+@keyframes g3{0%,32.15%{opacity:0}32.56%,40.38%{opacity:1}40.98%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c3{0%,32.15%{opacity:0}32.56%,39.98%{opacity:1}40.38%,100%{opacity:0}}
+@keyframes g4{0%,40.37%{opacity:0}40.78%,48.59%{opacity:1}49.19%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c4{0%,40.37%{opacity:0}40.78%,48.19%{opacity:1}48.59%,100%{opacity:0}}
+@keyframes g5{0%,48.58%{opacity:0}48.99%,56.81%{opacity:1}57.41%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c5{0%,48.58%{opacity:0}48.99%,56.41%{opacity:1}56.81%,100%{opacity:0}}
+@keyframes d5{0%,48.58%{stroke-dashoffset:100}52.70%,100%{stroke-dashoffset:0}}
+@keyframes h5{0%,52.40%{opacity:0}52.70%,100%{opacity:1}}
+@keyframes p5{0%,48.58%{transform:translateX(0);opacity:0}48.69%{transform:translateX(0);opacity:1}52.70%{transform:translateX(554.0px);opacity:1}53.30%,100%{transform:translateX(554.0px);opacity:0}}
+@keyframes g6{0%,56.80%{opacity:0}57.21%,65.02%{opacity:1}65.62%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c6{0%,56.80%{opacity:0}57.21%,64.62%{opacity:1}65.02%,100%{opacity:0}}
+@keyframes d6{0%,56.80%{opacity:0}60.92%,100%{opacity:1}}
+@keyframes h6{0%,60.62%{opacity:0}60.92%,100%{opacity:1}}
+@keyframes p6{0%,56.80%{transform:translateX(0);opacity:0}56.91%{transform:translateX(0);opacity:1}60.92%{transform:translateX(-554.0px);opacity:1}61.52%,100%{transform:translateX(-554.0px);opacity:0}}
+@keyframes g7{0%,65.01%{opacity:0}65.42%,73.24%{opacity:1}73.84%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c7{0%,65.01%{opacity:0}65.42%,72.84%{opacity:1}73.24%,100%{opacity:0}}
+@keyframes g8{0%,73.23%{opacity:0}73.64%,81.45%{opacity:1}82.05%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c8{0%,73.23%{opacity:0}73.64%,81.05%{opacity:1}81.45%,100%{opacity:0}}
+@keyframes d8{0%,73.23%{stroke-dashoffset:100}77.35%,100%{stroke-dashoffset:0}}
+@keyframes h8{0%,77.05%{opacity:0}77.35%,100%{opacity:1}}
+@keyframes p8{0%,73.23%{transform:translateX(0);opacity:0}73.34%{transform:translateX(0);opacity:1}77.35%{transform:translateX(274.0px);opacity:1}77.95%,100%{transform:translateX(274.0px);opacity:0}}
+@keyframes g9{0%,81.44%{opacity:0}81.86%,95.31%{opacity:1}95.91%,95.31%{opacity:.82}97.71%,100%{opacity:0}}
+@keyframes c9{0%,81.44%{opacity:0}81.86%,94.91%{opacity:1}95.31%,100%{opacity:0}}
+@keyframes d9{0%,81.44%{opacity:0}85.56%,100%{opacity:1}}
+@keyframes h9{0%,85.26%{opacity:0}85.56%,100%{opacity:1}}
+@keyframes p9{0%,81.44%{transform:translateX(0);opacity:0}81.55%{transform:translateX(0);opacity:1}85.56%{transform:translateX(-274.0px);opacity:1}86.16%,100%{transform:translateX(-274.0px);opacity:0}}</style><defs><marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#1F6F94"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#0A8763"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#946200"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#55607A"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#C43A2F"/></marker><marker id="ar-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#7B869C"/></marker><marker id="ar-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#5A4FD3"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#DDE2EC"/></pattern><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F4F8"/><stop offset="1" stop-color="#E8ECF3"/></linearGradient></defs>
+<rect width="1080" height="972" rx="20" fill="url(#gbg)"/><rect width="1080" height="972" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1078.5" height="970.5" rx="19.5" fill="none" stroke="#CDD4E1" stroke-width="1.5"/>
+<text x="40" y="50" class="eyebrow" >COMUNICAÇÃO · PESQUISA NA INTERNET</text>
+<text x="40" y="84" class="h1" >A IA pede uma pesquisa; o servidor controla</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">A busca sai só com a consulta: sem seus dados e sem histórico.</text>
+<rect x="979.6" y="36" width="52" height="22" rx="11" fill="#0A8763" fill-opacity=".14" stroke="#0A8763" stroke-opacity=".6"/>
+<text x="1005.5" y="51" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#0A8763">pedido</text>
+<rect x="925.6" y="36" width="46" height="22" rx="11" fill="#1F6F94" fill-opacity=".14" stroke="#1F6F94" stroke-opacity=".6"/>
+<text x="948.35" y="51" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#1F6F94">banco</text>
+<rect x="890.8000000000001" y="36" width="27" height="22" rx="11" fill="#5A4FD3" fill-opacity=".14" stroke="#5A4FD3" stroke-opacity=".6"/>
+<text x="904.1" y="51" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#5A4FD3">IA</text>
+<rect x="824.0" y="36" width="58" height="22" rx="11" fill="#946200" fill-opacity=".14" stroke="#946200" stroke-opacity=".6"/>
+<text x="853.05" y="51" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#946200">atenção</text>
+<line class="lifeline" x1="120.0" y1="228" x2="120.0" y2="882.0" stroke="#CDD4E1" stroke-width="1.6"/>
+<line class="lifeline" x1="400.0" y1="228" x2="400.0" y2="882.0" stroke="#CDD4E1" stroke-width="1.6"/>
+<line class="lifeline" x1="680.0" y1="228" x2="680.0" y2="882.0" stroke="#CDD4E1" stroke-width="1.6"/>
+<line class="lifeline" x1="960.0" y1="228" x2="960.0" y2="882.0" stroke="#CDD4E1" stroke-width="1.6"/>
+<rect x="25.0" y="140" width="190.0" height="88" rx="14" fill="#FFFFFF" stroke="#0A8763" stroke-opacity=".75" stroke-width="1.6"/>
+<rect x="103.0" y="149" width="34" height="34" rx="10" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5"/>
+<g transform="translate(108.0 154) scale(1.000)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.5 18h3"/></g>
+<text x="120.0" y="200" class="t mid" style="font-size:14.5px">Navegador</text>
+<text x="120.0" y="216" class="xs mid" style="font-size:11.5px">app Angular · PWA</text>
+<rect x="305.0" y="140" width="190.0" height="88" rx="14" fill="#FFFFFF" stroke="#0A8763" stroke-opacity=".75" stroke-width="1.6"/>
+<rect x="383.0" y="149" width="34" height="34" rx="10" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5"/>
+<g transform="translate(388.0 154) scale(1.000)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="6.5" rx="2"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="2"/><path d="M7 7.2h.01M7 16.8h.01M11 7.2h6M11 16.8h6"/></g>
+<text x="400.0" y="200" class="t mid" style="font-size:14.5px">API FastAPI</text>
+<text x="400.0" y="216" class="xs mid" style="font-size:11.5px">Render · /api</text>
+<rect x="585.0" y="140" width="190.0" height="88" rx="14" fill="#FFFFFF" stroke="#1F6F94" stroke-opacity=".75" stroke-width="1.6"/>
+<rect x="663.0" y="149" width="34" height="34" rx="10" fill="#1F6F94" fill-opacity="0.1" stroke="#1F6F94" stroke-opacity=".5"/>
+<g transform="translate(668.0 154) scale(1.000)" fill="none" stroke="#1F6F94" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>
+<text x="680.0" y="200" class="t mid" style="font-size:14.5px">PostgreSQL</text>
+<text x="680.0" y="216" class="xs mid" style="font-size:11.5px">Neon</text>
+<rect x="865.0" y="140" width="190.0" height="88" rx="14" fill="#FFFFFF" stroke="#5A4FD3" stroke-opacity=".75" stroke-width="1.6"/>
+<rect x="943.0" y="149" width="34" height="34" rx="10" fill="#5A4FD3" fill-opacity="0.1" stroke="#5A4FD3" stroke-opacity=".5"/>
+<g transform="translate(948.0 154) scale(1.000)" fill="none" stroke="#5A4FD3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.8"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/><path d="M12 9.2l.95 1.85 1.85.95-1.85.95L12 14.8l-.95-1.85-1.85-.95 1.85-.95z"/></g>
+<text x="960.0" y="200" class="t mid" style="font-size:14.5px">Provedor de IA</text>
+<text x="960.0" y="216" class="xs mid" style="font-size:11.5px">chave do usuário</text>
+<g class="sq g0">
+<circle cx="34" cy="274.0" r="11" fill="#FFFFFF" stroke="#0A8763" stroke-width="1.5"/>
+<text x="34" y="278.0" class="num mid" style="font-size:11px;fill:#0A8763">1</text>
+<path class="d0" d="M123.0 274.0 H391.0" pathLength="100" fill="none" stroke="#0A8763" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h0" d="M400.0 274.0 L389.0 268.0 L389.0 280.0z" fill="#0A8763"/>
+<circle class="p0" cx="126.0" cy="274.0" r="5" fill="#0A8763"/>
+<text x="260.0" y="263" class="t mid" style="font-size:14.5px;fill:#131A2A">POST /ia/chat</text>
+<text x="260.0" y="292" class="s mid" style="font-size:12px">“qual a Selic hoje?”</text>
+</g>
+<g class="cap c0">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#0A8763" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#0A8763"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#0A8763">01</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">Você pergunta normalmente. Quem decide se precisa pesquisar é a IA.</text>
+</g>
+<g class="sq g1">
+<circle cx="34" cy="336.0" r="11" fill="#FFFFFF" stroke="#5A4FD3" stroke-width="1.5"/>
+<text x="34" y="340.0" class="num mid" style="font-size:11px;fill:#5A4FD3">2</text>
+<path class="d1" d="M403.0 336.0 H951.0" pathLength="100" fill="none" stroke="#5A4FD3" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h1" d="M960.0 336.0 L949.0 330.0 L949.0 342.0z" fill="#5A4FD3"/>
+<circle class="p1" cx="406.0" cy="336.0" r="5" fill="#5A4FD3"/>
+<text x="680.0" y="325" class="t mid" style="font-size:14.5px;fill:#131A2A">contexto + pergunta</text>
+<text x="680.0" y="354" class="s mid" style="font-size:12px">primeira chamada</text>
+</g>
+<g class="cap c1">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#5A4FD3" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#5A4FD3"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#5A4FD3">02</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">A primeira chamada leva seu contexto financeiro para a IA decidir se a resposta exige informação de fora.</text>
+</g>
+<g class="sq g2">
+<circle cx="34" cy="398.0" r="11" fill="#FFFFFF" stroke="#5A4FD3" stroke-width="1.5"/>
+<text x="34" y="402.0" class="num mid" style="font-size:11px;fill:#5A4FD3">3</text>
+<path class="d2" d="M957.0 398.0 H409.0" pathLength="100" fill="none" stroke="#5A4FD3" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h2" d="M400.0 398.0 L411.0 392.0 L411.0 404.0z" fill="#5A4FD3"/>
+<circle class="p2" cx="954.0" cy="398.0" r="5" fill="#5A4FD3"/>
+<text x="680.0" y="387" class="t mid" style="font-size:14.5px;fill:#131A2A">pede uma pesquisa</text>
+<text x="680.0" y="416" class="s mid" style="font-size:12px">&lt;pesquisar&gt;selic hoje&lt;/pesquisar&gt;</text>
+</g>
+<g class="cap c2">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#5A4FD3" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#5A4FD3"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#5A4FD3">03</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">Em vez de responder, o modelo devolve só um pedido de busca com a consulta.</text>
+</g>
+<g class="sq g3">
+<circle cx="34" cy="466.0" r="11" fill="#FFFFFF" stroke="#946200" stroke-width="1.5"/>
+<text x="34" y="470.0" class="num mid" style="font-size:11px;fill:#946200">4</text>
+<rect x="250.2" y="436.0" width="299.5" height="56.0" rx="12" fill="#946200" fill-opacity="0.11" stroke="#946200" stroke-opacity=".85" stroke-width="1.5"/>
+<g transform="translate(261.24 456.0) scale(0.667)" fill="none" stroke="#946200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h17l-6.5 7.5V19l-4 2v-8.5z"/></g>
+<text x="287.2" y="459.0" class="s" style="font-size:13px;fill:#131A2A">valida a consulta: 5 a 200 letras,</text>
+<text x="287.2" y="477.0" class="s" style="font-size:13px;fill:#131A2A">sem palavra ou número seus</text>
+</g>
+<g class="cap c3">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#946200" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#946200"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#946200">04</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">Se a consulta repetir uma descrição, um nome ou um valor dos seus dados, a busca não acontece.</text>
+</g>
+<g class="sq g4">
+<circle cx="34" cy="529.0" r="11" fill="#FFFFFF" stroke="#946200" stroke-width="1.5"/>
+<text x="34" y="533.0" class="num mid" style="font-size:11px;fill:#946200">5</text>
+<rect x="272.1" y="508.0" width="255.8" height="38.0" rx="12" fill="#946200" fill-opacity="0.11" stroke="#946200" stroke-opacity=".85" stroke-width="1.5"/>
+<g transform="translate(283.08 519.0) scale(0.667)" fill="none" stroke="#946200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9.5 3h5"/></g>
+<text x="309.1" y="531.0" class="s" style="font-size:13px;fill:#131A2A">limite: 20 pesquisas por dia</text>
+</g>
+<g class="cap c4">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#946200" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#946200"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#946200">05</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">Passou do limite, a IA responde sem pesquisar e avisa.</text>
+</g>
+<g class="sq g5">
+<circle cx="34" cy="586.0" r="11" fill="#FFFFFF" stroke="#5A4FD3" stroke-width="1.5"/>
+<text x="34" y="590.0" class="num mid" style="font-size:11px;fill:#5A4FD3">6</text>
+<path class="d5" d="M403.0 586.0 H951.0" pathLength="100" fill="none" stroke="#5A4FD3" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h5" d="M960.0 586.0 L949.0 580.0 L949.0 592.0z" fill="#5A4FD3"/>
+<circle class="p5" cx="406.0" cy="586.0" r="5" fill="#5A4FD3"/>
+<text x="680.0" y="575" class="t mid" style="font-size:14.5px;fill:#131A2A">só a consulta</text>
+<text x="680.0" y="604" class="s mid" style="font-size:12px">sem dados e sem histórico</text>
+</g>
+<g class="cap c5">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#5A4FD3" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#5A4FD3"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#5A4FD3">06</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">Segunda chamada, com a ferramenta google_search e outra instrução. Hoje só o provedor Google pesquisa.</text>
+</g>
+<g class="sq g6">
+<circle cx="34" cy="648.0" r="11" fill="#FFFFFF" stroke="#5A4FD3" stroke-width="1.5"/>
+<text x="34" y="652.0" class="num mid" style="font-size:11px;fill:#5A4FD3">7</text>
+<path class="d6" d="M957.0 648.0 H409.0" pathLength="100" fill="none" stroke="#5A4FD3" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h6" d="M400.0 648.0 L411.0 642.0 L411.0 654.0z" fill="#5A4FD3"/>
+<circle class="p6" cx="954.0" cy="648.0" r="5" fill="#5A4FD3"/>
+<text x="680.0" y="637" class="t mid" style="font-size:14.5px;fill:#131A2A">texto + fontes</text>
+<text x="680.0" y="666" class="s mid" style="font-size:12px">páginas consultadas</text>
+</g>
+<g class="cap c6">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#5A4FD3" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#5A4FD3"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#5A4FD3">07</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">O provedor devolve o texto e as fontes que usou.</text>
+</g>
+<g class="sq g7">
+<circle cx="34" cy="716.0" r="11" fill="#FFFFFF" stroke="#0A8763" stroke-width="1.5"/>
+<text x="34" y="720.0" class="num mid" style="font-size:11px;fill:#0A8763">8</text>
+<rect x="279.4" y="686.0" width="241.3" height="56.0" rx="12" fill="#0A8763" fill-opacity="0.11" stroke="#0A8763" stroke-opacity=".85" stroke-width="1.5"/>
+<g transform="translate(290.36 706.0) scale(0.667)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5S9.4 5.9 12 3.5z"/></g>
+<text x="316.4" y="709.0" class="s" style="font-size:13px;fill:#131A2A">tira links do texto</text>
+<text x="316.4" y="727.0" class="s" style="font-size:13px;fill:#131A2A">e acrescenta data e fontes</text>
+</g>
+<g class="cap c7">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#0A8763" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#0A8763"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#0A8763">08</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">Só as fontes devolvidas pelo provedor viram link. Links escritos pelo modelo saem.</text>
+</g>
+<g class="sq g8">
+<circle cx="34" cy="782.0" r="11" fill="#FFFFFF" stroke="#1F6F94" stroke-width="1.5"/>
+<text x="34" y="786.0" class="num mid" style="font-size:11px;fill:#1F6F94">9</text>
+<path class="d8" d="M403.0 782.0 H671.0" pathLength="100" fill="none" stroke="#1F6F94" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h8" d="M680.0 782.0 L669.0 776.0 L669.0 788.0z" fill="#1F6F94"/>
+<circle class="p8" cx="406.0" cy="782.0" r="5" fill="#1F6F94"/>
+<text x="540.0" y="771" class="t mid" style="font-size:14.5px;fill:#131A2A">salva a resposta</text>
+<text x="540.0" y="800" class="s mid" style="font-size:12px">histórico</text>
+</g>
+<g class="cap c8">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#1F6F94" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#1F6F94"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#1F6F94">09</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">O par pergunta e resposta vai para o histórico.</text>
+</g>
+<g class="sq g9">
+<circle cx="34" cy="844.0" r="11" fill="#FFFFFF" stroke="#946200" stroke-width="1.5"/>
+<text x="34" y="848.0" class="num mid" style="font-size:11px;fill:#946200">10</text>
+<path class="d9" d="M397.0 844.0 H129.0" pathLength="100" fill="none" stroke="#946200" stroke-width="2.2" stroke-linecap="round"/>
+<path class="h9" d="M120.0 844.0 L131.0 838.0 L131.0 850.0z" fill="#946200"/>
+<circle class="p9" cx="394.0" cy="844.0" r="5" fill="#946200"/>
+<text x="260.0" y="833" class="t mid" style="font-size:14.5px;fill:#131A2A">resposta pesquisada</text>
+<text x="260.0" y="862" class="s mid" style="font-size:12px">aviso: confira na fonte</text>
+</g>
+<g class="cap c9">
+<rect x="14" y="896.0" width="1052" height="54" rx="14" fill="#FFFFFF" stroke="#946200" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="14" y="908.0" width="5" height="30" rx="2.5" fill="#946200"/>
+<text x="40" y="928.0" class="num" style="font-size:15px;fill:#946200">10</text>
+<text x="78" y="924.9" class="s" style="font-size:14px;fill:#131A2A">A resposta chega com data, fontes e o aviso de que veio da internet. Aqui a verificação de R$ não se aplica.</text>
+</g>
+</svg>

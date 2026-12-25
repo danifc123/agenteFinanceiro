@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d">
+<title id="t">Modelo de dados</title><desc id="d">Tabelas do PostgreSQL: Usuarios no centro; Despesas, Receitas, Categorias, ConfiguracoesIA, MensagensChat e MetasAposentadoria apontam para o usuário com exclusão em cascata; PlanosInvestimento guarda o UsuarioId sem chave estrangeira; CarteirasModelo e suas classes são um catálogo sem dono.</desc>
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#F3F5FA}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:15.5px;font-weight:650}
+.t{font-size:14.5px;font-weight:650}
+.s{font-size:12px;fill:#A4ADC2}
+.xs{font-size:10.5px;fill:#A4ADC2}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;letter-spacing:.22em;fill:#36D6A4;font-weight:600}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;font-weight:700;fill:#7D879F}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.bold{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.nd{opacity:1!important}[class~="mid"][class*="cap"],[class*=" cap"]{opacity:0}[class^="sq"]{opacity:1}}
+
+.flow{animation:dash 2s linear infinite}
+@keyframes dash{from{stroke-dashoffset:25.2}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+
+</style><defs><marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#6CC2E8"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#36D6A4"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#FFC857"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#A4ADC2"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#FF8076"/></marker><marker id="ar-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#7D879F"/></marker><marker id="ar-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#A79EFF"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#182036"/></pattern><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="#0F1730"/></linearGradient></defs>
+<rect width="1180" height="800" rx="20" fill="url(#gbg)"/><rect width="1180" height="800" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1178.5" height="798.5" rx="19.5" fill="none" stroke="#2F3B5C" stroke-width="1.5"/>
+<text x="40" y="50" class="eyebrow" >DADOS · TABELAS</text>
+<text x="40" y="84" class="h1" >Tudo aponta para o usuário</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">Linha cheia = chave estrangeira. Tracejada rosa = UsuarioId sem chave estrangeira.</text>
+<rect x="452" y="150" width="276" height="148" rx="12" fill="#151B2D" stroke="#36D6A4" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M452 180 V162 a12 12 0 0 1 12 -12 H716 a12 12 0 0 1 12 12 V180 z" fill="#36D6A4" fill-opacity="0.22"/>
+<text x="464" y="170" class="mono" style="font-size:12.5px;font-weight:700;fill:#36D6A4">Usuarios</text>
+<text x="464" y="198" class="mono" style="font-size:11.2px">Id</text>
+<text x="718" y="198" class="mono end" style="font-size:10.2px;fill:#A4ADC2">uuid · PK</text>
+<text x="464" y="215" class="mono" style="font-size:11.2px">Nome</text>
+<text x="718" y="215" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto 200</text>
+<text x="464" y="232" class="mono" style="font-size:11.2px">Email</text>
+<text x="718" y="232" class="mono end" style="font-size:10.2px;fill:#A4ADC2">único</text>
+<text x="464" y="249" class="mono" style="font-size:11.2px">SenhaHash</text>
+<text x="718" y="249" class="mono end" style="font-size:10.2px;fill:#A4ADC2">bcrypt</text>
+<text x="464" y="266" class="mono" style="font-size:11.2px">TipoUsuario</text>
+<text x="718" y="266" class="mono end" style="font-size:10.2px;fill:#A4ADC2">0 Normal · 1 Root</text>
+<text x="464" y="283" class="mono" style="font-size:11.2px">DataCriacao</text>
+<text x="718" y="283" class="mono end" style="font-size:10.2px;fill:#A4ADC2">data/hora</text>
+<rect x="36" y="150" width="276" height="114" rx="12" fill="#151B2D" stroke="#6CC2E8" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M36 180 V162 a12 12 0 0 1 12 -12 H300 a12 12 0 0 1 12 12 V180 z" fill="#6CC2E8" fill-opacity="0.22"/>
+<text x="48" y="170" class="mono" style="font-size:12.5px;font-weight:700;fill:#6CC2E8">Categorias</text>
+<text x="48" y="198" class="mono" style="font-size:11.2px">Id</text>
+<text x="302" y="198" class="mono end" style="font-size:10.2px;fill:#A4ADC2">uuid · PK</text>
+<text x="48" y="215" class="mono" style="font-size:11.2px">Nome</text>
+<text x="302" y="215" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto 100</text>
+<text x="48" y="232" class="mono" style="font-size:11.2px">Tipo</text>
+<text x="302" y="232" class="mono end" style="font-size:10.2px;fill:#A4ADC2">0 receita · 1 despesa</text>
+<text x="48" y="249" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="302" y="249" class="mono end" style="font-size:10.2px;fill:#A4ADC2">nulo = do sistema</text>
+<rect x="36" y="282" width="276" height="165" rx="12" fill="#151B2D" stroke="#6CC2E8" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M36 312 V294 a12 12 0 0 1 12 -12 H300 a12 12 0 0 1 12 12 V312 z" fill="#6CC2E8" fill-opacity="0.22"/>
+<text x="48" y="302" class="mono" style="font-size:12.5px;font-weight:700;fill:#6CC2E8">Despesas</text>
+<text x="48" y="330" class="mono" style="font-size:11.2px">Id</text>
+<text x="302" y="330" class="mono end" style="font-size:10.2px;fill:#A4ADC2">uuid · PK</text>
+<text x="48" y="347" class="mono" style="font-size:11.2px">Descricao</text>
+<text x="302" y="347" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto 500</text>
+<text x="48" y="364" class="mono" style="font-size:11.2px">Valor</text>
+<text x="302" y="364" class="mono end" style="font-size:10.2px;fill:#A4ADC2">decimal(18,2)</text>
+<text x="48" y="381" class="mono" style="font-size:11.2px">Data</text>
+<text x="302" y="381" class="mono end" style="font-size:10.2px;fill:#A4ADC2">data/hora</text>
+<text x="48" y="398" class="mono" style="font-size:11.2px">Tipo</text>
+<text x="302" y="398" class="mono end" style="font-size:10.2px;fill:#A4ADC2">fixo · variável · nulo</text>
+<text x="48" y="415" class="mono" style="font-size:11.2px">CategoriaId</text>
+<text x="302" y="415" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Categorias (SET NULL)</text>
+<text x="48" y="432" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="302" y="432" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Usuarios (CASCADE)</text>
+<rect x="36" y="465" width="276" height="165" rx="12" fill="#151B2D" stroke="#6CC2E8" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M36 495 V477 a12 12 0 0 1 12 -12 H300 a12 12 0 0 1 12 12 V495 z" fill="#6CC2E8" fill-opacity="0.22"/>
+<text x="48" y="485" class="mono" style="font-size:12.5px;font-weight:700;fill:#6CC2E8">Receitas</text>
+<text x="302" y="485" class="xs end" style="font-size:10px">colunas iguais</text>
+<text x="48" y="513" class="mono" style="font-size:11.2px">Id</text>
+<text x="302" y="513" class="mono end" style="font-size:10.2px;fill:#A4ADC2">uuid · PK</text>
+<text x="48" y="530" class="mono" style="font-size:11.2px">Descricao</text>
+<text x="302" y="530" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto 500</text>
+<text x="48" y="547" class="mono" style="font-size:11.2px">Valor</text>
+<text x="302" y="547" class="mono end" style="font-size:10.2px;fill:#A4ADC2">decimal(18,2)</text>
+<text x="48" y="564" class="mono" style="font-size:11.2px">Data</text>
+<text x="302" y="564" class="mono end" style="font-size:10.2px;fill:#A4ADC2">data/hora</text>
+<text x="48" y="581" class="mono" style="font-size:11.2px">Tipo</text>
+<text x="302" y="581" class="mono end" style="font-size:10.2px;fill:#A4ADC2">fixo · variável · nulo</text>
+<text x="48" y="598" class="mono" style="font-size:11.2px">CategoriaId</text>
+<text x="302" y="598" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Categorias (SET NULL)</text>
+<text x="48" y="615" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="302" y="615" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Usuarios (CASCADE)</text>
+<rect x="868" y="150" width="276" height="165" rx="12" fill="#151B2D" stroke="#A79EFF" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M868 180 V162 a12 12 0 0 1 12 -12 H1132 a12 12 0 0 1 12 12 V180 z" fill="#A79EFF" fill-opacity="0.22"/>
+<text x="880" y="170" class="mono" style="font-size:12.5px;font-weight:700;fill:#A79EFF">ConfiguracoesIA</text>
+<text x="880" y="198" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="1134" y="198" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Usuarios · único</text>
+<text x="880" y="215" class="mono" style="font-size:11.2px">Provedor</text>
+<text x="1134" y="215" class="mono end" style="font-size:10.2px;fill:#A4ADC2">Google·Anthropic·OpenAI·Genérico</text>
+<text x="880" y="232" class="mono" style="font-size:11.2px">Modelo</text>
+<text x="1134" y="232" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto 200</text>
+<text x="880" y="249" class="mono" style="font-size:11.2px">EnderecoBase</text>
+<text x="1134" y="249" class="mono end" style="font-size:10.2px;fill:#A4ADC2">só no genérico</text>
+<text x="880" y="266" class="mono" style="font-size:11.2px">ChaveCriptografada</text>
+<text x="1134" y="266" class="mono end" style="font-size:10.2px;fill:#A4ADC2">token Fernet</text>
+<text x="880" y="283" class="mono" style="font-size:11.2px">ChaveFinal4</text>
+<text x="1134" y="283" class="mono end" style="font-size:10.2px;fill:#A4ADC2">4 últimos</text>
+<text x="880" y="300" class="mono" style="font-size:11.2px">ConsentimentoEm</text>
+<text x="1134" y="300" class="mono end" style="font-size:10.2px;fill:#A4ADC2">data/hora</text>
+<rect x="868" y="333" width="276" height="114" rx="12" fill="#151B2D" stroke="#A79EFF" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M868 363 V345 a12 12 0 0 1 12 -12 H1132 a12 12 0 0 1 12 12 V363 z" fill="#A79EFF" fill-opacity="0.22"/>
+<text x="880" y="353" class="mono" style="font-size:12.5px;font-weight:700;fill:#A79EFF">MensagensChat</text>
+<text x="880" y="381" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="1134" y="381" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Usuarios (CASCADE)</text>
+<text x="880" y="398" class="mono" style="font-size:11.2px">Papel</text>
+<text x="1134" y="398" class="mono end" style="font-size:10.2px;fill:#A4ADC2">0 usuário · 1 assistente</text>
+<text x="880" y="415" class="mono" style="font-size:11.2px">Conteudo</text>
+<text x="1134" y="415" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto</text>
+<text x="880" y="432" class="mono" style="font-size:11.2px">CriadoEm</text>
+<text x="1134" y="432" class="mono end" style="font-size:10.2px;fill:#A4ADC2">apagado após 12 meses</text>
+<rect x="868" y="465" width="276" height="114" rx="12" fill="#151B2D" stroke="#6CC2E8" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M868 495 V477 a12 12 0 0 1 12 -12 H1132 a12 12 0 0 1 12 12 V495 z" fill="#6CC2E8" fill-opacity="0.22"/>
+<text x="880" y="485" class="mono" style="font-size:12.5px;font-weight:700;fill:#6CC2E8">MetasAposentadoria</text>
+<text x="880" y="513" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="1134" y="513" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Usuarios · único</text>
+<text x="880" y="530" class="mono" style="font-size:11.2px">DataNascimento</text>
+<text x="1134" y="530" class="mono end" style="font-size:10.2px;fill:#A4ADC2">data</text>
+<text x="880" y="547" class="mono" style="font-size:11.2px">IdadeDesejada</text>
+<text x="1134" y="547" class="mono end" style="font-size:10.2px;fill:#A4ADC2">inteiro</text>
+<text x="880" y="564" class="mono" style="font-size:11.2px">RendaMensalDesejada</text>
+<text x="1134" y="564" class="mono end" style="font-size:10.2px;fill:#A4ADC2">decimal</text>
+<rect x="868" y="597" width="276" height="131" rx="12" fill="#151B2D" stroke="#FFC857" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M868 627 V609 a12 12 0 0 1 12 -12 H1132 a12 12 0 0 1 12 12 V627 z" fill="#FFC857" fill-opacity="0.22"/>
+<text x="880" y="617" class="mono" style="font-size:12.5px;font-weight:700;fill:#FFC857">PlanosInvestimento</text>
+<text x="880" y="645" class="mono" style="font-size:11.2px">UsuarioId</text>
+<text x="1134" y="645" class="mono end" style="font-size:10.2px;fill:#A4ADC2">SEM chave estrangeira</text>
+<text x="880" y="662" class="mono" style="font-size:11.2px">Nome · Objetivo</text>
+<text x="1134" y="662" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto · enum</text>
+<text x="880" y="679" class="mono" style="font-size:11.2px">PerfilRisco · PrazoAnos</text>
+<text x="1134" y="679" class="mono end" style="font-size:10.2px;fill:#A4ADC2">enum · inteiro</text>
+<text x="880" y="696" class="mono" style="font-size:11.2px">ValorInicial · Aporte</text>
+<text x="1134" y="696" class="mono end" style="font-size:10.2px;fill:#A4ADC2">decimal</text>
+<text x="880" y="713" class="mono" style="font-size:11.2px">TaxaAnual</text>
+<text x="1134" y="713" class="mono end" style="font-size:10.2px;fill:#A4ADC2">decimal(5,2)</text>
+<text x="452" y="342" class="eyebrow" style="fill:#A4ADC2;letter-spacing:.16em">CATÁLOGO · SEM DONO</text>
+<rect x="452" y="354" width="276" height="131" rx="12" fill="#151B2D" stroke="#36D6A4" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M452 384 V366 a12 12 0 0 1 12 -12 H716 a12 12 0 0 1 12 12 V384 z" fill="#36D6A4" fill-opacity="0.22"/>
+<text x="464" y="374" class="mono" style="font-size:12.5px;font-weight:700;fill:#36D6A4">CarteirasModelo</text>
+<text x="464" y="402" class="mono" style="font-size:11.2px">Id</text>
+<text x="718" y="402" class="mono end" style="font-size:10.2px;fill:#A4ADC2">uuid · PK</text>
+<text x="464" y="419" class="mono" style="font-size:11.2px">Nome · Descricao</text>
+<text x="718" y="419" class="mono end" style="font-size:10.2px;fill:#A4ADC2">texto</text>
+<text x="464" y="436" class="mono" style="font-size:11.2px">PerfilRisco</text>
+<text x="718" y="436" class="mono end" style="font-size:10.2px;fill:#A4ADC2">enum</text>
+<text x="464" y="453" class="mono" style="font-size:11.2px">Objetivo</text>
+<text x="718" y="453" class="mono end" style="font-size:10.2px;fill:#A4ADC2">enum</text>
+<text x="464" y="470" class="mono" style="font-size:11.2px">PrazoMin · PrazoMax</text>
+<text x="718" y="470" class="mono end" style="font-size:10.2px;fill:#A4ADC2">anos</text>
+<rect x="452" y="503" width="276" height="97" rx="12" fill="#151B2D" stroke="#36D6A4" stroke-opacity=".8" stroke-width="1.5"/>
+<path d="M452 533 V515 a12 12 0 0 1 12 -12 H716 a12 12 0 0 1 12 12 V533 z" fill="#36D6A4" fill-opacity="0.22"/>
+<text x="464" y="523" class="mono" style="font-size:12.5px;font-weight:700;fill:#36D6A4">CarteirasModeloClasses</text>
+<text x="464" y="551" class="mono" style="font-size:11.2px">CarteiraModeloId</text>
+<text x="718" y="551" class="mono end" style="font-size:10.2px;fill:#A4ADC2">→ Carteiras (CASCADE)</text>
+<text x="464" y="568" class="mono" style="font-size:11.2px">ClasseAtivo</text>
+<text x="718" y="568" class="mono end" style="font-size:10.2px;fill:#A4ADC2">enum (8 classes)</text>
+<text x="464" y="585" class="mono" style="font-size:11.2px">Percentual</text>
+<text x="718" y="585" class="mono end" style="font-size:10.2px;fill:#A4ADC2">decimal(5,2)</text>
+<path d="M452 200 C382.0 200, 382.0 207.0, 312 207.0" fill="none" stroke="#36D6A4" stroke-width="1.8" opacity=".85"/>
+<circle cx="312" cy="207.0" r="3.5" fill="#36D6A4"/>
+<path d="M452 215 C382.0 215, 382.0 322, 312 322" fill="none" stroke="#36D6A4" stroke-width="1.8" opacity=".85"/>
+<circle cx="312" cy="322" r="3.5" fill="#36D6A4"/>
+<path d="M452 230 C382.0 230, 382.0 505, 312 505" fill="none" stroke="#36D6A4" stroke-width="1.8" opacity=".85"/>
+<circle cx="312" cy="505" r="3.5" fill="#36D6A4"/>
+<path d="M728 200 C798.0 200, 798.0 190, 868 190" fill="none" stroke="#36D6A4" stroke-width="1.8" opacity=".85"/>
+<circle cx="868" cy="190" r="3.5" fill="#36D6A4"/>
+<path d="M728 215 C798.0 215, 798.0 363, 868 363" fill="none" stroke="#36D6A4" stroke-width="1.8" opacity=".85"/>
+<circle cx="868" cy="363" r="3.5" fill="#36D6A4"/>
+<path d="M728 230 C798.0 230, 798.0 495, 868 495" fill="none" stroke="#36D6A4" stroke-width="1.8" opacity=".85"/>
+<circle cx="868" cy="495" r="3.5" fill="#36D6A4"/>
+<path d="M728 245 C798.0 245, 798.0 662.5, 868 662.5" fill="none" stroke="#FF8076" stroke-width="1.8" opacity=".85" stroke-dasharray="6 5"/>
+<circle cx="868" cy="662.5" r="3.5" fill="#FF8076"/>
+</svg>

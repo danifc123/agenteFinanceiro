@@ -85,6 +85,37 @@ pytest tests/integration   # API + banco (SQLite preparado pelo bootstrap)
 pytest tests/e2e           # jornadas completas pela API
 ```
 
+### Verificações do CI, rodando localmente
+
+O CI (`.github/workflows/ci.yml`) roda estes comandos em todo PR; rode-os antes de abrir um:
+
+```bash
+ruff check app tests
+ruff format --check app tests   # para corrigir: ruff format app tests
+pytest                          # inclui a trava do contrato da API
+```
+
+**Contrato da API.** `tests/contract/openapi.json` é o OpenAPI publicado. Se uma mudança de rota ou de
+campo foi de propósito, atualize o arquivo e commite a diferença junto com o código:
+
+```bash
+UPDATE_OPENAPI=1 pytest tests/contract      # PowerShell: $env:UPDATE_OPENAPI=1; pytest tests/contract
+```
+
+**Dependências travadas.** A imagem Docker instala `requirements.lock` (versões exatas e hashes). Depois de
+mudar dependências no `pyproject.toml`, regenere o lock **no Linux** (ele inclui pacotes que só existem
+fora do Windows, como `uvloop`); com Docker, a partir da pasta `backend`:
+
+```bash
+docker run --rm -v "$PWD:/src:ro" -v "$PWD/_out:/out" python:3.13-slim sh -c \
+  'mkdir /w && cp /src/pyproject.toml /w/ && cp -r /src/app /w/app && cd /w && pip install -q pip-tools && \
+   pip-compile --quiet --generate-hashes --strip-extras --output-file=requirements.lock pyproject.toml && cp requirements.lock /out/'
+mv _out/requirements.lock requirements.lock && rmdir _out
+```
+
+O CI falha se o lock estiver diferente do que o `pyproject.toml` pede. As dependências de
+desenvolvimento (`.[dev]`) não entram no lock.
+
 ## Rotas
 
 Todas sob `/api`. Públicas: `auth/*`. As demais exigem `Authorization: Bearer <token>`.

@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t d">
+<title id="t">Doze barreiras de segurança, da mais externa à mais interna</title><desc id="d">CORS, limite de login, JWT com consulta ao banco, isolamento por dono, chave de IA cifrada, guarda SSRF, consentimento, minimização de dados, verificação de valores em reais, pesquisa sem dados do usuário, entrada não confiável e gravação atômica.</desc>
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#131A2A}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:15.5px;font-weight:650}
+.t{font-size:14.5px;font-weight:650}
+.s{font-size:12px;fill:#55607A}
+.xs{font-size:10.5px;fill:#55607A}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;letter-spacing:.22em;fill:#0A8763;font-weight:600}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;font-weight:700;fill:#7B869C}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.bold{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.nd{opacity:1!important}[class~="mid"][class*="cap"],[class*=" cap"]{opacity:0}[class^="sq"]{opacity:1}}
+
+.flow{animation:dash 2s linear infinite}
+@keyframes dash{from{stroke-dashoffset:25.2}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+
+</style><defs><marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#1F6F94"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#0A8763"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#946200"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#55607A"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#C43A2F"/></marker><marker id="ar-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#7B869C"/></marker><marker id="ar-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#5A4FD3"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#DDE2EC"/></pattern><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F4F8"/><stop offset="1" stop-color="#E8ECF3"/></linearGradient></defs>
+<rect width="1120" height="650" rx="20" fill="url(#gbg)"/><rect width="1120" height="650" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1118.5" height="648.5" rx="19.5" fill="none" stroke="#CDD4E1" stroke-width="1.5"/>
+<text x="40" y="50" class="eyebrow" >SEGURANÇA · BARREIRAS</text>
+<text x="40" y="84" class="h1" >Doze barreiras, de fora para dentro</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">Onde cada regra vive no código: docs/processo-do-sistema.md.</text>
+<g>
+<rect class="box" x="40" y="140" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="54" y="154" width="38" height="38" rx="11" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5"/>
+<g transform="translate(62 162) scale(0.917)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.5-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.9-7.5-9.4V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/></g>
+<text x="104" y="170" class="t" >CORS e HTTPS</text>
+<text x="104" y="190.0" class="s" >lista em CORS_ORIGINS</text>
+<text x="104" y="205.5" class="s" >HTTPS nas hospedagens</text>
+<text x="366" y="166" class="num end" >01</text>
+</g>
+<g>
+<rect class="box" x="400" y="140" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="414" y="154" width="38" height="38" rx="11" fill="#946200" fill-opacity="0.1" stroke="#946200" stroke-opacity=".5"/>
+<g transform="translate(422 162) scale(0.917)" fill="none" stroke="#946200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9.5 3h5"/></g>
+<text x="464" y="170" class="t" >Limite de login</text>
+<text x="464" y="190.0" class="s" >10 por minuto por e-mail,</text>
+<text x="464" y="205.5" class="s" >antes de conferir a senha</text>
+<text x="726" y="166" class="num end" >02</text>
+</g>
+<g>
+<rect class="box" x="760" y="140" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="774" y="154" width="38" height="38" rx="11" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5"/>
+<g transform="translate(782 162) scale(0.917)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.8"/><circle cx="8.8" cy="11" r="2"/><path d="M5.6 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M14.6 10h3.8M14.6 14h2.6"/></g>
+<text x="824" y="170" class="t" >JWT + banco</text>
+<text x="824" y="190.0" class="s" >assinatura, prazo e usuário</text>
+<text x="824" y="205.5" class="s" >ainda existente, a cada pedido</text>
+<text x="1086" y="166" class="num end" >03</text>
+</g>
+<g>
+<rect class="box" x="40" y="252" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="54" y="266" width="38" height="38" rx="11" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5"/>
+<g transform="translate(62 274) scale(0.917)" fill="none" stroke="#0A8763" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.5c0-3.9 3.2-6.4 7.2-6.4s7.2 2.5 7.2 6.4"/></g>
+<text x="104" y="282" class="t" >Isolamento por dono</text>
+<text x="104" y="302.0" class="s" >tudo filtra pelo id do token;</text>
+<text x="104" y="317.5" class="s" >Root não lê dados de clientes</text>
+<text x="366" y="278" class="num end" >04</text>
+</g>
+<g>
+<rect class="box" x="400" y="252" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="414" y="266" width="38" height="38" rx="11" fill="#5A4FD3" fill-opacity="0.1" stroke="#5A4FD3" stroke-opacity=".5"/>
+<g transform="translate(422 274) scale(0.917)" fill="none" stroke="#5A4FD3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="3.8"/><path d="M10.8 12.8L20 3.6M16.5 7.1l2.9 2.9"/></g>
+<text x="464" y="282" class="t" >Chave de IA cifrada</text>
+<text x="464" y="302.0" class="s" >Fernet em repouso; nunca</text>
+<text x="464" y="317.5" class="s" >volta na API nem vai ao log</text>
+<text x="726" y="278" class="num end" >05</text>
+</g>
+<g>
+<rect class="box" x="760" y="252" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="774" y="266" width="38" height="38" rx="11" fill="#C43A2F" fill-opacity="0.1" stroke="#C43A2F" stroke-opacity=".5"/>
+<g transform="translate(782 274) scale(0.917)" fill="none" stroke="#C43A2F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></g>
+<text x="824" y="282" class="t" >Guarda de SSRF</text>
+<text x="824" y="302.0" class="s" >HTTPS, IP público, sem</text>
+<text x="824" y="317.5" class="s" >redirecionar, resposta ≤ 2 MiB</text>
+<text x="1086" y="278" class="num end" >06</text>
+</g>
+<g>
+<rect class="box" x="40" y="364" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="54" y="378" width="38" height="38" rx="11" fill="#946200" fill-opacity="0.1" stroke="#946200" stroke-opacity=".5"/>
+<g transform="translate(62 386) scale(0.917)" fill="none" stroke="#946200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.4l2.7 2.7L16.2 9.4"/></g>
+<text x="104" y="394" class="t" >Consentimento</text>
+<text x="104" y="414.0" class="s" >no cadastro da IA e a cada</text>
+<text x="104" y="429.5" class="s" >importação de PDF</text>
+<text x="366" y="390" class="num end" >07</text>
+</g>
+<g>
+<rect class="box" x="400" y="364" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="414" y="378" width="38" height="38" rx="11" fill="#5A4FD3" fill-opacity="0.1" stroke="#5A4FD3" stroke-opacity=".5"/>
+<g transform="translate(422 386) scale(0.917)" fill="none" stroke="#5A4FD3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5c2.6 1.4 5 2 8 2s5.4-.6 8-2V12c0 4.4-3.4 7.2-8 8.5C7.4 19.2 4 16.4 4 12z"/><path d="M8.2 11.6h2.4M13.4 11.6h2.4"/><path d="M9.5 15.2c1.6 1 3.4 1 5 0"/></g>
+<text x="464" y="394" class="t" >Minimização</text>
+<text x="464" y="414.0" class="s" >chat sem nome e e-mail;</text>
+<text x="464" y="429.5" class="s" >extrato sem CPF, conta, cartão</text>
+<text x="726" y="390" class="num end" >08</text>
+</g>
+<g>
+<rect class="box" x="760" y="364" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="774" y="378" width="38" height="38" rx="11" fill="#C43A2F" fill-opacity="0.1" stroke="#C43A2F" stroke-opacity=".5"/>
+<g transform="translate(782 386) scale(0.917)" fill="none" stroke="#C43A2F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.5-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.9-7.5-9.4V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/></g>
+<text x="824" y="394" class="t" >Valores em R$ conferidos</text>
+<text x="824" y="414.0" class="s" >falha fechada: o texto da IA</text>
+<text x="824" y="429.5" class="s" >não aparece se não conferir</text>
+<text x="1086" y="390" class="num end" >09</text>
+</g>
+<g>
+<rect class="box" x="40" y="476" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="54" y="490" width="38" height="38" rx="11" fill="#5A4FD3" fill-opacity="0.1" stroke="#5A4FD3" stroke-opacity=".5"/>
+<g transform="translate(62 498) scale(0.917)" fill="none" stroke="#5A4FD3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5S9.4 5.9 12 3.5z"/></g>
+<text x="104" y="506" class="t" >Pesquisa sem dados seus</text>
+<text x="104" y="526.0" class="s" >consulta validada e recusada</text>
+<text x="104" y="541.5" class="s" >se repetir dado privado</text>
+<text x="366" y="502" class="num end" >10</text>
+</g>
+<g>
+<rect class="box" x="400" y="476" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="414" y="490" width="38" height="38" rx="11" fill="#946200" fill-opacity="0.1" stroke="#946200" stroke-opacity=".5"/>
+<g transform="translate(422 498) scale(0.917)" fill="none" stroke="#946200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h7M8.5 9.5h2.5"/></g>
+<text x="464" y="506" class="t" >Entrada não confiável</text>
+<text x="464" y="526.0" class="s" >PDF em memória e limitado;</text>
+<text x="464" y="541.5" class="s" >texto externo é dado, não ordem</text>
+<text x="726" y="502" class="num end" >11</text>
+</g>
+<g>
+<rect class="box" x="760" y="476" width="340" height="96" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
+<rect x="774" y="490" width="38" height="38" rx="11" fill="#1F6F94" fill-opacity="0.1" stroke="#1F6F94" stroke-opacity=".5"/>
+<g transform="translate(782 498) scale(0.917)" fill="none" stroke="#1F6F94" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>
+<text x="824" y="506" class="t" >Gravação atômica</text>
+<text x="824" y="526.0" class="s" >importar e excluir conta:</text>
+<text x="824" y="541.5" class="s" >tudo ou nada, numa transação</text>
+<text x="1086" y="502" class="num end" >12</text>
+</g>
+<path d="M40 612 H1080" stroke="#CDD4E1" stroke-width="1.6" stroke-dasharray="3 7"/>
+<text x="40" y="634" class="eyebrow" style="fill:#55607A;letter-spacing:.16em">mais externa</text>
+<text x="1080" y="634" class="eyebrow end" style="fill:#55607A;letter-spacing:.16em">mais interna</text>
+</svg>
