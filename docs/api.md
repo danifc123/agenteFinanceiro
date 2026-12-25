@@ -123,7 +123,7 @@ Sempre sobre o usuário do token. Exige IA habilitada no ambiente (senão 503).
 Erros típicos do chat: 400 sem provedor cadastrado; 400 chave recusada (`ChaveRecusada`); 429 limite;
 502 limite do provedor ou provedor indisponível/prazo (60 s).
 
-## Importação de extrato — `/api/importacao` (somente na branch `dev`)
+## Importação de extrato — `/api/importacao`
 
 | Método e rota | Descrição |
 |---|---|

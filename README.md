@@ -20,7 +20,7 @@
 
 > **Honestidade de status.**
 > - A **produção (`main`)** tem lançamentos, categorias, resumo mensal, meta de aposentadoria, planos de investimento, provedor de IA próprio e o assistente de chat com verificação de valores e pesquisa na internet.
-> - A **importação de extrato e fatura em PDF** está commitada **somente na branch `dev`**: a produção ainda não a tem, e ela **ainda não foi testada com o Gemini real nem com um PDF de banco real**.
+> - A **importação de extrato e fatura em PDF** está na `main` (a API precisa ser publicada no Render para o recurso funcionar em produção) e **ainda não foi testada com o Gemini real nem com um PDF de banco real**.
 > - **"Conectar banco" (Open Finance) não existe**: é só uma tela de preview com botões "Em breve". **Recuperar senha não envia e-mail** (não implementado).
 > - Os diagramas e as animações são **ilustrações conceituais** geradas do código, não capturas de tela. A API é privada: não há instância pública para testar.
 
@@ -199,7 +199,7 @@ Todos os limites são **em memória, por processo**: com mais de uma instância 
 
 ## Importação de extrato em PDF
 
-> **Somente na branch `dev`. Ainda não testada com o Gemini real nem com PDF de banco real.** A produção não tem este recurso.
+> **Ainda não testada com o Gemini real nem com PDF de banco real.** Está na `main`; em produção depende do deploy da API.
 
 O usuário escolhe se o PDF é extrato de conta ou fatura de cartão, autoriza o envio e **revisa uma prévia
 antes de qualquer gravação**.
@@ -256,7 +256,7 @@ antes de qualquer gravação**.
 
 ## Status por funcionalidade
 
-Legenda: ✅ na `main` (produção) · 🚧 só na `dev` / sem validação real · 📝 preview ou não implementado
+Legenda: ✅ na `main` (produção) · 🚧 sem validação real · 📝 preview ou não implementado
 
 | Funcionalidade | Status | Observação |
 |---|:-:|---|
@@ -270,19 +270,18 @@ Legenda: ✅ na `main` (produção) · 🚧 só na `dev` / sem validação real 
 | Pesquisa na internet decidida pela IA | ✅ | só no provedor Google |
 | Histórico do chat com retenção de 12 meses | ✅ | limpeza a cada 24 h |
 | PWA instalável com cache offline de arquivos | ✅ | cache só de estáticos |
-| Máscara de valor e data local nos lançamentos | 🚧 | na `dev` (`2cf45bf`, `bfaa6cc`) |
-| Importação de extrato e fatura em PDF | 🚧 | na `dev`; falta teste real (tarefa 10 do OpenSpec) |
+| Máscara de valor e data local nos lançamentos | ✅ | `2cf45bf`, `bfaa6cc` |
+| Importação de extrato e fatura em PDF | 🚧 | na `main`; falta teste real (tarefa 10 do OpenSpec) |
 | Exclusão da própria conta | ✅ | com senha, tudo numa transação |
 | Recuperar senha por e-mail | 📝 | rota responde, mas não envia e-mail |
 | Conectar banco (Open Finance) | 📝 | tela de preview, "Em breve" |
 
 ### Lacunas conhecidas (sem data definida)
 
-- Publicar a importação na `main` depois do teste com PDF e Gemini reais.
+- Testar a importação com PDF de banco e Gemini reais.
 - Pesquisa na internet para Anthropic, OpenAI e genérico (hoje só Google).
 - Envio de e-mail de recuperação de senha.
 - Limitadores compartilhados entre instâncias (hoje em memória).
-- CI no repositório (não existe).
 
 <a id="instalacao"></a>
 
@@ -354,13 +353,14 @@ docs/             esta documentação (processo, arquitetura, api, adr, assets)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/desenvolvimento-dark.svg">
-  <img src="docs/assets/desenvolvimento-light.svg" alt="Spec aprovada, testes, código, commit na dev, pull request da dev para a main e deploy; a dev está três commits à frente da main." width="100%">
+  <img src="docs/assets/desenvolvimento-light.svg" alt="Spec aprovada, testes, código, commit na dev, pull request da dev para a main e deploy." width="100%">
 </picture>
 
 - Branches `main` (produção) e `dev` (dia a dia); **nunca commitar na `main`**.
 - Commits em inglês, Conventional Commits.
 - Mudança de comportamento começa por **spec aprovada** em `openspec/changes/`.
-- Gatilho do deploy e CI: **a definir** (não estão no repositório).
+- CI: GitHub Actions (`.github/workflows/ci.yml`): lint e testes do backend, conferência do `requirements.lock`, build da imagem, testes e build do frontend.
+- Gatilho do deploy: **a definir** (não está no repositório).
 
 <a id="documentacao"></a>
 
@@ -382,7 +382,7 @@ docs/             esta documentação (processo, arquitetura, api, adr, assets)
 | Decisão | O que falta |
 |---|---|
 | Gatilho do deploy (Render e hospedagem) | Não está no repositório; confirmar no painel |
-| Importação de PDF na produção | Merge `dev` → `main` e teste com dado real |
+| Importação de PDF na produção | Deploy da API e teste com dado real |
 | Limitadores em memória | Definir se viram Redis ou tabela ao escalar |
 | Pesquisa para outros provedores | Só o adaptador do Google implementa |
 | Open Finance | Depende de participar do ecossistema do Banco Central |

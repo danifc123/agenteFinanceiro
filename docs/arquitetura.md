@@ -44,7 +44,7 @@ IA que o próprio usuário escolhe**, chamado com a chave dele.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/modulos-dark.svg">
-  <img src="assets/modulos-light.svg" alt="Mapa de doze módulos com status: autenticação, receitas e despesas, categorias, resumo mensal, meta de aposentadoria, investimentos, provedor de IA, assistente e histórico estão na main; importar extrato em PDF está só na dev; administração Root está na main; conectar banco é apenas um preview." width="100%">
+  <img src="assets/modulos-light.svg" alt="Mapa de doze módulos com status: autenticação, receitas e despesas, categorias, resumo mensal, meta de aposentadoria, investimentos, provedor de IA, assistente e histórico estão na main; importar extrato em PDF está na main, sem teste real; administração Root está na main; conectar banco é apenas um preview." width="100%">
 </picture>
 
 ## Comunicações entre as partes
@@ -133,10 +133,11 @@ arquivos estáticos e é registrado fora do modo de desenvolvimento.
 | Produção | Neon | Render (Blueprint `render.yaml`, `/health`) | Hospedagem estática com `API_URL` no build |
 
 Branch de produção: `main`; dia a dia: `dev` (`CLAUDE.md`). **Gatilho do deploy da API e da
-hospedagem (automático ou manual, e de qual branch): a definir**; não está no repositório. Não há CI
-no repositório.
+hospedagem (automático ou manual, e de qual branch): a definir**; não está no repositório. O CI roda no
+GitHub Actions (`.github/workflows/ci.yml`): lint e testes do backend, conferência do `requirements.lock`, build da imagem, testes e build do frontend,
+em pull requests e em pushes na `dev` e na `main`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/desenvolvimento-dark.svg">
-  <img src="assets/desenvolvimento-light.svg" alt="Fluxo de desenvolvimento em seis passos: spec aprovada, testes, código, commit na dev, pull request da dev para a main e deploy. Abaixo, as branches main e dev: a dev está três commits à frente da main." width="100%">
+  <img src="assets/desenvolvimento-light.svg" alt="Fluxo de desenvolvimento em seis passos: spec aprovada, testes, código, commit na dev, pull request da dev para a main e deploy. Abaixo, as branches main e dev." width="100%">
 </picture>

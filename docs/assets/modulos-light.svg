@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 668" width="1120" height="668" role="img" aria-labelledby="t d">
-<title id="t">Mapa de módulos e status</title><desc id="d">Doze módulos do Finance Control: autenticação, lançamentos, categorias, resumo mensal, meta, investimentos, provedor de IA, assistente, histórico, importação de PDF (só na dev), administração e conectar banco (apenas preview).</desc>
+<title id="t">Mapa de módulos e status</title><desc id="d">Doze módulos do Finance Control: autenticação, lançamentos, categorias, resumo mensal, meta, investimentos, provedor de IA, assistente, histórico, importação de PDF (sem teste real), administração e conectar banco (apenas preview).</desc>
 <style>
 text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#131A2A}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
@@ -25,7 +25,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Aria
 <rect width="1120" height="668" rx="20" fill="url(#gbg)"/><rect width="1120" height="668" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1118.5" height="666.5" rx="19.5" fill="none" stroke="#CDD4E1" stroke-width="1.5"/>
 <text x="40" y="50" class="eyebrow" >MÓDULOS · STATUS</text>
 <text x="40" y="84" class="h1" >O que existe, e onde</text>
-<text x="40" y="108" class="s" style="font-size:13.5px">“na main” = produção. “só na dev” = commitado, ainda não publicado. “preview” = tela sem função.</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">“na main” = produção. “preview” = tela sem função.</text>
 <g>
 <rect class="box" x="40" y="140" width="340" height="112" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>
 <rect x="54" y="154" width="38" height="38" rx="11" fill="#0A8763" fill-opacity="0.1" stroke="#0A8763" stroke-opacity=".5"/>
@@ -123,10 +123,10 @@ text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Aria
 <text x="104" y="554" class="t" >Importar extrato (PDF)</text>
 <text x="104" y="574.0" class="s" >prévia sem gravar e confirmação</text>
 <text x="104" y="589.5" class="s" >que grava tudo ou nada</text>
-<rect x="54" y="604" width="71" height="22" rx="11" fill="#946200" fill-opacity=".14" stroke="#946200" stroke-opacity=".6"/>
-<text x="89.35" y="619" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#946200">só na dev</text>
-<rect x="130.7" y="604" width="102" height="22" rx="11" fill="#C43A2F" fill-opacity=".14" stroke="#C43A2F" stroke-opacity=".6"/>
-<text x="181.79999999999998" y="619" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#C43A2F">sem teste real</text>
+<rect x="54" y="604" width="58" height="22" rx="11" fill="#0A8763" fill-opacity=".14" stroke="#0A8763" stroke-opacity=".6"/>
+<text x="83.05" y="619" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#0A8763">na main</text>
+<rect x="118.1" y="604" width="102" height="22" rx="11" fill="#C43A2F" fill-opacity=".14" stroke="#C43A2F" stroke-opacity=".6"/>
+<text x="169.2" y="619" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#C43A2F">sem teste real</text>
 </g>
 <g>
 <rect class="box" x="400" y="524" width="340" height="112" rx="14" fill="#FFFFFF" stroke="#CDD4E1" stroke-width="1.4"/>

@@ -115,7 +115,7 @@ produto específico nem promete rentabilidade (`ia/persona.py`).
 Um job no `lifespan` apaga mensagens com **mais de 12 meses**, na subida e a cada 24 h
 (`ia/retencao.py`).
 
-## Importação de extrato ou fatura em PDF (somente na branch `dev`)
+## Importação de extrato ou fatura em PDF
 
 Dois passos, **sem estado no servidor**; o PDF **não é guardado** (`services/importacao.py`).
 
@@ -142,7 +142,7 @@ categorias (do sistema ou do usuário e do tipo certo) e grava receitas e despes
 transação: todos ou nenhum** (`ImportacaoRepository.inserir_todos`). O frontend mostra as etapas
 escolher → lendo → revisar → pronto (`importar-extrato.component.ts`).
 
-**Status:** commitada na `dev` (`c4a5ea2`), **ausente da `main`/produção** (`git log main..dev`).
+**Status:** na `main` (`c4a5ea2`, PR 13); em produção depende do deploy da API no Render.
 **Ainda não foi testada com o Gemini real nem com PDF de banco real**: a tarefa 10 de
 `openspec/changes/import-bank-statement-pdf/tasks.md` segue em aberto.
 
@@ -187,14 +187,14 @@ o limite efetivo é maior; reiniciar a API zera a contagem. Chamadas recusadas n
 - Mudança de comportamento começa por spec aprovada em `openspec/changes/`. (`CLAUDE.md`)
 - Testes: `cd backend; .\.venv\Scripts\python.exe -m pytest`; o `CLAUDE.md` registra **904 passando em 2026-12-15** (número não reexecutado nesta documentação). Pastas `tests/unit`, `integration`, `e2e`, com provedor de IA falso. Frontend: Vitest (`npm test`).
 - Migrations: Alembic, aplicadas na subida; `--autogenerate` erra em `IntEnumColumn`, revisar o arquivo. (`CLAUDE.md`)
-- **CI: não há** no repositório (a definir).
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`): lint e testes do backend, conferência do `requirements.lock`, build da imagem, testes e build do frontend.
 
 ## Pendências e decisões em aberto
 
 | Decisão / fato | O que falta |
 |---|---|
 | Deploy da API (branch e automático × manual) | Não está no repositório; confirmar no painel do Render. |
-| Importação de PDF na produção | Está só na `dev`; falta merge e deploy. |
+| Importação de PDF na produção | Está na `main`; falta o deploy da API. |
 | Importação com Gemini e PDF reais | Tarefa 10 do OpenSpec aberta; nunca exercitada com banco real. |
 | Pesquisa na internet com outros provedores | Só o adaptador do Google implementa; Anthropic/OpenAI/genérico não pesquisam. |
 | Recuperação de senha | Sem envio de e-mail. |
@@ -202,5 +202,5 @@ o limite efetivo é maior; reiniciar a API zera a contagem. Chamadas recusadas n
 | Limitadores em memória | Com mais de um processo/instância o limite não é global; a definir se vira Redis ou tabela. |
 | `Settings.jwt_key` no `repr` e `ROOT_INITIAL_PASSWORD` com padrão conhecido | Definir os dois em produção (`CLAUDE.md`). |
 | Cascata de FK não exercitada nos testes SQLite | Validar no PostgreSQL (`CLAUDE.md`). |
-| CI | Inexistente. |
+| Proteção de branch | Exigir o CI na `main` e na `dev` (configuração no GitHub). |
 | Specs consolidadas | `openspec/specs/` está vazio; duas mudanças ainda trazem "rascunho para aprovação" no título (`auto-web-research`, `improve-assistant-research`), embora o código delas esteja na `main`. |

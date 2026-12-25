@@ -152,8 +152,8 @@ def camadas(tema):
 def modulos(tema):
     d = novo(1120, 668, tema, "Mapa de módulos e status",
              "Doze módulos do Finance Control: autenticação, lançamentos, categorias, resumo mensal, meta, investimentos, provedor de IA, "
-             "assistente, histórico, importação de PDF (só na dev), administração e conectar banco (apenas preview).")
-    header(d, "MÓDULOS · STATUS", "O que existe, e onde", "“na main” = produção. “só na dev” = commitado, ainda não publicado. “preview” = tela sem função.")
+             "assistente, histórico, importação de PDF (sem teste real), administração e conectar banco (apenas preview).")
+    header(d, "MÓDULOS · STATUS", "O que existe, e onde", "“na main” = produção. “preview” = tela sem função.")
     lx = 800
     items = [
         ("cadeado", "Autenticação e contas", ["registro, login, JWT, limite de login", "exclusão da própria conta"], "teal", [("na main", "teal")]),
@@ -165,7 +165,7 @@ def modulos(tema):
         ("chave", "Provedor de IA", ["chave cifrada, consentimento,", "teste da chave"], "violet", [("na main", "teal")]),
         ("chat", "Assistente (chat)", ["contexto no servidor, valores", "em R$ verificados, pesquisa"], "violet", [("na main", "teal")]),
         ("relogio", "Histórico do chat", ["12 meses de retenção;", "o usuário apaga quando quiser"], "violet", [("na main", "teal")]),
-        ("pdf", "Importar extrato (PDF)", ["prévia sem gravar e confirmação", "que grava tudo ou nada"], "amber", [("só na dev", "amber"), ("sem teste real", "rose")]),
+        ("pdf", "Importar extrato (PDF)", ["prévia sem gravar e confirmação", "que grava tudo ou nada"], "amber", [("na main", "teal"), ("sem teste real", "rose")]),
         ("root", "Administração (Root)", ["lista usuários e edita categorias", "do sistema; sem dados financeiros"], "teal", [("na main", "teal")]),
         ("banco-de-dados", "Conectar banco", ["Open Finance: só a tela de", "preview, botões “Em breve”"], "rose", [("preview", "rose")]),
     ]
@@ -296,7 +296,7 @@ def seguranca(tema):
 def desenvolvimento(tema):
     d = novo(1180, 640, tema, "Fluxo de desenvolvimento",
              "Mudança de comportamento começa por uma spec aprovada em openspec, depois testes, código, commit na branch dev com Conventional Commits "
-             "em inglês, pull request de dev para main e deploy. Hoje a dev está três commits à frente da main.")
+             "em inglês, pull request de dev para main e deploy.")
     header(d, "DESENVOLVIMENTO", "Spec, teste, código, dev, main", "Nunca se commita na main; a dev é o dia a dia.")
     T = d.T
     steps = [("editor", "Spec aprovada", ["openspec/changes/", "proposal e design"], "amber"),
@@ -311,7 +311,7 @@ def desenvolvimento(tema):
         if i:
             arrow(d, f"M{x0 + i * (w + gap) - gap + 1} {y0 + 70} H{x0 + i * (w + gap) - 2}", "teal", flow=False, sw=2.2)
     # branches
-    text(d, 40, 330, "BRANCHES · ESTADO ATUAL", "eyebrow", f'style="fill:{T["muted"]};letter-spacing:.16em"')
+    text(d, 40, 330, "BRANCHES · ÚLTIMA ENTREGA", "eyebrow", f'style="fill:{T["muted"]};letter-spacing:.16em"')
     ym, yd = 400, 520
     d.add(f'<path d="M150 {ym} H1140" stroke="{T["teal"]}" stroke-width="3" stroke-linecap="round"/>')
     d.add(f'<path d="M150 {yd} H1140" stroke="{T["blue"]}" stroke-width="3" stroke-linecap="round"/>')
@@ -319,21 +319,17 @@ def desenvolvimento(tema):
     text(d, 72, ym + 24, "produção", "xs")
     ico(d, "git-branch", 40, yd - 12, 24, T["blue"]); text(d, 72, yd + 5, "dev", "t")
     text(d, 72, yd + 24, "dia a dia", "xs")
-    # merge anterior
-    d.add(f'<path d="M330 {yd} C330 {yd - 50}, 400 {ym + 50}, 400 {ym}" fill="none" stroke="{T["amber"]}" stroke-width="2.4"/>')
-    d.add(f'<circle cx="400" cy="{ym}" r="9" fill="{T["panel"]}" stroke="{T["amber"]}" stroke-width="3"/>')
-    text(d, 400, ym - 20, "PR #12 · merge dev → main", "s mid", 'style="font-weight:650"')
-    text(d, 400, ym + 34, "última entrega em produção", "xs mid")
-    d.add(f'<circle cx="330" cy="{yd}" r="7" fill="{T["panel"]}" stroke="{T["blue"]}" stroke-width="3"/>')
-    commits = [(560, "feat(finance)", "máscara de valor"), (780, "feat(import)", "extrato e fatura em PDF"), (1000, "fix(finance)", "data local nos lançamentos")]
+    # commits entregues e o merge que os levou para a main
+    commits = [(330, "feat(finance)", "máscara de valor"), (560, "feat(import)", "extrato e fatura em PDF"), (780, "fix(finance)", "data local nos lançamentos")]
     for cx, a, b2 in commits:
         d.add(f'<circle cx="{cx}" cy="{yd}" r="9" fill="{T["panel"]}" stroke="{T["blue"]}" stroke-width="3"/>')
         text(d, cx, yd + 34, a, "mono mid", f'style="font-size:12px;font-weight:700;fill:{T["blue"]}"')
         text(d, cx, yd + 52, b2, "xs mid")
-    # colchete "à frente"
-    d.add(f'<path d="M545 {yd - 28} H1015" stroke="{T["amber"]}" stroke-width="1.8" stroke-dasharray="5 5"/>')
-    d.add(f'<path d="M545 {yd - 34} V{yd - 22} M1015 {yd - 34} V{yd - 22}" stroke="{T["amber"]}" stroke-width="1.8"/>')
-    chip(d, 710, yd - 62, "3 commits à frente da main", "amber")
+    d.add(f'<path d="M930 {yd} C930 {yd - 50}, 1000 {ym + 50}, 1000 {ym}" fill="none" stroke="{T["amber"]}" stroke-width="2.4"/>')
+    d.add(f'<circle cx="1000" cy="{ym}" r="9" fill="{T["panel"]}" stroke="{T["amber"]}" stroke-width="3"/>')
+    text(d, 1000, ym - 20, "PR #13 · merge dev → main", "s mid", 'style="font-weight:650"')
+    text(d, 1000, ym + 34, "entrega levada à main", "xs mid")
+    d.add(f'<circle cx="930" cy="{yd}" r="7" fill="{T["panel"]}" stroke="{T["blue"]}" stroke-width="3"/>')
     return d.render()
 
 

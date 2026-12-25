@@ -10,6 +10,6 @@
 | 0003 | [Verificação de valores em R$ com falha fechada](0003-verificacao-de-valores-falha-fechada.md) | aceita |
 | 0004 | [Consentimento antes de enviar dados à IA](0004-consentimento-para-enviar-dados-a-ia.md) | aceita |
 | 0005 | [Pesquisa na internet decidida pela IA, controlada pelo servidor](0005-pesquisa-na-internet-decidida-pela-ia.md) | aceita |
-| 0006 | [PDF como corpo cru, prévia sem estado, confirmação atômica](0006-pdf-como-corpo-cru-e-previa-sem-estado.md) | na `dev`, não validada com dado real |
+| 0006 | [PDF como corpo cru, prévia sem estado, confirmação atômica](0006-pdf-como-corpo-cru-e-previa-sem-estado.md) | na `main`, não validada com dado real |
 | 0007 | [Limitadores de uso em memória, por processo](0007-limitadores-de-uso-em-memoria.md) | aceita, com limitação |
 | 0008 | [Migrations e seeds aplicados na subida da API](0008-migrations-aplicadas-na-subida.md) | aceita |

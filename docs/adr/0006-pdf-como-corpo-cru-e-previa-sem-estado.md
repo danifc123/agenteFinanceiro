@@ -1,6 +1,6 @@
 # ADR 0006 — PDF como corpo cru, prévia sem estado e confirmação atômica
 
-- **Status:** aceita para a `dev`; **ainda não validada com PDF de banco real nem com o Gemini real** (tarefa 10 aberta)
+- **Status:** aceita, na `main`; **ainda não validada com PDF de banco real nem com o Gemini real** (tarefa 10 aberta)
 - **Evidência:** `openspec/changes/import-bank-statement-pdf/design.md` (D1, D2, D4, D7), `backend/app/routers/importacao.py`, `services/importacao.py`, `ia/extrato_pdf.py`, `ia/extrato_ia.py`
 
 ## Contexto
